@@ -60,6 +60,21 @@ The installer is served from the Agora CDN, so it works in networks where GitHub
 /plugin install agora@agora-skills
 ```
 
+### Codex / ChatGPT and Grok Build distribution
+
+Maintainers can build a skills-only plugin from the same skill source:
+
+```bash
+python3 scripts/export-skills-plugin.py
+```
+
+The ZIP at `.build/agora-skills-only.zip` contains no bundled MCP connection.
+See [distribution instructions](docs/distribution.md) for local testing and
+directory submission requirements. This export is not a published directory listing.
+Pushing a matching stable version tag builds the ZIP from that commit and attaches
+it, with a SHA-256 checksum, to a GitHub Release. See the
+[release instructions](docs/distribution.md#tagged-github-releases).
+
 ### Git Clone
 
 ```bash

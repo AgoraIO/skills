@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Reproducible skills-only plugin export for Codex / ChatGPT and Grok Build, using the canonical skill content without bundling MCP configuration.
+- Export boundary checks, a CI review artifact, and distribution instructions with submission dependencies.
+- Stable version tags now validate and build the skills-only package from the tagged commit, then publish a GitHub Release with the ZIP and SHA-256 checksum. Mismatched tag/package versions fail before publication.
+
 ### Fixed
 
 - Agora Docs MCP guidance now uses the connected server's tool catalog and input schemas instead of a fixed tool list.

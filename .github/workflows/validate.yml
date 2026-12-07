@@ -15,6 +15,18 @@ jobs:
       - name: Run skill validation
         run: bash scripts/validate-skills.sh
 
+      - name: Verify skills-only distribution
+        run: |
+          python3 -m unittest discover -s tests -p 'test_plugin_export.py'
+          python3 scripts/export-skills-plugin.py
+
+      - name: Upload skills-only plugin for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: agora-skills-only
+          path: .build/agora-skills-only.zip
+          if-no-files-found: error
+
       - name: Set up Python for Agent Skills validation
         uses: actions/setup-python@v5
         with:
