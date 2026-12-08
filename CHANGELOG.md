@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Fixed
 
+- Skill validation now runs on PRs targeting release branches; corrected blockquote spacing in three CLI references so Markdown lint passes.
 - Agora Docs MCP guidance now uses the connected server's tool catalog and input schemas instead of a fixed tool list.
 - MCP lookup now follows the existing Level 2 policy and opens returned page URLs when search results contain excerpts.
 - MCP guidance now discloses that tool calls send request context to Algolia, which hosts the server, and requires agents to keep credentials, personal data, customer data, and proprietary code out of context fields. Adds eval case F-11.
@@ -20,6 +21,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Changed
 
+- Claude plugin and marketplace descriptions now list Cloud Recording and Agora CLI onboarding.
+- README now includes a Privacy section disclosing that the bundled Docs MCP server is hosted by Algolia, what tool inputs are sent, and how to use the skill without it; `plugin.json` declares `privacyPolicyUrl`.
+- Claude plugin now ships a 1024×1024 listing icon (`.claude-plugin/icon.png`, rendered from `agora/assets/logo.svg`).
+- CI now pins Claude Code `2.1.317` and fails on any plugin-directory finding (such as a missing icon or privacy policy URL), allowing only the expected contributor `CLAUDE.md` warning.
 - Claude plugin, Agora skill, and Cursor wrapper versions aligned at `1.9.1` for this content correction.
 
 ## [1.9.0] - 2026-09-21
