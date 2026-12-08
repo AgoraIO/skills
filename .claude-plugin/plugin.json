@@ -2,7 +2,7 @@
   "name": "agora",
   "displayName": "Agora",
   "description": "Real-time communication with Agora SDKs — Conversational AI, RTC, RTM, Cloud Recording, token generation, and Agora CLI onboarding",
-  "version": "1.9.0",
+  "version": "1.9.1",
   "author": {
     "name": "Agora",
     "email": "devrel@agora.io"
