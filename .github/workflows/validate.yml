@@ -16,7 +16,7 @@ jobs:
 
       - name: Verify skills-only distribution
         run: |
-          python3 -m unittest discover -s tests -p 'test_plugin_export.py'
+          python3 -m unittest discover -s tests -p 'test_*.py'
           python3 scripts/export-skills-plugin.py
 
       - name: Upload skills-only plugin for review

@@ -24,6 +24,8 @@ on:
     paths:
       - "skills/**/*.md"
       - ".github/workflows/**"
+      - ".github/actions/setup-eval-provider/**"
+      - "scripts/configure-eval-provider.py"
       - ".github/actions/setup-eval-harness/**"
       - ".github/eval-pin.env"
       - "scripts/eval-browser-preflight.sh"
@@ -33,6 +35,8 @@ env:
 
 jobs:
   evaluate:
+    # Fork PRs cannot access the provider secrets; static validation still runs.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: macos-latest
     timeout-minutes: 90
     permissions:
@@ -47,6 +51,14 @@ jobs:
           # PR: test the pushed branch head; dispatch: use the triggering ref
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           path: skills-repo
+
+      - name: Configure evaluation provider
+        uses: ./skills-repo/.github/actions/setup-eval-provider
+        with:
+          model: ${{ github.event.inputs.hermes_model || vars.EVAL_MODEL || 'gpt-5.4' }}
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          RESPONSES_API_ENDPOINT: ${{ secrets.RESPONSES_API_ENDPOINT }}
 
       - name: Setup eval harness
         id: setup
@@ -99,7 +111,6 @@ jobs:
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           RESPONSES_API_ENDPOINT: ${{ secrets.RESPONSES_API_ENDPOINT }}
-          HERMES_MODEL: ${{ github.event.inputs.hermes_model || '' }}
         run: |
           if [ -z "$OPENAI_API_KEY" ]; then
             echo "::error::OPENAI_API_KEY is not set"
@@ -112,12 +123,11 @@ jobs:
           export PATH="$HOME/.local/bin:$PATH"
           mkdir -p ~/.hermes
 
-          # Derive base URL from RESPONSES_API_ENDPOINT (strip /v1/responses suffix)
-          BASE_URL="${RESPONSES_API_ENDPOINT%/v1/responses}"
-          BASE_URL="${BASE_URL%/}/v1"
+          # Use the validated provider base URL without adding another version suffix.
+          BASE_URL="${EVAL_BASE_URL}"
 
           # Determine model
-          MODEL="${HERMES_MODEL:-gpt-5.4}"
+          MODEL="${EVAL_MODEL}"
 
           # Use a named custom provider so Hermes sends the API key to the
           # non-OpenAI endpoint and uses the Responses API transport.
@@ -134,7 +144,7 @@ jobs:
           # Write .env for API key
           echo "OPENAI_API_KEY=${OPENAI_API_KEY}" > ~/.hermes/.env
 
-          echo "Hermes configured: provider=custom:test-endpoint, base_url=${BASE_URL}, model=${MODEL}"
+          echo "Hermes configured: provider=custom:test-endpoint, model=${MODEL}"
 
       - name: Hermes auth smoke test
         env:
@@ -233,7 +243,6 @@ jobs:
           AGORA_APP_ID: ${{ secrets.AGORA_APP_ID }}
           AGORA_APP_CERTIFICATE: ${{ secrets.AGORA_APP_CERTIFICATE }}
           RUN_DIR: ${{ steps.resolve.outputs.run_dir }}
-          HERMES_MODEL: ${{ github.event.inputs.hermes_model || '' }}
           AGENT_BROWSER_DEBUG: "1"
         run: |
           export PATH="$HOME/.local/bin:$PATH"

@@ -7,6 +7,10 @@ on:
         description: "Path to skill to evaluate (relative to skills-repo)"
         required: false
         default: "skills/agora"
+      model:
+        description: "Provider model (defaults to repository EVAL_MODEL)"
+        required: false
+        default: ""
       eval_ref:
         description: "agentic-evals ref (branch/tag/SHA; default pinned in .github/eval-pin.env)"
         required: false
@@ -16,9 +20,13 @@ on:
     paths:
       - "skills/**/*.md"
       - ".github/workflows/**"
+      - ".github/actions/setup-eval-provider/**"
+      - "scripts/configure-eval-provider.py"
 
 jobs:
   judge:
+    # Fork PRs cannot access the provider secrets; static validation still runs.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: macos-latest
     timeout-minutes: 30
     permissions:
@@ -31,6 +39,14 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           path: skills-repo
+
+      - name: Configure evaluation provider
+        uses: ./skills-repo/.github/actions/setup-eval-provider
+        with:
+          model: ${{ github.event.inputs.model || vars.EVAL_MODEL || 'gpt-5.4' }}
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          RESPONSES_API_ENDPOINT: ${{ secrets.RESPONSES_API_ENDPOINT }}
 
       - name: Setup eval harness
         uses: ./skills-repo/.github/actions/setup-eval-harness
@@ -78,28 +94,8 @@ jobs:
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           RESPONSES_API_ENDPOINT: ${{ secrets.RESPONSES_API_ENDPOINT }}
-          MODEL: gpt-5.4
         run: |
           set -e
-          mkdir -p "$HOME/.codex"
-          base_url="${RESPONSES_API_ENDPOINT%/responses}"
-          base_url="${base_url%/}/v1"
-          cat > "$HOME/.codex/config.toml" << EOF
-          model_provider = "OpenAI"
-          model = "${MODEL}"
-          disable_response_storage = true
-
-          [model_providers.OpenAI]
-          name = "OpenAI"
-          base_url = "${base_url}"
-          wire_api = "responses"
-          requires_openai_auth = true
-          EOF
-          if [ -n "$OPENAI_API_KEY" ]; then
-            cat > "$HOME/.codex/auth.json" << EOF
-          {"auth_mode":"apikey","OPENAI_API_KEY":"${OPENAI_API_KEY}"}
-          EOF
-          fi
 
           run_codex_once() {
             local log_file="$1"

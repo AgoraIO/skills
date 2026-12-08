@@ -23,6 +23,8 @@ documentation corrections are included here.
 
 ### Fixed
 
+- Live evaluations share a configurable provider model and isolated Codex configuration, preserve the supplied API base path, and skip secret-dependent jobs on fork PRs.
+
 - ConvoAI cleanup now stops the running conversation using the selected API version’s documented server-side operation, replacing the invalid `DELETE /leave` shorthand.
 
 - Skills-only exports now include Grok's native manifest so its CLI and catalog tooling discover the package version and metadata.

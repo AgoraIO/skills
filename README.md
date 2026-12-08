@@ -159,6 +159,29 @@ Reference it with `@workspace` or add the instructions into `.github/copilot-ins
 
 The skill files are plain markdown. Use `skills/agora/SKILL.md` as the entry point.
 
+## Live evaluation configuration
+
+The Codex, Hermes, OpenClaw, and quality-review workflows use the repository
+Actions variable `EVAL_MODEL`, with an optional model override for manual runs.
+The compatibility default is `gpt-5.4`; set the variable to a model enabled for
+our configured provider account when that model is unavailable. Both the task
+agent and its Codex evaluator use the selected model.
+
+Live checks require `OPENAI_API_KEY` and `RESPONSES_API_ENDPOINT` secrets. The
+endpoint must be the full Responses URL ending in `/responses`; setup preserves
+its existing path rather than appending another `/v1`. Missing configuration
+fails before installing the agent runtimes. Model availability is checked by the
+live calls, so static validation alone does not establish evaluation readiness.
+
+Secret-dependent checks run on same-repository PRs and manual dispatches. Fork
+PRs still run static validation; maintainers must evaluate their reviewed code
+on a trusted same-repository branch. Do not use `pull_request_target` to run
+untrusted contribution code with secrets.
+
+CI uses an isolated `CODEX_HOME` so the pinned harness's legacy writes to
+`~/.codex` cannot override the selected evaluator model. Gemini evaluations remain
+explicitly disabled in their workflow.
+
 ## Contributing
 
 See [`CONTRIBUTING.md`](./CONTRIBUTING.md).
