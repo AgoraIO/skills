@@ -18,10 +18,13 @@ documentation corrections are included here.
 - Export boundary checks, a CI review artifact, and distribution instructions with submission dependencies.
 - Stable version tags now validate and build the skills-only package from the tagged commit, then publish a GitHub Release with the ZIP and SHA-256 checksum. Mismatched tag/package versions fail before publication.
 
+- ConvoAI audio input diagnostics topic: when VAD, turn detection, or interruption is unreliable, verify the actual sample rate, channel count, real-time cadence, and echo path before tuning agent settings. Includes embedded Linux / ALSA guidance for capture-rate changes triggered by playback restarts. Routed from the ConvoAI gotchas, RTC README, and Server Gateway PCM sender.
+- Eval cases C-18 and C-19 for input-audio-first diagnosis on hardware.
+
 ### Fixed
 
 - Skills-only exports now include Grok's native manifest so its CLI and catalog tooling discover the package version and metadata.
-
+- Skill validation now runs on PRs targeting release branches; corrected blockquote spacing in three CLI references so Markdown lint passes.
 - Agora Docs MCP guidance now uses the connected server's tool catalog and input schemas instead of a fixed tool list.
 - MCP lookup now follows the existing Level 2 policy and opens returned page URLs when search results contain excerpts.
 - MCP guidance now discloses that tool calls send request context to Algolia, which hosts the server, and requires agents to keep credentials, personal data, customer data, and proprietary code out of context fields. Adds eval case F-11.
@@ -29,6 +32,10 @@ documentation corrections are included here.
 
 ### Changed
 
+- Claude plugin and marketplace descriptions now list Cloud Recording and Agora CLI onboarding.
+- README now includes a Privacy section disclosing that the bundled Docs MCP server is hosted by Algolia, what tool inputs are sent, and how to use the skill without it; `plugin.json` declares `privacyPolicyUrl`.
+- Claude plugin now ships a 1024×1024 listing icon (`.claude-plugin/icon.png`, rendered from `agora/assets/logo.svg`).
+- CI now pins Claude Code `2.1.317` and fails on any plugin-directory finding (such as a missing icon or privacy policy URL), allowing only the expected contributor `CLAUDE.md` warning.
 - Claude plugin, Agora skill, Cursor wrapper, and generated Codex/Grok packages aligned at `1.10.0` for the new distribution and release capabilities.
 - Release tags must point to commits already merged into `main` before GitHub Release publication can proceed.
 
