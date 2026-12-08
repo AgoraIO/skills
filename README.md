@@ -24,7 +24,7 @@ Agora Skills also covers real-time chat and messaging, session recording, produc
 
 Copy this into your AI coding agent (Claude Code, Cursor, Windsurf, Copilot, Kiro, …):
 
-> Install the Agora skill from https://github.com/AgoraIO/skills and use it.
+> Install the Agora skill from <https://github.com/AgoraIO/skills> and use it.
 > I want to build a voice AI agent demo. Walk me through the full setup.
 
 With the Agora skill loaded, the agent can then:
@@ -60,6 +60,26 @@ The installer is served from the Agora CDN, so it works in networks where GitHub
 /plugin install agora@agora-skills
 ```
 
+### Codex / ChatGPT and Grok Build distribution
+
+Maintainers can build a skills-only plugin from the same skill source:
+
+```bash
+python3 scripts/export-skills-plugin.py
+```
+
+The ZIP at `.build/agora-skills-only.zip` contains no bundled MCP connection.
+See [distribution instructions](docs/distribution.md) for local testing and
+directory submission requirements. This export is not a published directory listing.
+Pushing a matching stable version tag builds the ZIP from that commit and attaches
+it, with a SHA-256 checksum, to a GitHub Release. See the
+[release instructions](docs/distribution.md#tagged-github-releases).
+
+The root `server.json` is a draft for the separate Agora Docs MCP registry
+listing. It is excluded from the skills ZIP and is not automatically published.
+See the [registry submission runbook](docs/registry-submissions.md) and
+[distribution audit](docs/distribution-audit.md) for readiness and remaining gates.
+
 ### Git Clone
 
 ```bash
@@ -74,7 +94,6 @@ skills/agora/SKILL.md
 
 This works with tools like **Cursor, Windsurf, GitHub Copilot, Kiro**, or any environment that can read markdown-based skill instructions.
 
-
 ## What’s Covered
 
 |Capability|Examples|Platforms|
@@ -87,7 +106,6 @@ This works with tools like **Cursor, Windsurf, GitHub Copilot, Kiro**, or any en
 |**Agora CLI**|Login, project creation/binding, `init`, quickstart env writing, readiness checks, automation|macOS, Linux, Windows|
 |**Server Gateway**|Server-side media streaming|Linux (C++)|
 |**Multi-Product Workflows**|RTC + RTM + AI agents combined|Cross-platform|
-
 
 ## IDE & Tool Setup
 

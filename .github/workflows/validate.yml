@@ -14,6 +14,18 @@ jobs:
       - name: Run skill validation
         run: bash scripts/validate-skills.sh
 
+      - name: Verify skills-only distribution
+        run: |
+          python3 -m unittest discover -s tests -p 'test_plugin_export.py'
+          python3 scripts/export-skills-plugin.py
+
+      - name: Upload skills-only plugin for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: agora-skills-only
+          path: .build/agora-skills-only.zip
+          if-no-files-found: error
+
       - name: Set up Python for Agent Skills validation
         uses: actions/setup-python@v5
         with:
@@ -23,6 +35,11 @@ jobs:
         run: |
           python -m pip install "skills-ref @ git+https://github.com/agentskills/agentskills.git@69ef37e9424c0a7ea9dd2293b559e43ec8176379#subdirectory=skills-ref"
           skills-ref validate skills/agora
+
+      - name: Validate distribution schemas and listing metadata
+        run: |
+          python -m pip install jsonschema==4.26.0
+          python scripts/validate-distribution.py
 
       - name: Install Claude Code
         run: npm install -g @anthropic-ai/claude-code@2.1.317
