@@ -39,11 +39,17 @@ class PluginExportTests(unittest.TestCase):
         tracked = subprocess.check_output(
             ["git", "ls-files", "-z", "--", "skills/agora"], cwd=REPO
         ).decode().split("\0")
-        expected = set(filter(None, tracked)) | {"plugin.json", "LICENSE", "assets/logo.svg"}
+        expected = set(filter(None, tracked)) | {
+            "plugin.json", ".grok-plugin/plugin.json", "LICENSE", "assets/logo.svg"
+        }
         self.assertEqual(set(files), expected)
         for name in filter(None, tracked):
             self.assertEqual(files[name], (REPO / name).read_bytes())
         manifest = json.loads(files["plugin.json"])
+        grok = json.loads(files[".grok-plugin/plugin.json"])
+        self.assertEqual(grok["version"], manifest["version"])
+        self.assertEqual(grok["name"], manifest["name"])
+        self.assertNotIn("mcpServers", grok)
         self.assertNotIn("mcpServers", manifest)
         self.assertNotIn("apps", manifest["extensions"]["com.openai"])
         interface = manifest["extensions"]["com.openai"]["interface"]

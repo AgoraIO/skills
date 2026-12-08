@@ -53,6 +53,10 @@ def package_files(repo=REPO):
         ],
     }}}
     files = {"plugin.json": (json.dumps(manifest, indent=2) + "\n").encode()}
+    # Grok's catalog/CLI discover this manifest, not the portable root manifest.
+    grok_manifest = {key: value for key, value in manifest.items()
+                     if key not in ("$schema", "extensions")}
+    files[".grok-plugin/plugin.json"] = (json.dumps(grok_manifest, indent=2) + "\n").encode()
     tracked = subprocess.check_output(
         ["git", "ls-files", "-z", "--", "skills/agora"], cwd=repo
     ).decode().split("\0")

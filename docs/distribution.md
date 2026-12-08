@@ -9,11 +9,15 @@ The Claude plugin retains its existing bundled MCP configuration.
 ```bash
 bash scripts/validate-skills.sh
 python3 -m unittest discover -s tests -p 'test_plugin_export.py'
+python3 -m pip install jsonschema==4.26.0
+python3 scripts/validate-distribution.py
 python3 scripts/export-skills-plugin.py
 ```
 
 The export is `.build/agora-skills-only.zip`, with `plugin.json`, `skills/`,
-`assets/`, and `LICENSE` at its root. The script reads the shared publisher and
+`assets/`, `LICENSE`, and `.grok-plugin/plugin.json` at its root. The Grok
+manifest is generated from the same metadata; it is not a second maintained
+copy. The script reads the shared publisher and
 version fields from `.claude-plugin/plugin.json`. It includes only tracked
 Markdown files under `skills/agora/` and explicitly selected package assets.
 It packages working-tree content, so review the diff before building a release.
@@ -27,6 +31,12 @@ otherwise. This export does not establish an MCP connection.
 CI checks the export and attaches the ZIP for review. Download the artifact,
 then use the plugin ZIP inside it. Local packaging checks do not replace a clean
 installation test in each host or the directory's review.
+
+The distribution validator fetches the versioned official plugin and registry
+schemas. For offline checks, pass `--schema-dir DIRECTORY` containing those
+schemas as `plugin.schema.json` and `server.schema.json`. It also checks listing
+text limits, asset references, and the absence of bundled server configuration.
+See [audit evidence](distribution-audit.md) for tested versions and limitations.
 
 ## Tagged GitHub Releases
 
@@ -119,16 +129,67 @@ Do not point a remote catalog entry at this repository root for the skills-only
 offering: it includes the Claude `.mcp.json`. A future dedicated distribution
 repository could use a remote entry pinned to a full commit SHA instead.
 
+## Local installation smoke tests
+
+These commands test package discovery and installation, not a live Agora call.
+Use a fresh directory and an unused marketplace name. The following setup shares
+one extracted package between the two clients:
+
+```bash
+mkdir -p .build/plugin-test/.agents/plugins
+python3 -m zipfile -e .build/agora-skills-only.zip .build/plugin-test/plugins/agora
+cat > .build/plugin-test/.agents/plugins/marketplace.json <<'JSON'
+{
+  "name": "agora-local-testing",
+  "interface": { "displayName": "Agora local testing" },
+  "plugins": [{
+    "name": "agora",
+    "source": { "source": "local", "path": "./plugins/agora" },
+    "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+    "category": "Developer Tools"
+  }]
+}
+JSON
+codex plugin marketplace add ./.build/plugin-test --json
+codex plugin add agora@agora-local-testing --json
+codex plugin list --marketplace agora-local-testing --json
+```
+
+Check the reported installed path for `skills/agora/SKILL.md`, its references,
+and the matching manifest version. Neither `.mcp.json` nor `mcp.json` should
+exist in the package. Remove the test installation when finished:
+
+```bash
+codex plugin remove agora@agora-local-testing --json
+codex plugin marketplace remove agora-local-testing --json
+```
+
+For Grok, first check `grok plugin list` to avoid replacing an existing Agora
+installation. After inspecting the extracted package, run:
+
+```bash
+grok plugin validate .build/plugin-test/plugins/agora
+grok plugin install ./.build/plugin-test/plugins/agora --trust
+grok plugin details agora
+grok plugin uninstall agora --confirm
+```
+
+CLI commands above were tested with Codex 0.173.0 and Grok 1.0.106. Consult their
+current `plugin --help` if using a different version. For host behavior checks,
+use the existing [eval cases](../tests/eval-cases.md), especially F-12 for HTTP
+fallback without MCP and F-11 for sanitizing MCP context. Installation alone
+does not prove those model-driven behaviors.
+
 ## awesome-agent-skills
 
-Suggested target: [VoltAgent/awesome-agent-skills](https://github.com/VoltAgent/awesome-agent-skills).
-Confirm this is the intended list and check its open PRs for duplicates. Its
+Prepared target: [VoltAgent/awesome-agent-skills](https://github.com/VoltAgent/awesome-agent-skills).
+Check its open PRs for duplicates before submission. Its
 [contribution rules](https://github.com/VoltAgent/awesome-agent-skills/blob/main/CONTRIBUTING.md)
 require demonstrated usage and a description of ten words or fewer.
 
 PR title: `Add skill: AgoraIO/agora`
 
-Suggested entry for the matching development category:
+Entry for the end of the **Development and Testing** community category:
 
 ```markdown
 - **[AgoraIO/agora](https://github.com/AgoraIO/skills/tree/main/skills/agora)** - Build voice AI, video calls, messaging, and recording with Agora.
@@ -142,23 +203,12 @@ do not invent usage figures or submit generated copies of the skill.
 - **Claude directory:** PR #60 holds the metadata, icon, disclosure, and CI
   changes. Keep submission gated on the legal approval discussed with chenzhen
   and brand approval of the icon. Do not duplicate that PR here.
-- **Official MCP Registry and GitHub MCP Registry:** remain gated on legal
-  approval. A `server.json` alone does not resolve that gate. Prepare publication
-  only once the endpoint identity, ownership verification, and approved policy
-  are ready. No registry publication or partnership email is part of this export.
-- **Vercel:** update the existing
-  [Agent Quickstart](https://github.com/AgoraIO-Conversational-AI/agent-quickstart-nextjs)
-  in its own repository. Review its locked dependencies, server-only credential
-  handling, environment setup, lifecycle cleanup, and deployment instructions.
-  Verify install, checks, production build, and a deployed session before gallery
-  submission. Keep the ticketing-backed customer support template separate.
-- **Nightly recipe report:** implement beside the authoritative recipe catalog,
-  reusing its official recipe list and each recipe's existing validation commands.
-  Confirm the owning repository first. Use scheduled and manual dispatch, isolate
-  recipe failures, and attach a summary plus per-recipe logs and tested SHAs.
-  Distinguish install/build checks from credentialed live sessions; explicitly
-  report skipped checks and unsupported recipes. Do not call a build-only report
-  end-to-end validation. Live checks need cleanup, timeouts, and scoped CI secrets.
+- **Official MCP Registry and GitHub MCP Registry:** the draft [server.json](../server.json)
+  and [submission runbook](registry-submissions.md) are prepared. Publication
+  remains gated on legal approval. No registry publication or partnership email
+  is triggered by building or releasing the skills ZIP.
+
+Vercel quickstart changes and nightly recipe testing are outside this work's scope.
 
 For the channel experiment, record submission and publication dates, referral
 traffic, and resulting quickstart activations where existing analytics supports
