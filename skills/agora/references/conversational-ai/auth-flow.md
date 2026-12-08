@@ -17,6 +17,8 @@ metadata:
 
 # ConvoAI Auth Flow — End to End
 
+For a different API track or preview, read [api-versions.md](api-versions.md) first. The join-based examples and identifier mappings below must not be assumed compatible with a session-based API.
+
 > **Architecture first:** For the full system diagram, start/stop sequence, and component roles, read [architecture.md](architecture.md).
 >
 > **SDK users:** If you are using the TypeScript, Python, or Go SDK, you do not need to implement this flow manually. Pass `appId + appCertificate` to the SDK client and it generates the ConvoAI token per request automatically. See [server-sdks.md](server-sdks.md). This file is for backends calling the REST API directly.

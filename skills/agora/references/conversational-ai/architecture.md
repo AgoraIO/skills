@@ -15,6 +15,8 @@ metadata:
 
 Read this file first when the user asks how a ConvoAI voice agent is wired end to end, what calls happen in what order, or how to manage agent lifecycle across server and client.
 
+The endpoint and SDK examples below describe the existing join-based integration. For API migrations or preview, use [api-versions.md](api-versions.md) first; do not carry these example calls into a different resource model.
+
 For implementation details after the architecture is clear:
 
 | Topic                                      | File                                                     |
@@ -148,15 +150,9 @@ See [server-sdks.md](server-sdks.md).
 
 Your server owns agent lifecycle. Common operations:
 
-| Operation           | REST                          | SDK equivalent                             |
-| ------------------- | ----------------------------- | ------------------------------------------ |
-| Start agent         | `POST /join`                  | `session.start()`                          |
-| Stop agent          | `POST /agents/{id}/leave`     | `session.stop()` or `client.stopAgent(id)` |
-| Update config/token | `POST /agents/{id}/update`    | `session.update()`                         |
-| Query status        | `GET /agents/{id}`            | platform query                             |
-| List agents         | `GET /agents`                 | platform query                             |
-| Broadcast speech    | `POST /agents/{id}/speak`     | `session.say()`                            |
-| Interrupt speech    | `POST /agents/{id}/interrupt` | `session.interrupt()`                      |
+Select start, stop, update, query, speech, and interrupt operations from the
+[matching API reference and SDK](api-versions.md). Do not maintain an endpoint
+catalog here or infer a method from an operation name.
 
 Production patterns:
 
@@ -164,11 +160,7 @@ Production patterns:
 - **Stateless server**: store `agent_id` in your DB; use platform webhooks or poll `GET /agents/{id}` for state changes.
 - **Client UI**: subscribe to RTM agent events for transcripts and live state in the browser.
 
-Fetch full request/response schemas from the OpenAPI spec — do not invent fields:
-
-```text
-GET https://docs-md.agora.io/api/conversational-ai-api-v2.x.yaml
-```
+Fetch the selected version's schemas using [api-versions.md](api-versions.md); never invent fields.
 
 ## RTM Event Delivery
 
@@ -192,7 +184,7 @@ Optional flags:
 
 Reverse initialization on session end:
 
-1. Stop the agent from your server (`POST /leave` or SDK `stop()`)
+1. Stop the running conversation from your server using the selected API's documented stop operation and runtime identifier; see [api-versions.md](api-versions.md)
 2. Client leaves RTC channel
 3. Client unsubscribes from RTM channel
 4. Client logs out of RTM

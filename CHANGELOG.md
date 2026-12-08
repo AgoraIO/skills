@@ -11,6 +11,8 @@ documentation corrections are included here.
 
 ### Added
 
+- ConvoAI API-version selection and migration guidance: keep preview and GA sources distinct, verify SDK compatibility, and separate saved-agent configuration from running sessions.
+
 - Distribution readiness audit, tested Codex/Grok installation commands, and an MCP registry metadata draft with a legal-gated submission runbook.
 - Official distribution schema and listing metadata validation in CI, including stacked pull requests.
 
@@ -22,6 +24,8 @@ documentation corrections are included here.
 - Eval cases C-18 and C-19 for input-audio-first diagnosis on hardware.
 
 ### Fixed
+
+- ConvoAI routing no longer treats the v2 schema and endpoint catalog as universal; cleanup resolves the selected API's stop operation instead of using an invalid `DELETE /leave` shorthand.
 
 - Skills-only exports now include Grok's native manifest so its CLI and catalog tooling discover the package version and metadata.
 - Skill validation now runs on PRs targeting release branches; corrected blockquote spacing in three CLI references so Markdown lint passes.

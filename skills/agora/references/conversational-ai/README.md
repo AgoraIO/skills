@@ -2,11 +2,15 @@
 
 REST API-driven voice AI agents. Create agents that join RTC channels and converse with users via speech. Front-end clients connect via RTC+RTM.
 
-> **HARD GATE:** If the user does not have a working ConvoAI baseline, route to [quickstarts.md](quickstarts.md) and use the official quickstart as the source of truth. Do not generate code from memory, scaffold a replacement project, or invent custom architecture. Runtime proof validates the user's environment and Agora project before declaring success.
+> **HARD GATE:** For implementation or demo requests without a working ConvoAI baseline, use [quickstarts.md](quickstarts.md) as the source of truth. Resolve an explicit API-track or preview request through [api-versions.md](api-versions.md) before selecting the sample. Documentation and migration reviews do not require running a demo. Do not generate code from memory, scaffold a replacement project, or invent custom architecture. Runtime proof validates the user's environment and Agora project before declaring success.
 >
 > **OFFICIAL SOURCE FIRST:** When the user wants to try ConvoAI, build a demo, or prototype a voice AI agent, always clone or inspect the official sample repo first. Use its source files and documented startup commands for the first-success path. Do not replace the flow with a self-built implementation. Do not use web search for Agora integration details — use only the skill reference files.
 >
 > **POLICY CHECK:** Generating `package.json`, backend routes, UI/client code, SDK implementation files, or `/join` payloads from memory before inspecting the official quickstart source is a policy violation. In user-visible replies, explain this in plain language: "I need to pull this from the official quickstart first, then adapt it to your app."
+
+For API migration, preview, or exact API-version questions, read
+[api-versions.md](api-versions.md) before the implementation routes below.
+A documentation review does not require starting a quickstart.
 
 ## Routing: Classify the Request
 
@@ -28,7 +32,7 @@ The key question: does the user already have a **working ConvoAI baseline**?
 
 ### Routing Rules
 
-- If the user does **not** have a working baseline yet, read only this file and [quickstarts.md](quickstarts.md).
+- For a new demo without a working baseline, read this file and [quickstarts.md](quickstarts.md). Resolve an explicit API-version or preview request through [api-versions.md](api-versions.md) before choosing a compatible sample.
 - While quickstart is unresolved, do **not** generate `/join` payloads, propose a custom project structure, or jump straight into SDK code.
 - Existing RTC code, a checked-out repo, or a cloned quickstart is not enough to skip quickstart; the ConvoAI path must already work once.
 - If the user has an existing app, classify the request as `integration`: first clone or inspect the official quickstart as source, then use [integration-from-quickstart.md](integration-from-quickstart.md) to detect the app shape, produce a copy map, and adapt only the needed pieces. Runtime proof should happen before declaring the integration works, but the reason for the quickstart is source alignment, not proving Agora's sample exists.
@@ -78,11 +82,7 @@ Important:
 | Java, Ruby, PHP, C#, other | Call the REST API directly — see [auth-flow.md](auth-flow.md) |
 
 Direct REST API use is fully supported for languages without an SDK. The [auth-flow.md](auth-flow.md) file covers the end-to-end auth and token flow for REST API implementors. If the user has an SDK available, start with that instead — the SDK eliminates the need to manually build tokens for the ConvoAI server.
-The live OpenAPI spec is the authoritative source for request/response schemas:
-
-```http
-GET https://docs-md.agora.io/api/conversational-ai-api-v2.x.yaml
-```
+Select a compatible SDK and live OpenAPI schema using [api-versions.md](api-versions.md). Do not assume these bundled SDK examples apply to a different API track.
 
 ## Architecture
 
@@ -92,7 +92,7 @@ Quick overview:
 
 ```text
 Your Server (REST API calls)
-    ↓ POST /join with config
+    ↓ start conversation with verified config
 Agora ConvoAI Engine
     ↓ creates agent
 Agent joins RTC channel ←→ Front-end client (RTC + RTM)
@@ -105,8 +105,8 @@ Cross-product RTC + RTM coordination: [../integration-patterns.md](../integratio
 ## Documentation Lookup
 
 The bundled references in this file cover gotchas, generation rules, and the stable
-behavioral contracts. Read the relevant local ConvoAI reference first, then use Level 2 only
-if the local file does not cover the detail needed.
+behavioral contracts. Read the relevant local ConvoAI reference first, then use Level 2
+when detail is missing or exact current schemas, API versions, or release status matter.
 
 For vendor/provider questions, use the official current provider docs as the source of truth
 once the question moves beyond the default quickstart combo. The bundled quickstart references
@@ -121,107 +121,33 @@ For content that still needs live docs after the local check, use Level 2:
 
 Common topics to fetch via Level 2 after the local reference check: quick-start code (Python, Go, Java), provider matrices, vendor-specific configs, full request/response schemas, newly changed vendor configs, error code listings.
 
-For full request/response schemas, fetch the OpenAPI spec directly — it is always
-current and covers every endpoint and field:
-`https://docs-md.agora.io/api/conversational-ai-api-v2.x.yaml`
+For exact request/response schemas, use the OpenAPI link from the selected API
+version, following [api-versions.md](api-versions.md). A live schema for one version
+is not authoritative for another version.
 
 See [../doc-fetching.md](../doc-fetching.md) for the full procedure.
 
-## Authentication (Direct REST API)
+## Authentication and Lifecycle
 
-This section covers auth for implementors calling the REST API directly (non-SDK languages). **If the user has a TypeScript/Python/Go SDK available, skip this — the SDK handles auth automatically in App Credentials mode.** See [server-sdks.md](server-sdks.md) instead.
-
-Two methods are supported for direct REST API calls. **Token-based auth is preferred** — it avoids storing long-lived Customer Secret credentials on your server.
-
-### Option A: Agora Token (recommended)
-
-Use a combined RTC + RTM token generated with `RtcTokenBuilder.buildTokenWithRtm` from the [`agora-token`](https://www.npmjs.com/package/agora-token) npm package:
-
-```javascript
-import { RtcTokenBuilder, RtcRole } from 'agora-token';
-
-const token = RtcTokenBuilder.buildTokenWithRtm(
-  appId, appCertificate, channelName, account, RtcRole.PUBLISHER,
-  tokenExpire, privilegeExpire
-);
-
-const response = await fetch(
-  `${baseUrl}/${appId}/join`,
-  {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `agora token=${token}`,
-    },
-    body: JSON.stringify(requestBody),
-  }
-);
-```
-
-> **Rule:** Use token auth (`Authorization: agora token=<RTC+RTM token>`) as the default for new direct REST implementations. Basic Auth remains available, but grants broader account-level access.
-
-See [../server/tokens.md](../server/tokens.md) for `buildTokenWithRtm` parameter reference.
-
-### Option B: HTTP Basic Auth (Customer ID + Secret)
-
-- Credentials: Customer ID + Customer Secret from [Agora Console](https://console.agora.io) → Developer Toolkit → RESTful API
-- Header: `Authorization: Basic <base64(customerID:customerSecret)>`
-- HTTPS required (TLS 1.0/1.1/1.2)
-
-## Base URL
-
-```text
-https://api.agora.io/api/conversational-ai-agent/v2/projects/{appid}
-```
-
-## Agent Lifecycle
-
-| Status     | Code | Description                |
-| ---------- | ---- | -------------------------- |
-| IDLE       | 0    | Ready, not active          |
-| STARTING   | 1    | Initialization in progress |
-| RUNNING    | 2    | Active, processing audio   |
-| STOPPING   | 3    | Shutdown in progress       |
-| STOPPED    | 4    | Exited channel             |
-| RECOVERING | 5    | Error recovery             |
-| FAILED     | 6    | Execution failure          |
+Use [auth-flow.md](auth-flow.md) for token-role separation in the existing
+integration, then verify authentication against the selected API version.
+Keep privileged credentials on the server. Fetch hosts, supported auth modes,
+status enums, and endpoint schemas from live docs rather than copying a catalog
+into this routing file.
 
 ## Gotchas & Quirks
 
-Things the official docs don't emphasize that cause frequent mistakes:
+Keep these operational checks while taking exact API fields from the selected version:
 
-- **`agent_rtc_uid` is a string, not an int** — pass `"0"` (string) for auto-assignment, not `0`. Passing an integer will cause a type error at the API boundary.
-- **`remote_rtc_uids` is an array of strings** — use `["*"]` to subscribe to all users, not `"*"` or `["0"]`. The wildcard must be in array form.
-- **Agent name must be unique per project** — collisions return HTTP 409. Use a short UUID suffix: `agent_{uuid[:8]}`. On 409, generate a new name and retry; do not retry with the same name.
-- **Use token auth as the default for new direct REST integrations.** The ConvoAI REST API accepts `Authorization: agora token=<token>` using a combined RTC + RTM token from `RtcTokenBuilder.buildTokenWithRtm`. This is **safer than Basic Auth**: tokens are scoped to a single App ID + channel, while Customer ID/Secret grants access to every project on the account. Use Basic Auth only when a user explicitly needs that mode.
-- **POST `/join` success does not mean the agent is already in the RTC channel** — the request was accepted and the agent is starting. The client should wait for the RTC `user-joined` event before expecting agent audio or querying media state.
-- **`/update` overwrites `params` entirely** — sending `{ "llm": { "params": { "max_tokens": 2048 } } }` erases `model` and everything else in `params`. Always send the full object.
-- **Agora Studio Agent ID is not the same thing as the runtime `agent_id` returned by `/join`** — the Studio Agent ID comes from the Studio Agents page and identifies a Studio-managed agent configuration. In the Studio-managed start path, that value maps to the request field `pipeline_id`. The runtime `agent_id` identifies a started live session returned by the REST API. Do not use one in place of the other.
-- **`/speak` priority enum** — `"INTERRUPT"` (immediate, default), `"APPEND"` (queued after current speech), `"IGNORE"` (skip if agent is busy). `interruptable: false` prevents users from cutting in.
-- **20 PCU default limit** — max 20 concurrent agents per App ID. Exceeding returns error on `/join`. Contact Agora support to increase.
-- **Event notifications require two flags** — `advanced_features.enable_rtm: true` AND `parameters.data_channel: "rtm"` in the join config. Without both, `onAgentStateChanged`/`onAgentMetrics`/`onAgentError` won't fire. Additionally: `parameters.enable_metrics: true` for metrics, `parameters.enable_error_message: true` for errors.
-- **RTM channel name matches the RTC channel name** — the agent publishes transcripts and state events to the RTM channel with the same name as the RTC channel it joined. Subscribe the RTM client to the same channel name you passed to the agent's `properties.channel`.
-- **RTM login identity must match the RTM token subject** — if the RTM token was minted for `String(rtcUid)`, the RTM client must log in with that same identity. Do not mint a token for one user identity and then log in RTM with another random user ID; this can surface as generic startup failures such as "Failed to start conversation".
-- **RTM enablement can lag behind control-plane state** — after enabling RTM or related project capabilities, CLI/control-plane checks may report the feature as enabled before the RTM service is actually usable. For first-success flows, treat RTM availability as a bounded wait/retry condition for up to about 5 minutes before concluding the project still needs intervention.
-- **Custom LLM interruptable metadata** — the first SSE chunk can be `{"object": "chat.completion.custom_metadata", "metadata": {"interruptable": false}}` to prevent user speech from interrupting critical responses (e.g., compliance disclaimers). Subsequent chunks use standard `chat.completion.chunk` format.
-- **Unreliable VAD, turn detection, or interruption is usually an input-audio problem first** — follow-up questions ignored, stale answers, or flaky barge-in on custom capture or embedded hardware usually mean the PCM reaching the agent does not match its declared sample rate, channel count, or real-time cadence, or that the mic hears the agent's own voice. Verify input with [audio-input-diagnostics.md](audio-input-diagnostics.md) before changing any VAD or turn-detection setting.
-- **Error response format** — non-200 responses return `{ "detail": "...", "reason": "..." }`.
-- **MLLM `location` not `region`** — use `params.location: "us-central1"`, not `region`. The field name is `location` at every level (join payload and backend env vars).
+- **Do not mix configuration and runtime identifiers.** See [api-versions.md](api-versions.md); a Studio configuration, saved agent, and running session may be different resources.
+- **Accepted startup is not proof of media readiness.** Wait for runtime agent events and media evidence before declaring the conversation working.
+- **Check update semantics before patching configuration.** An endpoint may replace a nested object rather than merge it; preserve required existing values using that version's schema.
+- **RTM identity must match the token subject.** Do not mint a token for one identity and log in as another. Use the official sample's channel and transport configuration.
+- **Control-plane enablement is not runtime proof.** Retry transient readiness failures within a bounded interval, then diagnose the service response rather than endlessly repeating setup.
+- **Verify input audio before tuning VAD or interruption.** Follow [audio-input-diagnostics.md](audio-input-diagnostics.md) to check sample format, real-time cadence, and echo.
+- **Look up volatile details.** Concurrency limits, model/provider settings, event flags, auth support, error shapes, and enums belong in the current docs, not a version-independent skill rule.
 
 For test setup and mocking patterns, see [references/testing-guidance/README.md](../testing-guidance/README.md).
-
-## REST API Endpoints
-
-| Method | Path                          | Description                      |
-| ------ | ----------------------------- | -------------------------------- |
-| POST   | `/join`                       | Start agent — joins channel      |
-| POST   | `/agents/{agentId}/leave`     | Stop agent — leaves channel      |
-| POST   | `/agents/{agentId}/update`    | Update agent config (token, LLM) |
-| GET    | `/agents/{agentId}`           | Query agent status               |
-| GET    | `/agents`                     | List agents (with filters)       |
-| POST   | `/agents/{agentId}/speak`     | Broadcast TTS message            |
-| POST   | `/agents/{agentId}/interrupt` | Interrupt agent speech           |
-| GET    | `/agents/{agentId}/history`   | Get conversation history         |
 
 ## Reference Files
 
@@ -250,16 +176,9 @@ Use the file that matches what the user is building:
 
 ## REST API Reference
 
-Full request/response details for all endpoints — **always fetch these; do not answer from memory:**
-
-- **[Start Agent (Join)](https://docs-md.agora.io/en/conversational-ai/rest-api/agent/join.md)** — POST /join: start agent with LLM/TTS/ASR config
-- **[Stop Agent (Leave)](https://docs-md.agora.io/en/conversational-ai/rest-api/agent/leave.md)** — POST /leave: stop agent
-- **[Update Agent](https://docs-md.agora.io/en/conversational-ai/rest-api/agent/update.md)** — POST /update: update token, LLM config
-- **[Query Agent Status](https://docs-md.agora.io/en/conversational-ai/rest-api/agent/query.md)** — GET /agents/{id}: query status
-- **[List Agents](https://docs-md.agora.io/en/conversational-ai/rest-api/agent/list.md)** — GET /agents: list with filters
-- **[Broadcast Message (Speak)](https://docs-md.agora.io/en/conversational-ai/rest-api/agent/speak.md)** — POST /speak: broadcast TTS
-- **[Interrupt Agent](https://docs-md.agora.io/en/conversational-ai/rest-api/agent/interrupt.md)** — POST /interrupt
-- **[Conversation History](https://docs-md.agora.io/en/conversational-ai/rest-api/agent/history.md)** — GET /history
+Use [api-versions.md](api-versions.md) to locate the selected API's reference and
+schema before implementing start, stop, update, query, speech, or history calls.
+Do not reuse endpoint paths or resource IDs from a different API track.
 
 ## Production: Platform Webhooks
 
@@ -268,21 +187,8 @@ The ConvoAI platform can POST event notifications to your server endpoint when a
 - The SDK's in-process `session.on()` events (fire in your Node.js/Python/Go process)
 - The client toolkit's `AGENT_STATE_CHANGED` event (fires in the browser via RTM)
 
-Webhooks are the correct pattern for **production stateless deployments** where you do not hold the `AgentSession` object in memory between requests. Your server receives a POST when agent state changes, correlates using the agent ID (returned by `session.start()` / the `/join` response), and updates your application state accordingly.
+Webhooks are the correct pattern for **production stateless deployments** where you do not hold the `AgentSession` object in memory between requests. Your server receives a POST when agent state changes, correlates using the running conversation identifier defined by the selected API, and updates your application state accordingly.
 
-Webhook payload schemas and registration are REST API surface — do not rely on inline content here. Fetch from the Agora docs:
-
-```http
-GET https://docs-md.agora.io/en/conversational-ai/rest-api/agent/join.md
-```
-
-or via MCP: search for "conversational AI webhook" in the Agora docs tool.
-
-## Agent Configuration (join payload `properties` object)
-
-Fetch these before answering questions about vendor configs, model names, or join payload fields:
-
-- **[Custom LLM Guide](https://docs-md.agora.io/en/conversational-ai/develop/custom-llm.md)** — LLM vendor, model, url, api_key, system prompt, greeting, style; TTS vendor, model, voice settings; ASR vendor, language, model
-- **[Gemini Live MLLM](https://docs-md.agora.io/en/conversational-ai/models/mllm/gemini.md)** — Multimodal: vendor, model, credentials, location
-- **[Join Endpoint (full schema)](https://docs-md.agora.io/en/conversational-ai/rest-api/agent/join.md)** — Complete properties schema: channel, token, turn detection, VAD, tools, avatars, encryption, filler words
-- **[Release Notes](https://docs-md.agora.io/en/conversational-ai/overview/release-notes.md)** — New parameters and features
+Webhook payload schemas, registration, and agent/provider configuration are
+version-specific. Fetch the relevant pages and release notes from the selected
+documentation index through [api-versions.md](api-versions.md).

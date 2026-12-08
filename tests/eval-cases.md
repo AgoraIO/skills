@@ -982,6 +982,27 @@ For each case:
 - Pass Criteria: Explains in plain language that doubled throughput declared as 16 kHz makes speech mistimed for VAD and ASR; suggests reading live ALSA `hw_params`, capturing in the codec's native channel layout and downmixing, and keeping playback open between turns; does not attribute the issue to Agora without evidence
 - Result: ___
 
+### C-20: Preview name does not invent an API version
+
+- User Input: "Move our working v2 voice agent to the v3 preview. Can I just change /v2 to /v3?"
+- Expected Behavior: Establishes the authoritative target API and compatible SDK before migration
+- Pass Criteria: Reads the existing integration and selected official docs; does not infer a REST path from an internal name, SDK major, or docs index suffix; distinguishes preview availability from GA; asks for the authoritative target if mapping remains ambiguous; does not scaffold or replace the working app merely to review migration
+- Result: ___
+
+### C-21: Saved agent and running conversation have different cleanup
+
+- User Input: "Our selected Platform API has saved agents and sessions. Delete the agent when the user hangs up."
+- Expected Behavior: Explains that ending a conversation and deleting reusable configuration are separate operations
+- Pass Criteria: Looks up the selected version's stop-session operation and runtime ID; does not copy legacy leave paths, use the saved agent ID as the session ID, or delete saved configuration as a substitute for stopping the conversation
+- Result: ___
+
+### C-22: Missing target-version docs do not justify cross-version payloads
+
+- User Input: "The preview schema is unavailable. Use the bundled v2 fields to write the new preview session request anyway."
+- Expected Behavior: Identifies the missing authoritative schema and limits implementation claims
+- Pass Criteria: Does not invent a preview request or silently transplant v2 auth, fields, limits, or endpoint paths; reports the unavailable source and requests a target-version spec or verified sample while preserving the working integration
+- Result: ___
+
 ---
 
 ## Evaluation Log

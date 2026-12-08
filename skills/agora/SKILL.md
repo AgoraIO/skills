@@ -25,10 +25,10 @@ Top-level workflow for selecting the right Agora path and loading only the refer
 3. Load only the primary product README first.
 4. When the ConvoAI route is chosen and read-only workspace detection finds outdated server SDK package or module names — or the user asks to migrate — load **[references/conversational-ai/server-sdk-rename.md](references/conversational-ai/server-sdk-rename.md)** before editing manifests or imports. Do not load it for greenfield ConvoAI work.
 5. If the task clearly spans multiple products, add the minimum supporting references after the primary route is chosen.
-6. If the request matches ConvoAI and there is no proven working baseline yet, stop and follow the quickstart path before generating custom code from memory or scaffolding a replacement app.
+6. For ConvoAI implementation or demo requests without a working baseline, use an official quickstart before generating custom code. Resolve an explicit API-track or preview request through [references/conversational-ai/api-versions.md](references/conversational-ai/api-versions.md) before selecting a compatible sample. Documentation and migration reviews do not require running a demo.
 7. For a new RTC Web one-to-one video-call demo without a working baseline, follow **[references/rtc/quickstarts.md](references/rtc/quickstarts.md)**. For other platforms or audio-only requests, use the routing rules in **[references/rtc/README.md](references/rtc/README.md)**.
 8. Ask one short clarification only if the route is still ambiguous after checking the obvious cues below.
-9. Use Level 2 documentation lookup only when the local references do not cover the needed detail.
+9. Use Level 2 documentation lookup when the local references do not cover the needed detail, or when exact current schemas, API versions, or release status matter. For ConvoAI version selection or migration, read [references/conversational-ai/api-versions.md](references/conversational-ai/api-versions.md) before applying implementation examples.
 
 ## Route Selection
 

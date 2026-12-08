@@ -1,5 +1,7 @@
 # ConvoAI Studio Agent ID
 
+For a different API track or preview, read [api-versions.md](api-versions.md) first. The join-based examples and identifier mappings below must not be assumed compatible with a session-based API.
+
 Use this file when the user already has an **Agora Studio Agent ID** from:
 
 <https://console.agora.io/studio/agents>
