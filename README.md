@@ -24,7 +24,7 @@ Agora Skills also covers real-time chat and messaging, session recording, produc
 
 Copy this into your AI coding agent (Claude Code, Cursor, Windsurf, Copilot, Kiro, …):
 
-> Install the Agora skill from https://github.com/AgoraIO/skills and use it.
+> Install the Agora skill from <https://github.com/AgoraIO/skills> and use it.
 > I want to build a voice AI agent demo. Walk me through the full setup.
 
 With the Agora skill loaded, the agent can then:
@@ -60,6 +60,26 @@ The installer is served from the Agora CDN, so it works in networks where GitHub
 /plugin install agora@agora-skills
 ```
 
+### Codex / ChatGPT and Grok Build distribution
+
+Maintainers can build a skills-only plugin from the same skill source:
+
+```bash
+python3 scripts/export-skills-plugin.py
+```
+
+The ZIP at `.build/agora-skills-only.zip` contains no bundled MCP connection.
+See [distribution instructions](docs/distribution.md) for local testing and
+directory submission requirements. This export is not a published directory listing.
+Pushing a matching stable version tag builds the ZIP from that commit and attaches
+it, with a SHA-256 checksum, to a GitHub Release. See the
+[release instructions](docs/distribution.md#tagged-github-releases).
+
+The root `server.json` is a draft for the separate Agora Docs MCP registry
+listing. It is excluded from the skills ZIP and is not automatically published.
+See the [registry submission runbook](docs/registry-submissions.md) and
+[distribution audit](docs/distribution-audit.md) for readiness and remaining gates.
+
 ### Git Clone
 
 ```bash
@@ -74,7 +94,6 @@ skills/agora/SKILL.md
 
 This works with tools like **Cursor, Windsurf, GitHub Copilot, Kiro**, or any environment that can read markdown-based skill instructions.
 
-
 ## What’s Covered
 
 |Capability|Examples|Platforms|
@@ -87,7 +106,6 @@ This works with tools like **Cursor, Windsurf, GitHub Copilot, Kiro**, or any en
 |**Agora CLI**|Login, project creation/binding, `init`, quickstart env writing, readiness checks, automation|macOS, Linux, Windows|
 |**Server Gateway**|Server-side media streaming|Linux (C++)|
 |**Multi-Product Workflows**|RTC + RTM + AI agents combined|Cross-platform|
-
 
 ## IDE & Tool Setup
 
@@ -133,6 +151,17 @@ Powered by [Agora](https://agora.io) — the real-time engagement platform behin
 - Agora Documentation: [https://docs.agora.io/](https://docs.agora.io/)
 - Agora Console: [https://console.agora.io/](https://console.agora.io/)
 - Agora GitHub: [https://github.com/AgoraIO](https://github.com/AgoraIO)
+
+## Privacy
+
+The skill itself is local Markdown and sends nothing on its own. The Claude Code plugin also configures the Agora Docs MCP server (`https://mcp.agora.io`), a read-only documentation search service hosted by [Algolia](https://www.algolia.com/doc/guides/model-context-protocol) on Agora's behalf.
+
+When your AI assistant calls an Agora Docs MCP tool, the call is sent to Algolia. Tool inputs include the search terms and can also include the text of your request, the assistant's summary of what you are trying to do, and a conversation session ID, as defined by the server's tool schemas. Don't put credentials, App Certificates, or customer data in requests you expect to trigger a documentation search.
+
+In Claude Code the server is listed as `plugin:agora:agora-docs-mcp` and is provided by the plugin, so `claude mcp remove` does not apply to it. To use the skill without the MCP server, install the skill on its own (Skills CLI, symlink, or copy, as shown above) instead of the plugin, or turn the plugin off with `claude plugin disable agora@agora-skills`.
+
+- Agora: [Agora Privacy Policy](https://www.agora.io/en/privacy-policy/)
+- Algolia: [Privacy Policy](https://www.algolia.com/policies/privacy/) and [Infrastructure & Sub-Processors](https://www.algolia.com/policies/infrastructure-and-sub-processors)
 
 ## License
 

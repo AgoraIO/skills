@@ -7,7 +7,7 @@ Use this file when the user needs either local CLI install diagnostics (`agora d
 Last verified against Agora CLI `0.2.1`. Minimum CLI `0.2.1`.
 
 > Reviewed at `0.2.7` for install-path and minimum-version changes only. The command behavior below was last checked at `0.2.1`; use `agora introspect --json` for the live command tree.
-
+>
 > **Agents:** run [CLI readiness](README.md#cli-readiness-agents) before doctor-driven recovery loops.
 
 ## Purpose

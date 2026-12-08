@@ -1,0 +1,78 @@
+name: Release Skills Plugin
+
+on:
+  push:
+    tags: ['v[0-9]*.[0-9]*.[0-9]*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: skills-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Require the release commit to be merged into main
+        run: git merge-base --is-ancestor HEAD origin/main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Validate skill and export
+        run: |
+          bash scripts/validate-skills.sh
+          python -m pip install "skills-ref @ git+https://github.com/agentskills/agentskills.git@69ef37e9424c0a7ea9dd2293b559e43ec8176379#subdirectory=skills-ref"
+          skills-ref validate skills/agora
+          python -m pip install jsonschema==4.26.0
+          python scripts/validate-distribution.py
+          python -m unittest discover -s tests -p 'test_plugin_export.py'
+
+      - name: Build versioned package and checksum
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          python scripts/export-skills-plugin.py --release-tag "$RELEASE_TAG" --output ".build/agora-skills-only-$RELEASE_TAG.zip"
+          cd .build
+          sha256sum "agora-skills-only-$RELEASE_TAG.zip" > "agora-skills-only-$RELEASE_TAG.zip.sha256"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: skills-release
+          path: |
+            .build/agora-skills-only-*.zip
+            .build/agora-skills-only-*.zip.sha256
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: skills-release
+          path: release
+
+      - name: Publish GitHub Release
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          sha256sum --check "agora-skills-only-$RELEASE_TAG.zip.sha256"
+          gh release create "$RELEASE_TAG" \
+            "agora-skills-only-$RELEASE_TAG.zip" \
+            "agora-skills-only-$RELEASE_TAG.zip.sha256" \
+            --verify-tag --title "$RELEASE_TAG" --generate-notes
