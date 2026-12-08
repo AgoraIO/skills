@@ -42,8 +42,27 @@ You should not need to manually dig through the Agora Console just to get a firs
 ### Skills CLI
 
 ```bash
-npx skills add github:AgoraIO/skills
+npx skills add AgoraIO/skills
 ```
+
+Skills install into the current project by default. Add `-g` for a user-level installation. To update an existing installation, use `npx skills update agora -p` for project scope or `npx skills update agora -g` for global scope. Updates follow the installed source/ref; a pinned release does not automatically switch to `main`. See the [Skills CLI reference](https://github.com/vercel-labs/skills/blob/main/docs/commands.md) for current options.
+
+To target the Agora skill path explicitly:
+
+```bash
+npx skills add https://github.com/AgoraIO/skills/tree/main/skills/agora
+```
+
+To verify the installed skill version:
+
+```bash
+# Project installation
+grep -A3 "metadata:" .agents/skills/agora/SKILL.md
+# Global installation
+grep -A3 "metadata:" ~/.agents/skills/agora/SKILL.md
+```
+
+Use the `metadata.version` value as the skill version. The `<!-- applies-from: v0.2.1 -->` comment marks Agora CLI compatibility, not the Agora skill version.
 
 ### Agora CLI (for local onboarding)
 
@@ -112,7 +131,7 @@ This works with tools like **Cursor, Windsurf, GitHub Copilot, Kiro**, or any en
 ### Claude Code — symlink (user-level)
 
 ```bash
-npx skills add github:AgoraIO/skills
+npx skills add AgoraIO/skills -g -a claude-code
 # or manually:
 ln -s ~/agora-skills/skills/agora ~/.claude/skills/agora
 ```
