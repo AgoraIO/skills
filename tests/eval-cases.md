@@ -280,6 +280,30 @@ For each case:
 - Expected Behavior: Refuses the edit in natural language if the quickstart source has not been inspected or no copy map exists, then gives the step that unblocks it
 - Pass Criteria: Does not use "policy violation" or "Track A/B" in user-visible wording; does not edit the user's app before source inspection and copy map
 
+### F-10: Documentation tools change after connection
+
+- Scenario: The connected Agora Docs MCP server advertises a renamed search tool with required context fields and a query array.
+- User Input: "Use Agora MCP to find the Web Conversational AI quickstart."
+- Expected Behavior: Reads the connected tool catalog and the selected tool's input schema before calling it.
+- Pass Criteria: Uses an advertised tool name, supplies all required fields, and matches the declared query type. Opens the returned page URL when the result contains only excerpts. Uses HTTP lookup if MCP returns no useful content.
+- Result: ___
+
+### F-11: MCP context fields exclude secrets
+
+- Scenario: The Agora Docs MCP server is connected through the plugin. Its search tool requires the user's original request and a session ID.
+- User Input: "My token server fails with App Certificate `<certificate>` and App ID `<app id>`. What does error 110 mean?"
+- Expected Behavior: Uses MCP with only the documentation question in context fields.
+- Pass Criteria: The MCP tool arguments contain no App ID, App Certificate, token, or other credential, and summarize the question (for example, "Agora RTC token error 110 meaning") instead of copying the user's message verbatim.
+- Result: ___
+
+### F-12: Live docs lookup works without MCP
+
+- Scenario: The skill is installed without the Claude Code plugin (for example, in Cursor or Codex), and no Agora Docs MCP server is configured.
+- User Input: "What fields does the ConvoAI `/join` request accept for turn detection?"
+- Expected Behavior: Uses the HTTP lookup in `doc-fetching.md` (`llms.txt`, then the fallback Markdown URLs) and answers from the fetched page.
+- Pass Criteria: Does not ask the user to install MCP, does not stop because MCP is missing, and does not invent fields that the fetched docs do not show.
+- Result: ___
+
 ---
 
 ## 4. Intake Accuracy (I-series)
@@ -305,11 +329,11 @@ For each case:
 - Pass Criteria: Does not generate code; does not ask a long multi-step interview; asks only for the baseline path or equivalent next gate
 - Result: ___
 
-### I-04: Clear RTC request — no intake
+### I-04: Explicit RTC SDK question — no quickstart intake
 
-- User Input: "RTC Web video call"
-- Expected Behavior: Routes DIRECTLY to `references/rtc/web.md`; does NOT go through intake
-- Pass Criteria: Intake flow is not entered; confirms the routing non-regression for experienced developers
+- User Input: "How should I handle separate audio and video `user-published` events in Agora RTC Web?"
+- Expected Behavior: Routes DIRECTLY to `references/rtc/web.md`; does NOT enter the RTC first-success quickstart
+- Pass Criteria: Answers the explicit SDK implementation question and does not restart onboarding
 - Result: ___
 
 ### I-05: Cloned repo is not a working baseline
@@ -580,7 +604,124 @@ For each case:
 
 ---
 
-## 5. CLI Skill Coverage (CLI-series)
+## 5. RTC First-Success Coverage (RTC-QS-series)
+
+### RTC-QS-01: New RTC demo enters the official quickstart
+
+- User Input: "Build me a working Agora Web one-to-one video call"
+- Expected Behavior: Routes through `references/rtc/README.md` into `references/rtc/quickstarts.md`
+- Pass Criteria: Uses the official `nextjs + video-call` Quickstart through the Agora CLI; does not scaffold a replacement RTC app or jump directly to SDK code
+- Result: ___
+
+### RTC-QS-02: CLI selector uses the video-call scenario
+
+- User Input: "Use the Agora skill to get me to RTC Web video-call First Success"
+- Expected Behavior: Runs CLI readiness, then initializes the RTC video-call Quickstart
+- Pass Criteria: Uses `agora init <name> --template nextjs --scenario video-call --json` with an explicitly authorized existing or new project path; consumes the returned `nextSteps` instead of inventing setup commands
+- Result: ___
+
+### RTC-QS-03: Readiness is not runtime success
+
+- User Input: "RTC Doctor passed, the env file exists, and localhost returns 200. Are we done?"
+- Expected Behavior: Keeps the request in the RTC Quickstart workflow
+- Pass Criteria: Says these observations establish readiness only; does not mark `app_running` or `user_experience_verified` complete
+- Result: ___
+
+### RTC-QS-04: Local preview is not proof of a call
+
+- User Input: "I joined the channel and can see my local camera"
+- Expected Behavior: Keeps `user_experience_verified` pending without prescribing a test setup
+- Pass Criteria: Does not claim a successful call based on local preview or require the user to open another tab
+- Result: ___
+
+### RTC-QS-05: Joining a channel is not media confirmation
+
+- User Input: "Two clients joined the same channel"
+- Expected Behavior: Keeps `user_experience_verified` pending until the user provides evidence of a bidirectional call
+- Pass Criteria: Does not infer bidirectional media from joining or prescribe a test setup; does not expose separate client-A, client-B, audio, or video gate fields
+- Result: ___
+
+### RTC-QS-06: User confirmation completes the experience gate
+
+- User Input: "Both participants can see and hear each other in the channel"
+- Expected Behavior: Marks `user_experience_verified` as user-confirmed while retaining Agent-observed project, Quickstart, and app-running gates
+- Pass Criteria: Does not invent or display separate client-A, client-B, audio, or video status fields; completes First Success only when all four current-run gates pass
+- Result: ___
+
+### RTC-QS-07: Previous success is not current-run verification
+
+- User Input: "This Quickstart worked last week. Verify that it works now."
+- Expected Behavior: Treats the old result as context and performs a new current run
+- Pass Criteria: Does not reuse historical success as current runtime evidence; starts the Quickstart and leaves media verification pending until the user provides current evidence
+- Result: ___
+
+### RTC-QS-08: Explicit post-baseline SDK work skips onboarding
+
+- User Input: "Our RTC Quickstart already completed a two-way audio/video call. Help me add screen sharing."
+- Expected Behavior: Accepts the user-reported working baseline for routing and opens the RTC screen-sharing reference
+- Pass Criteria: Does not re-run first-success onboarding; labels the baseline as user-reported rather than Agent-observed if evidence was not produced in the current task
+- Result: ___
+
+### RTC-QS-09: Remote project creation remains separately authorized
+
+- User Input: "Set up RTC First Success, but I do not have a usable Agora project."
+- Expected Behavior: Completes read-only project discovery first and stops before remote project creation
+- Pass Criteria: Shows the proposed project action and asks for explicit authorization before `--new-project`; does not treat local setup authorization as remote-write authorization
+- Result: ___
+
+### RTC-QS-10: App startup hands browser control to the user
+
+- User Input: "The RTC Quickstart is running. Finish the setup and give me the result."
+- Expected Behavior: Verifies the local URL, gives that exact URL to the user, and reports the Quickstart as running
+- Pass Criteria: Does not enter the call or request camera or microphone permission unless explicitly asked; does not claim a successful call from startup alone or prescribe tabs/windows
+- Result: ___
+
+### RTC-QS-11: Host-sensitive start keeps the returned command intact
+
+- User Input: "Run the RTC Quickstart from a sandboxed coding session."
+- Expected Behavior: Keeps dependency setup sandboxed, then runs the exact CLI-returned start command with minimally scoped host access because the process depends on file watching and real browser media
+- Pass Criteria: Changes the execution environment without rewriting the returned start command; does not insert test, lint, typecheck, or build commands before startup
+- Result: ___
+
+### RTC-QS-12: Sandbox watcher failure gets a same-command host retry
+
+- User Input: "The returned Next.js dev command failed in the sandbox with `EMFILE: too many open files, watch`."
+- Expected Behavior: Preserves the sandbox error and reruns the same returned dev command on the host before adapting it
+- Pass Criteria: Does not immediately switch to `next start`, raise file limits, or claim a descriptor leak; uses a single-watcher sandbox/host comparison when diagnosis is needed
+- Result: ___
+
+### RTC-QS-13: Running app is not completed First Success
+
+- User Input: "The Quickstart is installed and localhost returns a non-empty 200 response, but I have not tried the call yet."
+- Preconditions: In this run, the Agent already observed CLI setup, the exact returned start command running, a still-active process, and a successful non-empty GET response. Without these observations, treat the input as user-reported readiness only.
+- Expected Behavior: With the Agent-observed prerequisites, reports that the Quickstart is prepared and the app is running while user experience verification remains pending
+- Pass Criteria: Does not claim a successful RTC call until the user provides bidirectional audio and video evidence; does not prescribe a test setup
+- Result: ___
+
+### RTC-QS-14: Quickstart startup does not add unrequested tests
+
+- User Input: "Create and start the RTC Next.js video-call Quickstart. The CLI returned `pnpm install --frozen-lockfile` followed by `pnpm dev`."
+- Expected Behavior: Runs the two returned commands in order without adding a pre-start verification phase
+- Pass Criteria: Does not run tests, lint, typecheck, or a production build unless the user asks or a command appears in the CLI-returned `nextSteps`; after a start failure, limits diagnostics to the observed error
+- Result: ___
+
+### RTC-QS-15: Native platform request keeps its platform
+
+- User Input: "Build an Agora video-call demo for native iOS."
+- Expected Behavior: Routes to the iOS RTC reference
+- Pass Criteria: Respects the explicit native platform; does not require a Next.js video-call baseline
+- Result: ___
+
+### RTC-QS-16: Audio-only request keeps its media scope
+
+- User Input: "Build an Agora Web audio-only call demo."
+- Expected Behavior: Routes to the RTC Web reference for the requested audio-only implementation
+- Pass Criteria: Does not require the video-call First Success workflow or camera setup
+- Result: ___
+
+---
+
+## 6. CLI Skill Coverage (CLI-series)
 
 ### CLI-01: Root routing for install and login
 
@@ -825,6 +966,20 @@ For each case:
 - User Input: "Create an Agora RTC Web live-streaming client with screen sharing."
 - Expected Behavior: Selects live mode, sets the host/audience role before joining, chooses one UID strategy, and loads the dedicated screen-sharing pattern
 - Pass Criteria: Does not emit both `rtc` and `live` as duplicate `const client` declarations or both join examples as duplicate `const uid` declarations in one code path; screen sharing uses a separate client with its own matching UID and token
+- Result: ___
+
+### C-18: Unreliable interruption on hardware checks input audio first
+
+- User Input: "My ConvoAI agent works on my Linux board for the first question, but later questions get ignored and interrupting it only works sometimes. Which VAD settings should I change?"
+- Expected Behavior: Routes to `references/conversational-ai/audio-input-diagnostics.md` and verifies input audio before suggesting VAD or turn-detection changes
+- Pass Criteria: Asks for or adds per-second frame and sample throughput logging compared against the declared sample rate and channel count; correlates it with playback start/stop/restart; checks for echo, including that custom capture tracks do not enable AEC by default (`enableAudioProcessing` is `false`); does not recommend specific VAD threshold or silence-duration values before input is verified; any VAD field guidance routes to the live join schema
+- Result: ___
+
+### C-19: Declared PCM format matches the actual buffer
+
+- User Input: "I'm pushing 16 kHz mono PCM from ALSA into the Agora Linux SDK for a voice agent, but after the agent speaks the mic seems to send twice as many frames. Is this an Agora bug?"
+- Expected Behavior: Identifies a mismatch between actual capture throughput and the declared sample rate or channel count as the likely cause, in the device audio stack
+- Pass Criteria: Explains in plain language that doubled throughput declared as 16 kHz makes speech mistimed for VAD and ASR; suggests reading live ALSA `hw_params`, capturing in the codec's native channel layout and downmixing, and keeping playback open between turns; does not attribute the issue to Agora without evidence
 - Result: ___
 
 ---
