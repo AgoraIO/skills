@@ -23,6 +23,8 @@ documentation corrections are included here.
 
 ### Fixed
 
+- ConvoAI cleanup now stops the running conversation using the selected API version’s documented server-side operation, replacing the invalid `DELETE /leave` shorthand.
+
 - Skills-only exports now include Grok's native manifest so its CLI and catalog tooling discover the package version and metadata.
 - Skill validation now runs on PRs targeting release branches; corrected blockquote spacing in three CLI references so Markdown lint passes.
 - Agora Docs MCP guidance now uses the connected server's tool catalog and input schemas instead of a fixed tool list.
