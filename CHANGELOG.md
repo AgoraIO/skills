@@ -11,6 +11,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - ConvoAI audio input diagnostics topic: when VAD, turn detection, or interruption is unreliable, verify the actual sample rate, channel count, real-time cadence, and echo path before tuning agent settings. Includes embedded Linux / ALSA guidance for capture-rate changes triggered by playback restarts. Routed from the ConvoAI gotchas, RTC README, and Server Gateway PCM sender.
 - Eval cases C-18 and C-19 for input-audio-first diagnosis on hardware.
 
+### Fixed
+
+- Agora Docs MCP guidance now uses the connected server's tool catalog and input schemas instead of a fixed tool list.
+- MCP lookup now follows the existing Level 2 policy and opens returned page URLs when search results contain excerpts.
+- MCP guidance now discloses that tool calls send request context to Algolia, which hosts the server, and requires agents to keep credentials, personal data, customer data, and proprietary code out of context fields. Adds eval case F-11.
+- Level 2 lookup states that MCP is optional and never blocks the HTTP flow. Adds eval case F-12 for installs without MCP.
+
+### Changed
+
+- Claude plugin, Agora skill, and Cursor wrapper versions aligned at `1.9.1` for this content correction.
+
 ## [1.9.0] - 2026-09-21
 
 ### Added
