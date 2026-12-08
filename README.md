@@ -168,8 +168,8 @@ our configured provider account when that model is unavailable. Both the task
 agent and its Codex evaluator use the selected model.
 
 Live checks require `OPENAI_API_KEY` and `RESPONSES_API_ENDPOINT` secrets. The
-endpoint must be the full Responses URL ending in `/responses`; setup preserves
-its existing path rather than appending another `/v1`. Missing configuration
+endpoint may be a provider origin, an API base URL, or a full `/responses` URL.
+Setup adds `/v1` only for a bare origin and otherwise preserves the API base path. Missing configuration
 fails before installing the agent runtimes. Model availability is checked by the
 live calls, so static validation alone does not establish evaluation readiness.
 

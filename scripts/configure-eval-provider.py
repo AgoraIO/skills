@@ -15,13 +15,14 @@ def configure(env):
     model = env["EVAL_MODEL"]
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/-]*", model):
         raise ValueError("EVAL_MODEL must be a provider model ID")
-    endpoint = env["RESPONSES_API_ENDPOINT"].rstrip("/")
+    endpoint = env["RESPONSES_API_ENDPOINT"].strip().rstrip("/")
     url = urlsplit(endpoint)
     if (url.scheme not in ("https", "http") or not url.netloc
-            or url.username or url.password or url.query or url.fragment
-            or not url.path.endswith("/responses")):
-        raise ValueError("RESPONSES_API_ENDPOINT must be a full HTTP(S) /responses URL")
+            or url.username or url.password or url.query or url.fragment):
+        raise ValueError("RESPONSES_API_ENDPOINT must be an HTTP(S) URL without credentials, query, or fragment")
     base_url = endpoint.removesuffix("/responses")
+    if not url.path:
+        base_url += "/v1"
     # The pinned Hermes/OpenClaw harness writes ~/.codex/config.toml itself.
     # An isolated CODEX_HOME keeps those writes from overriding this selection.
     config_dir = Path(env["RUNNER_TEMP"]) / "skills-eval-codex"
