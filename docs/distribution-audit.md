@@ -30,6 +30,14 @@ marketplace approval. Vercel and nightly recipe checks are outside scope.
 
 ## Source snapshots and limits
 
+Release preparation on 2026-12-08 advances the coordinated package version to
+`1.10.0` for the new distribution capabilities. The installation checks above
+record the earlier `1.9.1` audit build. The `1.10.0` export was subsequently
+rebuilt and checked for manifest/skill version agreement, schemas, checksum,
+and workflow validity; the host installation tests were not repeated for the
+metadata-only version change. The registry draft remains independently versioned
+at `1.0.0`. Release tags now require their commit to be merged into `main`.
+
 The catalog fixture used the unmodified Python scripts from
 `xai-org/plugin-marketplace` commit `a95595e9498f958008eea4a7176aac4b03089f2a`.
 This validates our entry in isolation; it does not claim all other upstream

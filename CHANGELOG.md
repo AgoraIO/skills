@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+Planned release: **1.10.0**. No `1.9.1` release was published; its pending
+documentation corrections are included here.
+
 ### Added
 
 - Distribution readiness audit, tested Codex/Grok installation commands, and an MCP registry metadata draft with a legal-gated submission runbook.
@@ -26,7 +29,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Changed
 
-- Claude plugin, Agora skill, and Cursor wrapper versions aligned at `1.9.1` for this content correction.
+- Claude plugin, Agora skill, Cursor wrapper, and generated Codex/Grok packages aligned at `1.10.0` for the new distribution and release capabilities.
+- Release tags must point to commits already merged into `main` before GitHub Release publication can proceed.
 
 ## [1.9.0] - 2026-09-21
 

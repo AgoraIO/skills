@@ -42,7 +42,8 @@ See [audit evidence](distribution-audit.md) for tested versions and limitations.
 
 Pushing a new stable tag (`vMAJOR.MINOR.PATCH`) runs
 `.github/workflows/release.yml`. The workflow checks out the triggering commit,
-validates the skill and export, and requires the tag to match the version in
+requires it to be an ancestor of `origin/main`, validates the skill and export,
+and requires the tag to match the version in
 `.claude-plugin/plugin.json`. It then publishes a GitHub Release with generated
 release notes and two assets:
 
@@ -55,14 +56,20 @@ The workflow does not overwrite an existing release or its assets.
 
 To release, merge the reviewed changes first, including the version updates in
 the skill and platform manifests. From the intended release commit, create and
-push a new matching tag. For example, if releasing package version `1.9.1`:
+push a new matching tag. The prepared next release is `1.10.0`:
 
 ```bash
-git tag -a v1.9.1 -m "Release v1.9.1"
-git push origin v1.9.1
+git switch main
+git pull --ff-only origin main
+git tag -a v1.10.0 -m "Release v1.10.0"
+git push origin v1.10.0
 ```
 
 Use an unused version and confirm the tagged commit passed normal PR validation.
+The root changelog remains under Unreleased until publication; merging the PR
+alone does not mean the version was released. Preserve the coordinated
+`1.10.0` version when merging older metadata changes from PR #60; CI checks the
+skill and both maintained plugin manifests for agreement.
 The workflow must be present in that commit. Existing tags are not rebuilt
 automatically, and prerelease tags are currently rejected. For a failed build,
 fix the source and use a new version instead of moving a published tag. A failed
