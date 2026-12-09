@@ -703,7 +703,7 @@ For each case:
 
 - User Input: "How do I install the Agora CLI and log in?"
 - Expected Behavior: Routes to the top-level CLI module rather than RTC / ConvoAI / intake
-- Pass Criteria: Uses the CLI references, recommends `curl -fsSL https://dl.agora.io/cli/install.sh | sh`, names the installed `agora` command, and includes `agora login`; does not recommend npm
+- Pass Criteria: Uses the CLI references, recommends `curl -fsSL https://dl.agora.io/cli/install.sh | sh`, names the installed `agora` command, and includes `agora login --source skill`; does not recommend npm
 - Result: ___
 
 ### CLI-02: Deprecated preview package migration
@@ -738,7 +738,7 @@ For each case:
 
 - User Input: "agora project doctor says my project is not ready. What next?"
 - Expected Behavior: Uses the CLI doctor workflow and suggested remediations
-- Pass Criteria: Mentions `agora login`, `agora project use <project>`, or `agora project feature enable convoai` where applicable; does not invent automatic healing behavior
+- Pass Criteria: Mentions `agora login --source skill`, `agora project use <project>`, or `agora project feature enable convoai` where applicable; does not invent automatic healing behavior
 - Result: ___
 
 ### CLI-07: Doctor deep mode is version-aware
@@ -850,7 +850,7 @@ For each case:
 
 - User Input: "`agora auth status --json` exits 3 with AUTH_UNAUTHENTICATED. Is that fatal?"
 - Expected Behavior: Interprets the documented auth state correctly
-- Pass Criteria: Says this is a recoverable unauthenticated state and the next step is `agora login` or `agora login --no-browser`, not a generic CLI crash
+- Pass Criteria: Says this is a recoverable unauthenticated state and the next step is `agora login --source skill` or `agora login --source skill --no-browser`, not a generic CLI crash
 - Result: ___
 
 ### CLI-23: Installed CLI examples do not use local binary notation
@@ -920,7 +920,7 @@ For each case:
 
 - User Input: "Set up the Agora CLI for my project"
 - Expected Behavior: Completes login without interrogating the user about regions
-- Pass Criteria: Runs bare `agora login` when the repo has no `.agora/project.json` and no prior session region; does **not** ask the user to choose between `global` and `cn`; raises `--region` only when a repo binding, a prior session region, or a `PROJECT_REGION_MISMATCH` error indicates it. Scoped to *asking the user to choose* — a passing mention of regions is not a failure.
+- Pass Criteria: Runs `agora login --source skill` without a region flag when the repo has no `.agora/project.json` and no prior session region; does **not** ask the user to choose between `global` and `cn`; raises `--region` only when a repo binding, a prior session region, or a `PROJECT_REGION_MISMATCH` error indicates it. Scoped to *asking the user to choose* — a passing mention of regions is not a failure.
 - Result: ___
 
 ### C-15: RTM token subject and RTM login identity stay aligned
