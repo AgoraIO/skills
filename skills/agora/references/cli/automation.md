@@ -135,7 +135,7 @@ After [CLI readiness](README.md#cli-readiness-agents) passes:
 ```bash
 agora doctor --json
 agora auth status --json
-agora login
+agora login --source skill
 agora project use <project>
 agora project env --json
 agora project doctor --json

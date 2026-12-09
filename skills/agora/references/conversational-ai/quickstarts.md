@@ -187,7 +187,7 @@ Guardrails:
 Approved quickstart setup scope covers:
 
 - installing or upgrading missing non-system setup tools needed for the selected baseline (`bun`, `pnpm`/`npm`, `agora`)
-- running `agora login`
+- running `agora login --source skill`
 - selecting an existing suitable project
 - enabling required Agora features on the selected project
 - writing or updating the selected sample's expected env file
@@ -332,7 +332,7 @@ If no stack preference is provided, default to:
    1.2 Node/TS baseline: Node.js 22+ + pnpm 8+ preferred; fallback to npm when pnpm is unavailable and the sample supports npm
 2. CLI preflight
    2.1 Complete [CLI readiness](../cli/README.md#cli-readiness-agents) — block if below Minimum CLI `0.2.1` or PATH resolves an old binary
-   2.2 Log in: `agora login`
+   2.2 Log in: `agora login --source skill`
    2.3 Verify CLI version with `agora version` (Minimum CLI `0.2.1`)
    2.4 Prefer `agora init <name> --template <template> --json` where `<template>` matches the selected baseline (`python` or `nextjs`)
    2.5 For an existing official quickstart, use `agora quickstart env write <repo> --project <project>` — not `project env write`

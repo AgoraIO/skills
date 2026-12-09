@@ -87,11 +87,13 @@ For pinned versions, uninstall, custom install directories, Windows details, or 
 
 ## Login Flow
 
+For logins initiated by this skill, pass `--source skill`. Both skills.sh and Claude Code use this source. If the installed CLI reports an unknown `--source` flag, follow the CLI upgrade guidance above before retrying the same command.
+
 Primary commands:
 
 ```bash
-agora login
-agora login --no-browser
+agora login --source skill
+agora login --source skill --no-browser
 agora whoami
 agora logout
 ```
@@ -99,25 +101,25 @@ agora logout
 Equivalent auth-group commands:
 
 ```bash
-agora auth login
+agora auth login --source skill
 agora auth status
 agora auth status --json
 agora auth logout
 ```
 
-`agora login` starts an OAuth browser flow and stores a local session.
+`agora login --source skill` starts an OAuth browser flow and stores a local session.
 
-If browser auto-open fails, use `agora login --no-browser` so the CLI prints a URL and the user can open it manually.
+If browser auto-open fails, use `agora login --source skill --no-browser` so the CLI prints a URL and the user can open it manually.
 
 ### Region — determine, do not ask
 
-`agora login` without `--region` sets the active region to `global` and discards the previous project context. Resolve the region from state:
+`agora login --source skill` without `--region` sets the active region to `global` and discards the previous project context. Resolve the region from state:
 
-1. If `.agora/project.json` records a **non-empty** `region`, pass it: `agora login --region <region>`. An empty `region` value means "no opinion" — do not pass `--region ""`; the flag only accepts `global` or `cn` and rejects an empty string.
-2. Otherwise, if a prior session recorded `data.region` via `agora auth status --json`, preserve it by passing that value the same way: `agora login --region <region>`
-3. Otherwise run bare `agora login` — `global` is correct for the large majority
+1. If `.agora/project.json` records a **non-empty** `region`, pass it: `agora login --source skill --region <region>`. An empty `region` value means "no opinion" — do not pass `--region ""`; the flag only accepts `global` or `cn` and rejects an empty string.
+2. Otherwise, if a prior session recorded `data.region` via `agora auth status --json`, preserve it by passing that value the same way: `agora login --source skill --region <region>`
+3. Otherwise run `agora login --source skill` without a region flag — `global` is correct for the large majority
 
-Never prompt the user to choose a region. If the CLI returns `PROJECT_REGION_MISMATCH`, its error names both regions and the exact command to run — follow that.
+Never prompt the user to choose a region. If the CLI returns `PROJECT_REGION_MISMATCH`, its error names both regions and the exact command to run — preserve `--source skill` when retrying login for that region.
 
 For agents, use `agora auth status --json`. Unauthenticated status is still a recoverable auth state; the JSON error envelope uses exit code `3` with `AUTH_UNAUTHENTICATED`.
 
@@ -140,8 +142,8 @@ Observed exit codes:
 Common failures:
 
 - If `agora doctor` reports PATH issues, follow the command it prints for the current shell.
-- If `agora doctor` reports DNS or network failures, fix network or proxy settings before retrying `agora login`.
-- If `agora login` is run in JSON, CI, or non-TTY mode without an existing session, `-y` / `--yes` does not start a new browser flow; the command fails fast with `AUTH_UNAUTHENTICATED`.
+- If `agora doctor` reports DNS or network failures, fix network or proxy settings before retrying `agora login --source skill`.
+- When a command that requires a session returns `AUTH_UNAUTHENTICATED` in JSON, CI, or non-TTY mode, start login explicitly with `agora login --source skill`. Use `--no-browser` when the user needs to open the URL manually.
 
 ## OAuth Loopback Rule
 
@@ -168,7 +170,7 @@ The CLI stores config, session, logs, and current-project context under the Agor
 
 ## What to Tell the User
 
-- If they are not logged in, tell them to run `agora login` first.
+- If they are not logged in, tell them to run `agora login --source skill` first.
 - If they ask "am I logged in?", use `agora whoami`, `agora whoami --plain`, or `agora auth status --json`.
 - If they ask which environment overrides exist, use `agora env-help --json`.
 - If they want a noninteractive or isolated local setup, route to [automation.md](automation.md).
