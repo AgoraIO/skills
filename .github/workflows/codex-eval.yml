@@ -22,6 +22,7 @@ on:
       - ".github/workflows/**"
       - ".github/actions/setup-eval-provider/**"
       - "scripts/configure-eval-provider.py"
+      - "scripts/prepare-eval-publication.py"
       - ".github/actions/setup-eval-harness/**"
       - ".github/eval-pin.env"
       - ".github/codex-eval-cases.json"
@@ -180,28 +181,37 @@ jobs:
             && echo "report_exists=true" >> "$GITHUB_OUTPUT" \
             || echo "report_exists=false" >> "$GITHUB_OUTPUT"
 
+      - name: Prepare redacted publication
+        id: publication
+        if: always() && steps.artifacts.outputs.run_found == 'true'
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          RESPONSES_API_ENDPOINT: ${{ secrets.RESPONSES_API_ENDPOINT }}
+          AGORA_APP_ID: ${{ secrets.AGORA_APP_ID }}
+          AGORA_APP_CERTIFICATE: ${{ secrets.AGORA_APP_CERTIFICATE }}
+          REPORT_SOURCE: ${{ steps.artifacts.outputs.run_dir }}
+        run: python3 skills-repo/scripts/prepare-eval-publication.py --source "$REPORT_SOURCE" --output "$RUNNER_TEMP/public-eval"
+
       - name: Upload run artifacts
-        if: steps.artifacts.outputs.run_found == 'true'
+        if: always() && steps.publication.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: eval-run-${{ env.TARGET_ID }}-${{ github.run_id }}
-          path: ${{ steps.artifacts.outputs.run_dir }}
+          path: ${{ runner.temp }}/public-eval
           retention-days: 30
 
       - name: Post report to job summary
-        if: steps.artifacts.outputs.report_exists == 'true'
+        if: always() && steps.publication.outcome == 'success'
         run: |
           echo "## Skill Eval Report" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
-          cat "${{ steps.artifacts.outputs.run_dir }}/report.md" >> "$GITHUB_STEP_SUMMARY"
+          cat "${{ runner.temp }}/public-eval/report.md" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Post report as PR comment
-        if: >
-          github.event_name == 'pull_request' &&
-          steps.artifacts.outputs.report_exists == 'true'
+        if: always() && github.event_name == 'pull_request' && steps.publication.outcome == 'success'
         uses: actions/github-script@v7
         env:
-          REPORT_PATH: ${{ steps.artifacts.outputs.run_dir }}/report.md
+          REPORT_PATH: ${{ runner.temp }}/public-eval/report.md
           ARTIFACT_NAME: eval-run-${{ env.TARGET_ID }}-${{ github.run_id }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         with:
@@ -209,7 +219,7 @@ jobs:
           script: |
             const fs = require('fs');
             const report = fs.readFileSync(process.env.REPORT_PATH, 'utf8');
-            const artifactLink = `[📦 Download artifacts (screenshots included)](${process.env.RUN_URL})`;
+            const artifactLink = `[📦 Download redacted reports](${process.env.RUN_URL})`;
             await github.rest.issues.createComment({
               owner: context.repo.owner,
               repo: context.repo.repo,

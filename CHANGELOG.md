@@ -23,6 +23,8 @@ documentation corrections are included here.
 
 ### Fixed
 
+- Evaluation publications now redact configured credentials and gateway details, exclude raw agent artifacts, and mask the gateway hostname in workflow logs.
+
 - Live evaluations share a configurable provider model and isolated Codex configuration, preserve the supplied API base path, and skip secret-dependent jobs on fork PRs.
 
 - ConvoAI cleanup now stops the running conversation using the selected API version’s documented server-side operation, replacing the invalid `DELETE /leave` shorthand.

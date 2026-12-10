@@ -20,6 +20,9 @@ def configure(env):
     if (url.scheme not in ("https", "http") or not url.netloc
             or url.username or url.password or url.query or url.fragment):
         raise ValueError("RESPONSES_API_ENDPOINT must be an HTTP(S) URL without credentials, query, or fragment")
+    # GitHub masks exact secrets only; derived hostnames can otherwise leak in errors.
+    for value in (url.hostname, endpoint, endpoint.removesuffix("/responses")):
+        print("::add-mask::" + value.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))
     base_url = endpoint.removesuffix("/responses")
     if not url.path:
         base_url += "/v1"

@@ -182,6 +182,11 @@ CI uses an isolated `CODEX_HOME` so the pinned harness's legacy writes to
 `~/.codex` cannot override the selected evaluator model. Gemini evaluations remain
 explicitly disabled in their workflow.
 
+Published evaluation artifacts contain redacted reports, manifests, and case
+results only. Raw agent transcripts, runtime artifacts, and screenshots remain
+excluded. CI also masks the configured gateway hostname in workflow logs.
+Reports and PR comments are published only after redaction succeeds.
+
 ## Contributing
 
 See [`CONTRIBUTING.md`](./CONTRIBUTING.md).
