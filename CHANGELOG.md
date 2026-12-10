@@ -23,6 +23,8 @@ documentation corrections are included here.
 
 ### Fixed
 
+- Audio-only Web RTC guidance explicitly routes explanation-only plans to the platform reference. Evaluation checks deliver bounded task evidence to the verifier, allow a configurable verification deadline, retain timeout diagnostics, and count overall case results independently of assertion statuses.
+
 - Evaluation publications now redact configured credentials and gateway details, exclude raw agent artifacts, and mask the gateway hostname in workflow logs.
 
 - Live evaluations share a configurable provider model and isolated Codex configuration, preserve the supplied API base path, and skip secret-dependent jobs on fork PRs.

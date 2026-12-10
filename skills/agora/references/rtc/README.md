@@ -18,6 +18,11 @@ Flutter, and audio-only requests use the matching reference below, without a
 mandatory Next.js video-call baseline. If the platform is unclear, inspect the
 existing project first and ask one focused clarification only if still needed.
 
+For Web audio-only requests, read [web.md](web.md) before answering, including
+explanation-only plans. Use its audio track lifecycle without adding camera
+tracks or requiring a video quickstart. Read the matching feature reference for
+post-baseline plans even when no implementation is requested.
+
 A working RTC baseline means the user has confirmed a bidirectional call in the
 same channel. A cloned repository, configured env file, healthy Doctor result,
 successful build, HTTP response, token response,
