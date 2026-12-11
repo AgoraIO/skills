@@ -18,6 +18,11 @@ Flutter, and audio-only requests use the matching reference below, without a
 mandatory Next.js video-call baseline. If the platform is unclear, inspect the
 existing project first and ask one focused clarification only if still needed.
 
+For Web audio-only requests, read [web.md](web.md) before answering, including
+explanation-only plans. Use its audio track lifecycle without adding camera
+tracks or requiring a video quickstart. Read the matching feature reference for
+post-baseline plans even when no implementation is requested.
+
 A working RTC baseline means the user has confirmed a bidirectional call in the
 same channel. A cloned repository, configured env file, healthy Doctor result,
 successful build, HTTP response, token response,
@@ -117,6 +122,7 @@ Read the file matching the user's platform:
 - **[react-native.md](react-native.md)** — `react-native-agora`: engine init, events, video views, complete example
 - **[flutter.md](flutter.md)** — `agora_rtc_engine` (Dart): engine init, events, AgoraVideoView, complete example
 - **[cross-platform-coordination.md](cross-platform-coordination.md)** — UID strategy, codec interop, screen sharing across platforms, audio routing, common cross-platform bugs
+- **[../conversational-ai/audio-input-diagnostics.md](../conversational-ai/audio-input-diagnostics.md)** — custom or embedded-hardware audio input: verifying sample rate, channel count, cadence, and echo when a ConvoAI agent mishears or misses interruptions
 
 For additional platforms and advanced features: <https://docs.agora.io/en/realtime-media/rtc/get-started-sdk> — voice-only: <https://docs.agora.io/en/realtime-media/voice>
 
