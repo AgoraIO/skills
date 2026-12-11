@@ -132,6 +132,6 @@ Shared audio codecs on embedded boards often clock capture and playback together
 
 Many people building on hardware are not audio engineers. When reporting diagnostics:
 
-- Say plainly what was measured and what it means: "Your microphone is delivering twice as many samples as it says it is, so speech looks twice as fast to the agent."
+- Say plainly what was measured and what it means: "Your microphone delivers 32,000 samples per second, but the app declares 16,000 Hz. If the receiver interprets those samples at the declared rate, one second of captured speech takes two seconds to play, so speech sounds slower."
 - State which layer is at fault: device audio stack, application send loop, echo path, or ConvoAI configuration.
 - Do not suggest an Agora-side change unless the input checks pass and the problem persists.

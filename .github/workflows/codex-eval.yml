@@ -253,14 +253,3 @@ jobs:
             echo "::error::${FAIL} fail, ${BLOCKED} blocked - see report for details"
             exit 1
           fi
-
-      - name: Notify Feishu
-        if: always() && github.event_name != 'pull_request'
-        env:
-          FEISHU_APP_ID: ${{ secrets.FEISHU_APP_ID }}
-          FEISHU_APP_SECRET: ${{ secrets.FEISHU_APP_SECRET }}
-          FEISHU_CHAT_ID: ${{ secrets.FEISHU_CHAT_ID }}
-          RUN_DIR: ${{ steps.artifacts.outputs.run_dir }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          WORKFLOW_NAME: ${{ github.workflow }}
-        run: python3 agentic-evals/scripts/notify_feishu.py || true

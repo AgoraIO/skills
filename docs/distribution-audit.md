@@ -9,7 +9,7 @@ marketplace approval. Vercel and nightly recipe checks are outside scope.
 | --- | --- | --- |
 | Codex / ChatGPT | Portable manifest passes Agent Plugins 1.0.0 schema; listing lengths and asset references checked. Codex 0.173.0 installed `agora@agora-audit` version 1.9.1. Every installed ZIP member matched the export; no MCP configuration was present. Test plugin and marketplace removed afterward. | Brand-approved icon, verified publisher identity, portal skill/metadata scans, and representative model-driven workflow checks. CLI install is not ChatGPT desktop UI validation. |
 | Grok Build | Grok 1.0.106 validates and installs the package, and `plugin details agora` discovers version 1.9.1 and one skill directory. Test installation removed afterward. Official catalog scripts generate and validate a one-entry fixture with the skill and version. | Upstream catalog PR with vendored package, full catalog regeneration/checks in that PR, and reviewer approval. |
-| Claude directory | PR #60's package, commit `6f44d531b936430d47151bef1769094cf6f898d5`, passes Claude 2.1.336 directory validation with zero directory findings. The only content warning is the expected repository-root `CLAUDE.md` warning. Bundled skill and MCP configuration are discovered. | Legal approval and policy publication, icon approval, merge dependencies, clean final package validation, and directory review. |
+| Claude directory | PR #60's package, commit `6f44d531b936430d47151bef1769094cf6f898d5`, passes Claude 2.1.336 directory validation with zero directory findings. The only content warning is the expected repository-root `CLAUDE.md` warning. Bundled skill and MCP configuration are discovered. | Legal approval and policy publication, icon approval, clean final package validation, and directory review. |
 | Official MCP Registry | `server.json` passes the 2025-12-11 schema and `mcp-publisher 1.8.23 validate server.json` returns valid. curl initialization succeeds over Streamable HTTP, followed by discovery of four tools. No search calls were made. | Legal approval, approved policy live, authorized namespace publisher, record/version availability check, and publication. |
 | GitHub MCP Registry | Draft request and official-registry prerequisite documented in [registry-submissions.md](registry-submissions.md). | Official registry record first, then an explicitly authorized email and GitHub review. No email sent. |
 | awesome-agent-skills | VoltAgent contribution format checked: org-prefixed name, canonical skill link, ten-word description, Development and Testing category. Repository contains no Agora entry; GitHub issue/PR search found no Agora matches at audit time. | Include verifiable existing usage evidence, recheck duplicates, and submit the upstream PR for maintainer review. |
@@ -57,10 +57,11 @@ runtime and sanitizing context; do not copy this snapshot into permanent tool
 definitions. No conclusion about retention or legal compliance follows from
 these technical tests.
 
-PR #62 is stacked on #61 and #58. PR #60 remains a separate dependency for
-Claude listing readiness. Its older manifest version must not replace the
-newer coordinated skill/Claude/Cursor version when resolving merges. Validate
-the final merged package before tagging or submitting.
+The release preparation consolidates the distribution, optional-MCP, privacy,
+and Claude listing changes. Keep the skill/Claude/Cursor package versions
+coordinated and validate the final merged package before tagging or submitting.
+The dated commit references above record historical audit evidence, not
+outstanding merge dependencies.
 
 The generic logo already in the Cursor wrapper is still not an approved Agora
 brand asset. An accepted image file format is not brand approval. OpenAI's

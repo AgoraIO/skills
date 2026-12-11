@@ -67,9 +67,8 @@ git push origin v1.10.0
 
 Use an unused version and confirm the tagged commit passed normal PR validation.
 The root changelog remains under Unreleased until publication; merging the PR
-alone does not mean the version was released. Preserve the coordinated
-`1.10.0` version when merging older metadata changes from PR #60; CI checks the
-skill and both maintained plugin manifests for agreement.
+alone does not mean the version was released. Keep the skill and both maintained plugin manifests at the same release
+version; CI checks their agreement.
 The workflow must be present in that commit. Existing tags are not rebuilt
 automatically, and prerelease tags are currently rejected. For a failed build,
 fix the source and use a new version instead of moving a published tag. A failed
@@ -86,9 +85,8 @@ Follow the current [package guide](https://developers.openai.com/plugins/build/p
 and [submission guide](https://developers.openai.com/plugins/deploy/submission).
 The export uses the portable Agent Plugins manifest with OpenAI listing metadata.
 
-1. Review the exported skill content and version. This branch depends on the
-   optional-MCP and privacy guidance from PRs #58 and #61; publish from the
-   reviewed, merged source.
+1. Review the exported skill content, version, optional-MCP behavior, and
+   privacy guidance. Publish from the reviewed, merged source.
 2. Replace or obtain brand approval for `agora/assets/logo.svg`. The existing
    Cursor wrapper asset is a generic mark, not a verified official Agora logo.
 3. Extract the ZIP into a clean directory and test a local plugin installation
@@ -207,9 +205,10 @@ do not invent usage figures or submit generated copies of the skill.
 
 ## Other channels and dependencies
 
-- **Claude directory:** PR #60 holds the metadata, icon, disclosure, and CI
-  changes. Keep submission gated on the legal approval discussed with chenzhen
-  and brand approval of the icon. Do not duplicate that PR here.
+- **Claude directory:** The repository includes listing metadata, an icon,
+  privacy disclosure, and directory validation. Submission remains gated on
+  pending legal approval, publication of the approved privacy policy, and
+  brand approval of the icon. Validate the final package before submitting.
 - **Official MCP Registry and GitHub MCP Registry:** the draft [server.json](../server.json)
   and [submission runbook](registry-submissions.md) are prepared. Publication
   remains gated on legal approval. No registry publication or partnership email

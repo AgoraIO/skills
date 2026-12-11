@@ -23,6 +23,8 @@ documentation corrections are included here.
 
 ### Fixed
 
+- Correct sample-rate mismatch playback direction, clarify that Cursor also bundles the Docs MCP connection, align contributor validation commands with CI, and remove stale release dependencies and personal references from submission guidance.
+
 - Audio-only Web RTC guidance explicitly routes explanation-only plans to the platform reference. Evaluation checks deliver bounded task evidence to the verifier, allow a configurable verification deadline, retain timeout diagnostics, and count overall case results independently of assertion statuses.
 
 - Evaluation publications now redact configured credentials and gateway details, exclude raw agent artifacts, and mask the gateway hostname in workflow logs.
@@ -39,6 +41,8 @@ documentation corrections are included here.
 - Level 2 lookup states that MCP is optional and never blocks the HTTP flow. Adds eval case F-12 for installs without MCP.
 
 ### Changed
+
+- Removed Feishu notifications from all evaluation workflows.
 
 - Claude plugin and marketplace descriptions now list Cloud Recording and Agora CLI onboarding.
 - README now includes a Privacy section disclosing that the bundled Docs MCP server is hosted by Algolia, what tool inputs are sent, and how to use the skill without it; `plugin.json` declares `privacyPolicyUrl`.
