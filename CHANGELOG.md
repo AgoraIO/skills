@@ -42,6 +42,8 @@ documentation corrections are included here.
 
 ### Changed
 
+- CLI login guidance adds `--source skill` only when the installed CLI supports it, preserving ordinary login on older versions and retaining region and manual-browser options on retries.
+
 - Removed Feishu notifications from all evaluation workflows.
 
 - Claude plugin and marketplace descriptions now list Cloud Recording and Agora CLI onboarding.
