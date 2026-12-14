@@ -11,7 +11,7 @@ implementation answer.
 |---|---|---|
 | `quickstart` | Create, run, or reach First Success for a Web one-to-one video call without a working RTC baseline | [quickstarts.md](quickstarts.md) |
 | `sdk-implementation` | Explicit SDK/API question, focused code change, review, debugging, non-Web platform, or audio-only request | The matching platform or feature reference below |
-| `post-baseline` | The user reports that a real RTC call already worked and now wants another feature | The matching platform or feature reference below |
+| `post-baseline` | The user reports that a real RTC call already worked and now wants another feature | Read the matching feature reference before answering; for Web screen sharing, read [screen-sharing.md](screen-sharing.md), including explanation-only plans |
 
 Respect the requested platform and media type: iOS, Android, React Native,
 Flutter, and audio-only requests use the matching reference below, without a
