@@ -12,10 +12,9 @@ Last verified against Agora CLI `0.2.1`. Minimum CLI `0.2.1`.
 
 ## Core Workflow
 
-Use `agora init` for the fastest end-to-end demo setup. Use low-level project commands when the workflow must be decomposed:
+Use `agora init` for the fastest end-to-end demo setup. For a manual setup, complete the [login flow](install-auth.md#login-flow) if needed, then run the project commands.
 
 ```bash
-agora login --source skill
 agora project create my-agent-demo --feature rtc --feature rtm --feature convoai
 agora project use my-agent-demo
 agora project env
@@ -34,10 +33,7 @@ agora project create <name> --idempotency-key <key>
 agora project create <name> --rtm-data-center EU
 ```
 
-Project creation uses the active login region. Resolve the region using the
-login flow in [install-auth.md](install-auth.md); do not ask the user to choose
-a region. When repository or session state indicates a non-default region, run
-`agora login --source skill --region <region>` before `agora project create`.
+Project creation uses the active login region. Resolve it from [repository or session state](install-auth.md#login-flow) before creating the project. If a region switch is needed, append `--region <region>` to the login command selected from `agora login --help`.
 
 CLI `0.2.1` accepted `--region` directly on `project create`, but later releases
 removed that flag. Do not pass `--region` to `project create`.

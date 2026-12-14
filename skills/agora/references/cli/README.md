@@ -33,7 +33,7 @@ The Agora Docs MCP server (`agora-docs-mcp`) and the Agora CLI solve different p
 
 | User's request | Read this file next |
 |---|---|
-| Install, login, config directory, `whoami`, `auth status`, `login --source skill --no-browser` | [install-auth.md](install-auth.md) |
+| Install, login, config directory, `whoami`, `auth status`, login source and manual browser options | [install-auth.md](install-auth.md) |
 | `agora init`, `recipes list/show`, `quickstart create`, `quickstart env write`, `.agora/project.json`, repo binding | [quickstarts.md](quickstarts.md) |
 | `project env`, `project env write`, `.env`, `.env.local`, shell exports, `--with-secrets` | [env.md](env.md) |
 | `project create`, `project list`, `project use`, `project show`, `project feature ...` | [projects.md](projects.md) |
@@ -98,6 +98,8 @@ which -a agora          # macOS / Linux; use where.exe agora on Windows
 ```
 
 Run `agora doctor --json` after the read-only probe. It is available in every supported release.
+
+For login, check `agora login --help` before starting OAuth. Follow the [login flow](install-auth.md#login-flow) with `--source skill` only if listed. Older supported CLIs can sign in without this flag.
 
 ### 2. Version gate
 

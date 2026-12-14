@@ -135,7 +135,11 @@ After [CLI readiness](README.md#cli-readiness-agents) passes:
 ```bash
 agora doctor --json
 agora auth status --json
-agora login --source skill
+```
+
+On `AUTH_UNAUTHENTICATED`, follow the [login flow](install-auth.md#login-flow). Check `agora login --help` before choosing the flags. Once authenticated, continue with the project commands.
+
+```bash
 agora project use <project>
 agora project env --json
 agora project doctor --json
