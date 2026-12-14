@@ -7,6 +7,10 @@ on:
         description: "Path to skill to evaluate (relative to skills-repo)"
         required: false
         default: "skills/agora"
+      model:
+        description: "Provider model (defaults to repository EVAL_MODEL)"
+        required: false
+        default: ""
       eval_ref:
         description: "agentic-evals ref (branch/tag/SHA; default pinned in .github/eval-pin.env)"
         required: false
@@ -16,9 +20,14 @@ on:
     paths:
       - "skills/**/*.md"
       - ".github/workflows/**"
+      - ".github/actions/setup-eval-provider/**"
+      - "scripts/configure-eval-provider.py"
+      - "scripts/prepare-eval-publication.py"
 
 jobs:
   judge:
+    # Fork PRs cannot access the provider secrets; static validation still runs.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: macos-latest
     timeout-minutes: 30
     permissions:
@@ -31,6 +40,14 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           path: skills-repo
+
+      - name: Configure evaluation provider
+        uses: ./skills-repo/.github/actions/setup-eval-provider
+        with:
+          model: ${{ github.event.inputs.model || vars.EVAL_MODEL || 'gpt-5.4' }}
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          RESPONSES_API_ENDPOINT: ${{ secrets.RESPONSES_API_ENDPOINT }}
 
       - name: Setup eval harness
         uses: ./skills-repo/.github/actions/setup-eval-harness
@@ -78,28 +95,8 @@ jobs:
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           RESPONSES_API_ENDPOINT: ${{ secrets.RESPONSES_API_ENDPOINT }}
-          MODEL: gpt-5.4
         run: |
           set -e
-          mkdir -p "$HOME/.codex"
-          base_url="${RESPONSES_API_ENDPOINT%/responses}"
-          base_url="${base_url%/}/v1"
-          cat > "$HOME/.codex/config.toml" << EOF
-          model_provider = "OpenAI"
-          model = "${MODEL}"
-          disable_response_storage = true
-
-          [model_providers.OpenAI]
-          name = "OpenAI"
-          base_url = "${base_url}"
-          wire_api = "responses"
-          requires_openai_auth = true
-          EOF
-          if [ -n "$OPENAI_API_KEY" ]; then
-            cat > "$HOME/.codex/auth.json" << EOF
-          {"auth_mode":"apikey","OPENAI_API_KEY":"${OPENAI_API_KEY}"}
-          EOF
-          fi
 
           run_codex_once() {
             local log_file="$1"
@@ -134,26 +131,37 @@ jobs:
             exit 1
           fi
 
+      - name: Prepare redacted publication
+        id: publication
+        if: always() && steps.run_judge.outcome == 'success'
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          RESPONSES_API_ENDPOINT: ${{ secrets.RESPONSES_API_ENDPOINT }}
+          AGORA_APP_ID: ${{ secrets.AGORA_APP_ID }}
+          AGORA_APP_CERTIFICATE: ${{ secrets.AGORA_APP_CERTIFICATE }}
+          REPORT_SOURCE: /tmp/skill-judge-report.md
+        run: python3 skills-repo/scripts/prepare-eval-publication.py --source "$REPORT_SOURCE" --output "$RUNNER_TEMP/public-eval"
+
       - name: Upload report
-        if: always() && github.event_name != 'pull_request'
+        if: always() && github.event_name != 'pull_request' && steps.publication.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: skill-judge-report-${{ github.run_id }}
-          path: skill-judge-report.md
+          path: ${{ runner.temp }}/public-eval
           retention-days: 30
           if-no-files-found: warn
 
       - name: Post report to job summary
-        if: always() && github.event_name != 'pull_request'
+        if: always() && github.event_name != 'pull_request' && steps.publication.outcome == 'success'
         run: |
-          if [ -f skill-judge-report.md ]; then
+          if [ -f "${{ runner.temp }}/public-eval/report.md" ]; then
             echo "## Skill Quality Review" >> "$GITHUB_STEP_SUMMARY"
             echo "" >> "$GITHUB_STEP_SUMMARY"
-            cat skill-judge-report.md >> "$GITHUB_STEP_SUMMARY"
+            cat "${{ runner.temp }}/public-eval/report.md" >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Post PR comment
-        if: github.event_name == 'pull_request' && always()
+        if: always() && github.event_name == 'pull_request' && steps.publication.outcome == 'success'
         uses: actions/github-script@v7
         env:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -161,22 +169,11 @@ jobs:
           github-token: ${{ github.token }}
           script: |
             const fs = require('fs');
-            if (!fs.existsSync('skill-judge-report.md')) return;
-            const report = fs.readFileSync('skill-judge-report.md', 'utf8');
+            if (!fs.existsSync('${{ runner.temp }}/public-eval/report.md')) return;
+            const report = fs.readFileSync('${{ runner.temp }}/public-eval/report.md', 'utf8');
             await github.rest.issues.createComment({
               owner: context.repo.owner,
               repo: context.repo.repo,
               issue_number: context.payload.pull_request.number,
               body: `## Skill Quality Review\n\n${report}\n\n---\n[View run](${process.env.RUN_URL})`,
             });
-
-      - name: Notify Feishu
-        if: always() && github.event_name != 'pull_request'
-        env:
-          FEISHU_APP_ID: ${{ secrets.FEISHU_APP_ID }}
-          FEISHU_APP_SECRET: ${{ secrets.FEISHU_APP_SECRET }}
-          FEISHU_CHAT_ID: ${{ secrets.FEISHU_CHAT_ID }}
-          RUN_DIR: .
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          WORKFLOW_NAME: ${{ github.workflow }}
-        run: python3 agentic-evals/scripts/notify_feishu.py || true

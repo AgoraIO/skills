@@ -20,6 +20,9 @@ on:
     paths:
       - "skills/**/*.md"
       - ".github/workflows/**"
+      - ".github/actions/setup-eval-provider/**"
+      - "scripts/configure-eval-provider.py"
+      - "scripts/prepare-eval-publication.py"
       - ".github/actions/setup-eval-harness/**"
       - ".github/eval-pin.env"
       - ".github/codex-eval-cases.json"
@@ -30,6 +33,8 @@ env:
 
 jobs:
   evaluate:
+    # Fork PRs cannot access the provider secrets; static validation still runs.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: macos-latest
     timeout-minutes: 90
     permissions:
@@ -43,6 +48,14 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           path: skills-repo
+
+      - name: Configure evaluation provider
+        uses: ./skills-repo/.github/actions/setup-eval-provider
+        with:
+          model: ${{ github.event.inputs.model || vars.EVAL_MODEL || 'gpt-5.4' }}
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          RESPONSES_API_ENDPOINT: ${{ secrets.RESPONSES_API_ENDPOINT }}
 
       - name: Setup eval harness
         uses: ./skills-repo/.github/actions/setup-eval-harness
@@ -143,29 +156,10 @@ jobs:
           AGORA_APP_CERTIFICATE: ${{ secrets.AGORA_APP_CERTIFICATE }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           RESPONSES_API_ENDPOINT: ${{ secrets.RESPONSES_API_ENDPOINT }}
-          MODEL: ${{ github.event.inputs.model || 'gpt-5.4' }}
           RUN_DIR: ${{ steps.resolve.outputs.run_dir }}
         working-directory: agentic-evals
         run: |
           set -e
-          mkdir -p "$HOME/.codex"
-          base_url="${RESPONSES_API_ENDPOINT%/responses}"
-          base_url="${base_url%/}/v1"
-          cat > "$HOME/.codex/config.toml" << EOF
-          model_provider = "OpenAI"
-          model = "${MODEL}"
-
-          [model_providers.OpenAI]
-          name = "OpenAI"
-          base_url = "${base_url}"
-          wire_api = "responses"
-          requires_openai_auth = true
-          EOF
-          if [ -n "$OPENAI_API_KEY" ]; then
-            cat > "$HOME/.codex/auth.json" << EOF
-          {"auth_mode":"apikey","OPENAI_API_KEY":"${OPENAI_API_KEY}"}
-          EOF
-          fi
           codex --version
           source /tmp/agora-credentials.env
           python3 scripts/run_codex_eval.py
@@ -187,28 +181,37 @@ jobs:
             && echo "report_exists=true" >> "$GITHUB_OUTPUT" \
             || echo "report_exists=false" >> "$GITHUB_OUTPUT"
 
+      - name: Prepare redacted publication
+        id: publication
+        if: always() && steps.artifacts.outputs.run_found == 'true'
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          RESPONSES_API_ENDPOINT: ${{ secrets.RESPONSES_API_ENDPOINT }}
+          AGORA_APP_ID: ${{ secrets.AGORA_APP_ID }}
+          AGORA_APP_CERTIFICATE: ${{ secrets.AGORA_APP_CERTIFICATE }}
+          REPORT_SOURCE: ${{ steps.artifacts.outputs.run_dir }}
+        run: python3 skills-repo/scripts/prepare-eval-publication.py --source "$REPORT_SOURCE" --output "$RUNNER_TEMP/public-eval"
+
       - name: Upload run artifacts
-        if: steps.artifacts.outputs.run_found == 'true'
+        if: always() && steps.publication.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: eval-run-${{ env.TARGET_ID }}-${{ github.run_id }}
-          path: ${{ steps.artifacts.outputs.run_dir }}
+          path: ${{ runner.temp }}/public-eval
           retention-days: 30
 
       - name: Post report to job summary
-        if: steps.artifacts.outputs.report_exists == 'true'
+        if: always() && steps.publication.outcome == 'success'
         run: |
           echo "## Skill Eval Report" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
-          cat "${{ steps.artifacts.outputs.run_dir }}/report.md" >> "$GITHUB_STEP_SUMMARY"
+          cat "${{ runner.temp }}/public-eval/report.md" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Post report as PR comment
-        if: >
-          github.event_name == 'pull_request' &&
-          steps.artifacts.outputs.report_exists == 'true'
+        if: always() && github.event_name == 'pull_request' && steps.publication.outcome == 'success'
         uses: actions/github-script@v7
         env:
-          REPORT_PATH: ${{ steps.artifacts.outputs.run_dir }}/report.md
+          REPORT_PATH: ${{ runner.temp }}/public-eval/report.md
           ARTIFACT_NAME: eval-run-${{ env.TARGET_ID }}-${{ github.run_id }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         with:
@@ -216,7 +219,7 @@ jobs:
           script: |
             const fs = require('fs');
             const report = fs.readFileSync(process.env.REPORT_PATH, 'utf8');
-            const artifactLink = `[📦 Download artifacts (screenshots included)](${process.env.RUN_URL})`;
+            const artifactLink = `[📦 Download redacted reports](${process.env.RUN_URL})`;
             await github.rest.issues.createComment({
               owner: context.repo.owner,
               repo: context.repo.repo,
@@ -230,22 +233,23 @@ jobs:
           RUN_DIR="${{ steps.artifacts.outputs.run_dir }}"
           RESULTS_DIR="${RUN_DIR}/case-results"
           [ -d "$RESULTS_DIR" ] || { echo "::warning::No case-results"; exit 0; }
-          FAIL=$(grep -rl '"status": "fail"' "$RESULTS_DIR" 2>/dev/null | wc -l || echo 0)
-          PASS=$(grep -rl '"status": "pass"' "$RESULTS_DIR" 2>/dev/null | wc -l || echo 0)
-          BLOCKED=$(grep -rl '"status": "blocked"' "$RESULTS_DIR" 2>/dev/null | wc -l || echo 0)
+          COUNTS=$(python3 -c '
+          import json
+          import sys
+          from pathlib import Path
+
+          counts = {"pass": 0, "fail": 0, "blocked": 0}
+          for path in Path(sys.argv[1]).glob("*.json"):
+              try:
+                  status = json.loads(path.read_text()).get("status")
+              except (OSError, json.JSONDecodeError):
+                  status = "blocked"
+              counts[status if status in counts else "blocked"] += 1
+          print(counts["pass"], counts["fail"], counts["blocked"])
+          ' "$RESULTS_DIR")
+          read -r PASS FAIL BLOCKED <<< "$COUNTS"
           echo "Results: ${PASS} pass, ${FAIL} fail, ${BLOCKED} blocked"
           if [ "$FAIL" -gt 0 ] || [ "$BLOCKED" -gt 0 ]; then
             echo "::error::${FAIL} fail, ${BLOCKED} blocked - see report for details"
             exit 1
           fi
-
-      - name: Notify Feishu
-        if: always() && github.event_name != 'pull_request'
-        env:
-          FEISHU_APP_ID: ${{ secrets.FEISHU_APP_ID }}
-          FEISHU_APP_SECRET: ${{ secrets.FEISHU_APP_SECRET }}
-          FEISHU_CHAT_ID: ${{ secrets.FEISHU_CHAT_ID }}
-          RUN_DIR: ${{ steps.artifacts.outputs.run_dir }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          WORKFLOW_NAME: ${{ github.workflow }}
-        run: python3 agentic-evals/scripts/notify_feishu.py || true

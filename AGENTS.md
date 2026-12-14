@@ -56,9 +56,10 @@ Ask: **will this still be correct in 6 months without any updates?** If yes, put
 ```bash
 bash scripts/validate-skills.sh
 skills-ref validate skills/agora
-claude plugin validate . --strict
+claude plugin validate ./.claude-plugin/marketplace.json --strict
 claude plugin validate ./.claude-plugin/plugin.json
 claude plugin validate ./skills --strict
+claude plugin validate . --profile directory
 ```
 
 Validation covers:

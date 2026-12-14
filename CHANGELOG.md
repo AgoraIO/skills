@@ -6,6 +6,51 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+Planned release: **1.10.0**. No `1.9.1` release was published; its pending
+documentation corrections are included here.
+
+### Added
+
+- Distribution readiness audit, tested Codex/Grok installation commands, and an MCP registry metadata draft with a legal-gated submission runbook.
+- Official distribution schema and listing metadata validation in CI, including stacked pull requests.
+
+- Reproducible skills-only plugin export for Codex / ChatGPT and Grok Build, using the canonical skill content without bundling MCP configuration.
+- Export boundary checks, a CI review artifact, and distribution instructions with submission dependencies.
+- Stable version tags now validate and build the skills-only package from the tagged commit, then publish a GitHub Release with the ZIP and SHA-256 checksum. Mismatched tag/package versions fail before publication.
+
+- ConvoAI audio input diagnostics topic: when VAD, turn detection, or interruption is unreliable, verify the actual sample rate, channel count, real-time cadence, and echo path before tuning agent settings. Includes embedded Linux / ALSA guidance for capture-rate changes triggered by playback restarts. Routed from the ConvoAI gotchas, RTC README, and Server Gateway PCM sender.
+- Eval cases C-18 and C-19 for input-audio-first diagnosis on hardware.
+
+### Fixed
+
+- Correct sample-rate mismatch playback direction, clarify that Cursor also bundles the Docs MCP connection, align contributor validation commands with CI, and remove stale release dependencies and personal references from submission guidance.
+
+- Audio-only Web RTC guidance explicitly routes explanation-only plans to the platform reference. Evaluation checks deliver bounded task evidence to the verifier, allow a configurable verification deadline, retain timeout diagnostics, and count overall case results independently of assertion statuses.
+
+- Evaluation publications now redact configured credentials and gateway details, exclude raw agent artifacts, and mask the gateway hostname in workflow logs.
+
+- Live evaluations share a configurable provider model and isolated Codex configuration, preserve the supplied API base path, and skip secret-dependent jobs on fork PRs.
+
+- ConvoAI cleanup now stops the running conversation using the selected API version’s documented server-side operation, replacing the invalid `DELETE /leave` shorthand.
+
+- Skills-only exports now include Grok's native manifest so its CLI and catalog tooling discover the package version and metadata.
+- Skill validation now runs on PRs targeting release branches; corrected blockquote spacing in three CLI references so Markdown lint passes.
+- Agora Docs MCP guidance now uses the connected server's tool catalog and input schemas instead of a fixed tool list.
+- MCP lookup now follows the existing Level 2 policy and opens returned page URLs when search results contain excerpts.
+- MCP guidance now discloses that tool calls send request context to Algolia, which hosts the server, and requires agents to keep credentials, personal data, customer data, and proprietary code out of context fields. Adds eval case F-11.
+- Level 2 lookup states that MCP is optional and never blocks the HTTP flow. Adds eval case F-12 for installs without MCP.
+
+### Changed
+
+- Removed Feishu notifications from all evaluation workflows.
+
+- Claude plugin and marketplace descriptions now list Cloud Recording and Agora CLI onboarding.
+- README now includes a Privacy section disclosing that the bundled Docs MCP server is hosted by Algolia, what tool inputs are sent, and how to use the skill without it; `plugin.json` declares `privacyPolicyUrl`.
+- Claude plugin now ships a 1024×1024 listing icon (`.claude-plugin/icon.png`, rendered from `agora/assets/logo.svg`).
+- CI now pins Claude Code `2.1.317` and fails on any plugin-directory finding (such as a missing icon or privacy policy URL), allowing only the expected contributor `CLAUDE.md` warning.
+- Claude plugin, Agora skill, Cursor wrapper, and generated Codex/Grok packages aligned at `1.10.0` for the new distribution and release capabilities.
+- Release tags must point to commits already merged into `main` before GitHub Release publication can proceed.
+
 ## [1.9.0] - 2026-09-21
 
 ### Added

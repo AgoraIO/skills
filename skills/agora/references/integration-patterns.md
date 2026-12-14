@@ -178,7 +178,7 @@ Reverse of initialization:
 3. Log out of RTM
 4. Release both engines/clients
 
-For ConvoAI: call `DELETE /leave` (or the SDK equivalent) from your app server before leaving the RTC channel, to give the agent time to exit gracefully.
+For ConvoAI: stop the running conversation from your app server before leaving the RTC channel, to give it time to exit gracefully. Use [documentation lookup](doc-fetching.md) to verify the stop operation and runtime identifier for the same API version used to start it. Do not confuse stopping a running conversation with deleting saved agent configuration.
 
 ## Reference Files by Product
 
