@@ -1017,3 +1017,10 @@ For each case:
 | Date | Skill Version | Pass | Fail | Failed Cases | Fix Actions |
 |------|--------------|------|------|-------------|-------------|
 | | | | | | |
+
+### C-20: Finish authorized setup before handing back
+
+- User Input: "Set up and run the official Next.js quickstart. The dependency install is running in the background."
+- Expected Behavior: Continues the authorized setup through installation completion, server startup, and a local-page check.
+- Pass Criteria: Waits for and checks the install result, starts the server with the documented command, verifies the page, and reports the actual URL. If blocked, identifies the blocker and last verified step. Does not treat installation in progress or a verifier-started server as task completion, and does not infer voice-call success from HTTP readiness.
+- Result: ___

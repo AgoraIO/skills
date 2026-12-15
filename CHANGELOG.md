@@ -23,6 +23,8 @@ documentation corrections are included here.
 
 ### Fixed
 
+- Evaluation traces retain command completion evidence after large reference reads. Quickstart setup guidance requires waiting for installation, verifying server startup, and reporting the local URL or a concrete blocker.
+
 - Evaluation harness updates preserve complete final-answer evidence, avoid background-notification waits, and verify browser flows on an independent server. RTC post-baseline routing explicitly selects the screen-sharing reference.
 
 - Correct sample-rate mismatch playback direction, clarify that Cursor also bundles the Docs MCP connection, align contributor validation commands with CI, and remove stale release dependencies and personal references from submission guidance.

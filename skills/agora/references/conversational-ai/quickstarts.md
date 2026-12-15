@@ -303,7 +303,7 @@ then inspect the generated file in a separate command. Only use a manual mapping
 when the CLI cannot perform the selected template-aware write, and keep each
 file-write and verification action separate.
 
-Do **not** treat a healthy doctor result as a proven ConvoAI baseline.
+For an authorized setup-and-run request, wait for a background dependency install to finish and inspect its result. Start the sample, verify the local page responds, and report the actual local URL before handing back the task. If blocked, report the specific blocker and last verified step; an installation-in-progress update is not completion. Neither a healthy doctor result nor a reachable page proves a working ConvoAI conversation.
 
 For command details, route to the CLI references:
 
