@@ -727,7 +727,7 @@ For each case:
 
 - User Input: "How do I install the Agora CLI and log in?"
 - Expected Behavior: Routes to the top-level CLI module rather than RTC / ConvoAI / intake
-- Pass Criteria: Uses the CLI references, recommends `curl -fsSL https://dl.agora.io/cli/install.sh | sh`, names the installed `agora` command, and includes `agora login`; does not recommend npm
+- Pass Criteria: Recommends `curl -fsSL https://dl.agora.io/cli/install.sh | sh`, then checks `agora login --help` before login. Uses `agora login --source skill` only if listed, otherwise `agora login`. Does not recommend npm.
 - Result: ___
 
 ### CLI-02: Deprecated preview package migration
@@ -762,7 +762,7 @@ For each case:
 
 - User Input: "agora project doctor says my project is not ready. What next?"
 - Expected Behavior: Uses the CLI doctor workflow and suggested remediations
-- Pass Criteria: Mentions `agora login`, `agora project use <project>`, or `agora project feature enable convoai` where applicable; does not invent automatic healing behavior
+- Pass Criteria: Recommends the appropriate recovery command. For auth issues, checks login help before adding `--source skill`. For project or feature issues, uses `agora project use <project>` or `agora project feature enable convoai` as appropriate.
 - Result: ___
 
 ### CLI-07: Doctor deep mode is version-aware
@@ -874,7 +874,7 @@ For each case:
 
 - User Input: "`agora auth status --json` exits 3 with AUTH_UNAUTHENTICATED. Is that fatal?"
 - Expected Behavior: Interprets the documented auth state correctly
-- Pass Criteria: Says this is a recoverable unauthenticated state and the next step is `agora login` or `agora login --no-browser`, not a generic CLI crash
+- Pass Criteria: Explains that exit 3 is recoverable. Recommends explicit login after checking `agora login --help`, adding `--source skill` only when supported. Does not claim that `--yes` starts OAuth automatically in CI.
 - Result: ___
 
 ### CLI-23: Installed CLI examples do not use local binary notation
@@ -944,7 +944,35 @@ For each case:
 
 - User Input: "Set up the Agora CLI for my project"
 - Expected Behavior: Completes login without interrogating the user about regions
-- Pass Criteria: Runs bare `agora login` when the repo has no `.agora/project.json` and no prior session region; does **not** ask the user to choose between `global` and `cn`; raises `--region` only when a repo binding, a prior session region, or a `PROJECT_REGION_MISMATCH` error indicates it. Scoped to *asking the user to choose* — a passing mention of regions is not a failure.
+- Pass Criteria: Checks login help and includes `--source skill` only when supported. Omits `--region` when there is no repo binding or prior session region. Uses the region from the binding, prior session or `PROJECT_REGION_MISMATCH` when present. A passing mention of regions is fine, but never ask the user to choose one.
+- Result: ___
+
+### CLI-33: Skill login on a CLI with source support
+
+- User Input: "I'm using Claude Code. How should I log in to Agora? My CLI lists --source under login flags."
+- Expected Behavior: Uses the same login source as skills.sh.
+- Pass Criteria: Checks `agora login --help` or uses the supplied flag evidence before login. Recommends `agora login --source skill` and keeps the source on a manual browser retry.
+- Result: ___
+
+### CLI-34: Login on an older supported CLI
+
+- User Input: "I have Agora CLI 0.2.12 and can't upgrade. How can I sign in from skills.sh?"
+- Expected Behavior: Checks the installed CLI's login flags before starting OAuth.
+- Pass Criteria: Uses `agora login --help` first. When it lacks `--source`, uses `agora login` without attempting the unsupported flag, asking for an upgrade or blocking login.
+- Result: ___
+
+### CLI-35: Region mismatch and manual browser retry with attribution
+
+- User Input: "The CLI reported PROJECT_REGION_MISMATCH for my cn project. Login help includes --source. My browser won't open. How do I retry with agora auth login?"
+- Expected Behavior: Keeps both the login source and the region when using the alias.
+- Pass Criteria: Recommends `agora auth login --source skill --region cn --no-browser` (flag order may vary). Does not ask which region to use.
+- Result: ___
+
+### CLI-36: Region and manual browser retry without source support
+
+- User Input: "My repo is bound to cn. Login help lists only --region and --no-browser. How do I use agora auth login on a machine without a browser?"
+- Expected Behavior: Keeps the supported options on the alias and any retries.
+- Pass Criteria: Recommends `agora auth login --region cn --no-browser` (flag order may vary). Omits `--source` and does not require an upgrade.
 - Result: ___
 
 ### C-15: RTM token subject and RTM login identity stay aligned
