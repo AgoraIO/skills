@@ -48,6 +48,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: skills-release
+          include-hidden-files: true
           path: |
             .build/agora-skills-only-*.zip
             .build/agora-skills-only-*.zip.sha256
