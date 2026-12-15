@@ -187,7 +187,7 @@ Guardrails:
 Approved quickstart setup scope covers:
 
 - installing or upgrading missing non-system setup tools needed for the selected baseline (`bun`, `pnpm`/`npm`, `agora`)
-- running `agora login`
+- completing the [CLI login flow](../cli/install-auth.md#login-flow)
 - selecting an existing suitable project
 - enabling required Agora features on the selected project
 - writing or updating the selected sample's expected env file
@@ -296,14 +296,14 @@ verification action. Do not combine env-file creation, secret expansion, and
 dependency installation into one opaque shell command; this keeps setup
 auditable and makes failures attributable to the correct step.
 
-When `AGORA_APP_ID` and `AGORA_APP_CERTIFICATE` are already available in the
-environment, that does not bypass the CLI path: after CLI readiness, run
-`agora quickstart env write <repo> --project <project>` as its own command and
-then inspect the generated file in a separate command. Only use a manual mapping
-when the CLI cannot perform the selected template-aware write, and keep each
-file-write and verification action separate.
+When `AGORA_APP_ID` and `AGORA_APP_CERTIFICATE` are already available, run
+`agora quickstart env write <repo> --project <project>` after CLI readiness,
+then inspect the generated file in a separate command. If the CLI is missing and
+cannot be installed within the approved scope or environment, do not stop:
+`git clone` the official quickstart, write its expected env file from those
+values, and verify it, each as a separate action. Report the CLI as skipped.
 
-Do **not** treat a healthy doctor result as a proven ConvoAI baseline.
+For an authorized setup-and-run request, wait for a background dependency install to finish and inspect its result. Start the sample, verify the local page responds, and report the actual local URL before handing back the task. If blocked, report the specific blocker and last verified step; an installation-in-progress update is not completion. Neither a healthy doctor result nor a reachable page proves a working ConvoAI conversation.
 
 For command details, route to the CLI references:
 
@@ -332,7 +332,7 @@ If no stack preference is provided, default to:
    1.2 Node/TS baseline: Node.js 22+ + pnpm 8+ preferred; fallback to npm when pnpm is unavailable and the sample supports npm
 2. CLI preflight
    2.1 Complete [CLI readiness](../cli/README.md#cli-readiness-agents) — block if below Minimum CLI `0.2.1` or PATH resolves an old binary
-   2.2 Log in: `agora login`
+   2.2 If login is needed, check `agora login --help` and follow the [CLI login flow](../cli/install-auth.md#login-flow). Include `--source skill` only if listed.
    2.3 Verify CLI version with `agora version` (Minimum CLI `0.2.1`)
    2.4 Prefer `agora init <name> --template <template> --json` where `<template>` matches the selected baseline (`python` or `nextjs`)
    2.5 For an existing official quickstart, use `agora quickstart env write <repo> --project <project>` — not `project env write`

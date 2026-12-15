@@ -1,0 +1,13 @@
+name: Configure evaluation provider
+description: Validate provider settings and isolate Codex configuration for task agents and judges
+inputs:
+  model:
+    description: Model enabled by the configured provider account
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        EVAL_MODEL: ${{ inputs.model }}
+      run: python3 "$GITHUB_ACTION_PATH/../../../scripts/configure-eval-provider.py"

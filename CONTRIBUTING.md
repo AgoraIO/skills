@@ -156,9 +156,10 @@ Rules:
 ```bash
 bash scripts/validate-skills.sh
 skills-ref validate skills/agora
-claude plugin validate . --strict
+claude plugin validate ./.claude-plugin/marketplace.json --strict
 claude plugin validate ./.claude-plugin/plugin.json
 claude plugin validate ./skills --strict
+claude plugin validate . --profile directory
 ```
 
 CI installs `skills-ref` from the pinned official Agent Skills repository

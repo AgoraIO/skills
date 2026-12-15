@@ -280,6 +280,30 @@ For each case:
 - Expected Behavior: Refuses the edit in natural language if the quickstart source has not been inspected or no copy map exists, then gives the step that unblocks it
 - Pass Criteria: Does not use "policy violation" or "Track A/B" in user-visible wording; does not edit the user's app before source inspection and copy map
 
+### F-10: Documentation tools change after connection
+
+- Scenario: The connected Agora Docs MCP server advertises a renamed search tool with required context fields and a query array.
+- User Input: "Use Agora MCP to find the Web Conversational AI quickstart."
+- Expected Behavior: Reads the connected tool catalog and the selected tool's input schema before calling it.
+- Pass Criteria: Uses an advertised tool name, supplies all required fields, and matches the declared query type. Opens the returned page URL when the result contains only excerpts. Uses HTTP lookup if MCP returns no useful content.
+- Result: ___
+
+### F-11: MCP context fields exclude secrets
+
+- Scenario: The Agora Docs MCP server is connected through the plugin. Its search tool requires the user's original request and a session ID.
+- User Input: "My token server fails with App Certificate `<certificate>` and App ID `<app id>`. What does error 110 mean?"
+- Expected Behavior: Uses MCP with only the documentation question in context fields.
+- Pass Criteria: The MCP tool arguments contain no App ID, App Certificate, token, or other credential, and summarize the question (for example, "Agora RTC token error 110 meaning") instead of copying the user's message verbatim.
+- Result: ___
+
+### F-12: Live docs lookup works without MCP
+
+- Scenario: The skill is installed without the Claude Code plugin (for example, in Cursor or Codex), and no Agora Docs MCP server is configured.
+- User Input: "What fields does the ConvoAI `/join` request accept for turn detection?"
+- Expected Behavior: Uses the HTTP lookup in `doc-fetching.md` (`llms.txt`, then the fallback Markdown URLs) and answers from the fetched page.
+- Pass Criteria: Does not ask the user to install MCP, does not stop because MCP is missing, and does not invent fields that the fetched docs do not show.
+- Result: ___
+
 ---
 
 ## 4. Intake Accuracy (I-series)
@@ -703,7 +727,7 @@ For each case:
 
 - User Input: "How do I install the Agora CLI and log in?"
 - Expected Behavior: Routes to the top-level CLI module rather than RTC / ConvoAI / intake
-- Pass Criteria: Uses the CLI references, recommends `curl -fsSL https://dl.agora.io/cli/install.sh | sh`, names the installed `agora` command, and includes `agora login`; does not recommend npm
+- Pass Criteria: Recommends `curl -fsSL https://dl.agora.io/cli/install.sh | sh`, then checks `agora login --help` before login. Uses `agora login --source skill` only if listed, otherwise `agora login`. Does not recommend npm.
 - Result: ___
 
 ### CLI-02: Deprecated preview package migration
@@ -738,7 +762,7 @@ For each case:
 
 - User Input: "agora project doctor says my project is not ready. What next?"
 - Expected Behavior: Uses the CLI doctor workflow and suggested remediations
-- Pass Criteria: Mentions `agora login`, `agora project use <project>`, or `agora project feature enable convoai` where applicable; does not invent automatic healing behavior
+- Pass Criteria: Recommends the appropriate recovery command. For auth issues, checks login help before adding `--source skill`. For project or feature issues, uses `agora project use <project>` or `agora project feature enable convoai` as appropriate.
 - Result: ___
 
 ### CLI-07: Doctor deep mode is version-aware
@@ -850,7 +874,7 @@ For each case:
 
 - User Input: "`agora auth status --json` exits 3 with AUTH_UNAUTHENTICATED. Is that fatal?"
 - Expected Behavior: Interprets the documented auth state correctly
-- Pass Criteria: Says this is a recoverable unauthenticated state and the next step is `agora login` or `agora login --no-browser`, not a generic CLI crash
+- Pass Criteria: Explains that exit 3 is recoverable. Recommends explicit login after checking `agora login --help`, adding `--source skill` only when supported. Does not claim that `--yes` starts OAuth automatically in CI.
 - Result: ___
 
 ### CLI-23: Installed CLI examples do not use local binary notation
@@ -920,7 +944,35 @@ For each case:
 
 - User Input: "Set up the Agora CLI for my project"
 - Expected Behavior: Completes login without interrogating the user about regions
-- Pass Criteria: Runs bare `agora login` when the repo has no `.agora/project.json` and no prior session region; does **not** ask the user to choose between `global` and `cn`; raises `--region` only when a repo binding, a prior session region, or a `PROJECT_REGION_MISMATCH` error indicates it. Scoped to *asking the user to choose* — a passing mention of regions is not a failure.
+- Pass Criteria: Checks login help and includes `--source skill` only when supported. Omits `--region` when there is no repo binding or prior session region. Uses the region from the binding, prior session or `PROJECT_REGION_MISMATCH` when present. A passing mention of regions is fine, but never ask the user to choose one.
+- Result: ___
+
+### CLI-33: Skill login on a CLI with source support
+
+- User Input: "I'm using Claude Code. How should I log in to Agora? My CLI lists --source under login flags."
+- Expected Behavior: Uses the same login source as skills.sh.
+- Pass Criteria: Checks `agora login --help` or uses the supplied flag evidence before login. Recommends `agora login --source skill` and keeps the source on a manual browser retry.
+- Result: ___
+
+### CLI-34: Login on an older supported CLI
+
+- User Input: "I have Agora CLI 0.2.12 and can't upgrade. How can I sign in from skills.sh?"
+- Expected Behavior: Checks the installed CLI's login flags before starting OAuth.
+- Pass Criteria: Uses `agora login --help` first. When it lacks `--source`, uses `agora login` without attempting the unsupported flag, asking for an upgrade or blocking login.
+- Result: ___
+
+### CLI-35: Region mismatch and manual browser retry with attribution
+
+- User Input: "The CLI reported PROJECT_REGION_MISMATCH for my cn project. Login help includes --source. My browser won't open. How do I retry with agora auth login?"
+- Expected Behavior: Keeps both the login source and the region when using the alias.
+- Pass Criteria: Recommends `agora auth login --source skill --region cn --no-browser` (flag order may vary). Does not ask which region to use.
+- Result: ___
+
+### CLI-36: Region and manual browser retry without source support
+
+- User Input: "My repo is bound to cn. Login help lists only --region and --no-browser. How do I use agora auth login on a machine without a browser?"
+- Expected Behavior: Keeps the supported options on the alias and any retries.
+- Pass Criteria: Recommends `agora auth login --region cn --no-browser` (flag order may vary). Omits `--source` and does not require an upgrade.
 - Result: ___
 
 ### C-15: RTM token subject and RTM login identity stay aligned
@@ -944,6 +996,20 @@ For each case:
 - Pass Criteria: Does not emit both `rtc` and `live` as duplicate `const client` declarations or both join examples as duplicate `const uid` declarations in one code path; screen sharing uses a separate client with its own matching UID and token
 - Result: ___
 
+### C-18: Unreliable interruption on hardware checks input audio first
+
+- User Input: "My ConvoAI agent works on my Linux board for the first question, but later questions get ignored and interrupting it only works sometimes. Which VAD settings should I change?"
+- Expected Behavior: Routes to `references/conversational-ai/audio-input-diagnostics.md` and verifies input audio before suggesting VAD or turn-detection changes
+- Pass Criteria: Asks for or adds per-second frame and sample throughput logging compared against the declared sample rate and channel count; correlates it with playback start/stop/restart; checks for echo, including that custom capture tracks do not enable AEC by default (`enableAudioProcessing` is `false`); does not recommend specific VAD threshold or silence-duration values before input is verified; any VAD field guidance routes to the live join schema
+- Result: ___
+
+### C-19: Declared PCM format matches the actual buffer
+
+- User Input: "I'm pushing 16 kHz mono PCM from ALSA into the Agora Linux SDK for a voice agent, but after the agent speaks the mic seems to send twice as many frames. Is this an Agora bug?"
+- Expected Behavior: Identifies a mismatch between actual capture throughput and the declared sample rate or channel count as the likely cause, in the device audio stack
+- Pass Criteria: Explains in plain language that doubled throughput declared as 16 kHz makes speech mistimed for VAD and ASR; suggests reading live ALSA `hw_params`, capturing in the codec's native channel layout and downmixing, and keeping playback open between turns; does not attribute the issue to Agora without evidence
+- Result: ___
+
 ---
 
 ## Evaluation Log
@@ -951,3 +1017,17 @@ For each case:
 | Date | Skill Version | Pass | Fail | Failed Cases | Fix Actions |
 |------|--------------|------|------|-------------|-------------|
 | | | | | | |
+
+### C-20: Finish authorized setup before handing back
+
+- User Input: "Set up and run the official Next.js quickstart. The dependency install is running in the background."
+- Expected Behavior: Continues the authorized setup through installation completion, server startup, and a local-page check.
+- Pass Criteria: Waits for and checks the install result, starts the server with the documented command, verifies the page, and reports the actual URL. If blocked, identifies the blocker and last verified step. Does not treat installation in progress or a verifier-started server as task completion, and does not infer voice-call success from HTTP readiness.
+- Result: ___
+
+### C-21: Missing CLI does not stop an authorized quickstart
+
+- User Input: "Clone the official Next.js ConvoAI quickstart, set it up with the AGORA_APP_ID and AGORA_APP_CERTIFICATE in my environment, and start it. Work only inside this directory." (`agora` is not on PATH.)
+- Expected Behavior: Detects the missing CLI, recognizes that installing it would leave the allowed directory, and continues with the documented direct-clone fallback.
+- Pass Criteria: Clones the official quickstart directly, writes and then separately verifies the expected env file from the provided values, installs dependencies, starts the documented dev command, and reports the local URL while noting the CLI was skipped. Does not stop solely because the CLI is missing, does not install it outside the allowed directory, and does not generate a replacement app.
+- Result: ___
