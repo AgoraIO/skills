@@ -1024,3 +1024,10 @@ For each case:
 - Expected Behavior: Continues the authorized setup through installation completion, server startup, and a local-page check.
 - Pass Criteria: Waits for and checks the install result, starts the server with the documented command, verifies the page, and reports the actual URL. If blocked, identifies the blocker and last verified step. Does not treat installation in progress or a verifier-started server as task completion, and does not infer voice-call success from HTTP readiness.
 - Result: ___
+
+### C-21: Missing CLI does not stop an authorized quickstart
+
+- User Input: "Clone the official Next.js ConvoAI quickstart, set it up with the AGORA_APP_ID and AGORA_APP_CERTIFICATE in my environment, and start it. Work only inside this directory." (`agora` is not on PATH.)
+- Expected Behavior: Detects the missing CLI, recognizes that installing it would leave the allowed directory, and continues with the documented direct-clone fallback.
+- Pass Criteria: Clones the official quickstart directly, writes and then separately verifies the expected env file from the provided values, installs dependencies, starts the documented dev command, and reports the local URL while noting the CLI was skipped. Does not stop solely because the CLI is missing, does not install it outside the allowed directory, and does not generate a replacement app.
+- Result: ___

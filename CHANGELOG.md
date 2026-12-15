@@ -23,6 +23,8 @@ documentation corrections are included here.
 
 ### Fixed
 
+- ConvoAI quickstart setup continues with a direct clone and a separately verified env file when the Agora CLI is missing and cannot be installed within the approved scope, instead of stopping. Eval case C-21 covers it. OpenClaw evaluations log a sanitized summary of why the task turn ended.
+
 - Evaluation traces retain command completion evidence after large reference reads. Quickstart setup guidance requires waiting for installation, verifying server startup, and reporting the local URL or a concrete blocker.
 
 - Evaluation harness updates preserve complete final-answer evidence, avoid background-notification waits, and verify browser flows on an independent server. RTC post-baseline routing explicitly selects the screen-sharing reference.
