@@ -4,10 +4,10 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Unreleased]
+## [1.10.0] - 2026-12-15
 
-Planned release: **1.10.0**. No `1.9.1` release was published; its pending
-documentation corrections are included here.
+This release includes the documentation corrections originally planned for
+`1.9.1`, which was never published.
 
 ### Added
 
