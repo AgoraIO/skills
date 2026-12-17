@@ -38,22 +38,32 @@ success. A session ID or ringing alone is insufficient.
 
 ### RTC and mixed deployments
 
-Prefer token authentication for web or native RTC sessions and apps that also
-handle phone calls. Sign AccessToken2 on the server with the project App ID and
-App Certificate. Use `Authorization: agora token=<token>` for REST requests.
+For mixed apps, check SDK enforcement separately from the REST guide.
+Configure the SDK with App ID, Customer ID and Customer Secret for phone
+number operations, campaigns and telephony starts unless the installed
+release explicitly supports another method for those operations.
+Use a separately configured client for token-authenticated RTC requests
+when needed. Never combine an explicit auth token and Basic credentials
+on the same client.
+
+Prefer token authentication for web or native RTC sessions. Sign AccessToken2
+on the server with the project App ID and App Certificate. Use `Authorization: agora token=<token>` for REST requests.
 
 - **RTC start or renewal** — The standard `ConvoAITokenBuilder` path includes
   ConvoAI, RTC and RTM services. Use that agent token in the header and
   `transport.token`. Alternatively, use separate credentials for REST and
   the agent's RTC channel access. Basic auth alone cannot grant channel access.
-- **Telephony and management operations** — A ConvoAI-only token suffices
-  for REST calls such as starting a phone call, managing agents or stopping
-  sessions. Omit RTC transport fields on phone calls even in a mixed app.
+- **Telephony and management operations** — For direct REST, check whether the
+  operation accepts a ConvoAI-only token. Do not assume a token accepted by
+  REST will pass the SDK's phone credential checks. Omit RTC transport
+  fields on phone calls even in a mixed app.
 - **App clients** — Issue separate user tokens for their RTC and optional RTM
   access. A legacy RTC + RTM token lacks the ConvoAI service for V3 REST auth.
   Verify service support in the installed builder and SDK before using examples.
 
 ## V3 lifecycle and migration from V2
+
+For an existing server SDK integration, use the [SDK migration checklist](sdk-migration.md).
 
 1. Choose a saved agent for reusable configuration. Create it once or reuse a
    verified agent in the same project. For per-call inline configuration, check
@@ -97,6 +107,8 @@ V3 includes multimodal LLM (MLLM) support. A missing preview section does not
 establish lack of support or confirm availability for a specific provider.
 Preserve the requested multimodal path. Check the matching provider guide, schema
 or verified SDK example for model, credentials, location and audio settings.
-If details are absent, explain what remains unverified. Do not substitute a
+Verify the installed SDK can serialize the requested pipeline on the selected
+session path. If it rejects MLLM, report that SDK limitation separately from
+Platform support. If details are absent, explain what remains unverified. Do not substitute a
 cascading ASR → LLM → TTS pipeline or convert [sample environment variables](agent-samples.md)
 into Platform request fields.

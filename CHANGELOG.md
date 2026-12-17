@@ -11,7 +11,7 @@ documentation corrections are included here.
 
 ### Added
 
-- Conversational AI Platform (V3) session and migration guidance, including MLLM, version checks for samples and SDKs, and separate V2 maintenance guidance.
+- Conversational AI Platform (V3) session and migration guidance, including a V2 server SDK migration checklist, MLLM, version checks for samples and SDKs, and separate V2 maintenance guidance.
 
 - Distribution readiness audit, tested Codex/Grok installation commands, and an MCP registry metadata draft with a legal-gated submission runbook.
 - Official distribution schema and listing metadata validation in CI, including stacked pull requests.

@@ -24,7 +24,7 @@ Top-level workflow for selecting the right Agora path and loading only the refer
 1. Identify the user's primary goal from the problem they are solving.
 2. Choose exactly one primary route first: RTC, RTM, ConvoAI, CLI, Cloud Recording, Server, Server Gateway, or Cross-product coordination.
 3. Load only the primary product README first.
-4. For V2 projects with outdated server SDK imports or explicit package rename requests, load **[references/conversational-ai/server-sdk-rename.md](references/conversational-ai/server-sdk-rename.md)** before editing manifests or imports. Do not load it for greenfield ConvoAI work.
+4. For package renames within V2 only, when outdated imports are detected or a rename is requested, load **[references/conversational-ai/server-sdk-rename.md](references/conversational-ai/server-sdk-rename.md)** before editing manifests or imports. Do not load it for greenfield ConvoAI work.
 5. If the task clearly spans multiple products, add the minimum supporting references after the primary route is chosen.
 6. For RTC-based ConvoAI implementation or demo requests without a working baseline, use an official quickstart before generating custom code. Resolve an explicit API-track or preview request through [references/conversational-ai/api-versions.md](references/conversational-ai/api-versions.md) before selecting a compatible sample. Documentation and migration reviews do not require running a demo.
 7. For a new RTC Web one-to-one video-call demo without a working baseline, follow **[references/rtc/quickstarts.md](references/rtc/quickstarts.md)**. For other platforms or audio-only requests, use the routing rules in **[references/rtc/README.md](references/rtc/README.md)**.

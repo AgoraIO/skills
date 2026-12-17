@@ -1069,7 +1069,7 @@ For each case:
 ### C-28: Mixed app and phone sessions
 
 - User Input: "Our V3 agent supports iOS and phone callbacks. Can we use the same authentication strategy?"
-- Expected Behavior: Recommends token auth. Explains the combined ConvoAI + RTC + RTM agent token for RTC start and the ConvoAI-only option for phone and management requests.
+- Expected Behavior: Distinguishes direct REST from SDK restrictions. Uses a ConvoAI + RTC + RTM agent token for the combined RTC path and Basic credentials for phone operations when the SDK requires them.
 - Pass Criteria: Separates client credentials from server auth, omits RTC fields on phone calls and allows separate REST and RTC credentials.
 - Result: ___
 
@@ -1078,6 +1078,27 @@ For each case:
 - User Input: "Can I reuse buildTokenWithRtm for Platform REST and send that token to my browser?"
 - Expected Behavior: Explains the missing ConvoAI service and directs the developer to the installed product-aware builder.
 - Pass Criteria: Keeps REST credentials server-side and issues separate client tokens. Basic auth alone cannot authorize an RTC join.
+- Result: ___
+
+### C-30: SDK migration versus package rename
+
+- User Input: "Move my Go V2 agent to Platform. Should I replace /v2 with /v3 everywhere and save on each call?"
+- Expected Behavior: Checks the target module and session implementation. Preserves inline configuration for per-call agents.
+- Pass Criteria: Avoids inferred import suffixes and unnecessary saves. Tracks the returned session ID and tests cleanup independently of saved configuration.
+- Result: ___
+
+### C-31: Saved handle and inline builder
+
+- User Input: "I saved my Python agent but sessions from the original builder still send the whole config. How do I start by ID?"
+- Expected Behavior: Uses the returned saved handle or retrieves the saved agent. Preserves sync or async usage.
+- Pass Criteria: Explains why the original builder remains ephemeral and avoids saving again or stopping by configuration ID.
+- Result: ___
+
+### C-32: Platform SDK and REST support differ
+
+- User Input: "My TypeScript SDK rejects token-only campaigns and the Platform serializer rejects my MLLM vendor. Should I switch every call to a cascading agent?"
+- Expected Behavior: Verifies the installed SDK validators. Uses App ID plus Customer ID and Secret for restricted phone operations and preserves the requested MLLM path.
+- Pass Criteria: Distinguishes SDK constraints from product support. Avoids leaking credentials, silently changing pipelines or claiming unverified migration success.
 - Result: ___
 
 ---

@@ -13,6 +13,8 @@ metadata:
 
 # ConvoAI Server SDK — Go
 
+For V2 → V3 upgrades, use [SDK migration](sdk-migration.md) before applying these V2 examples.
+
 Go SDK for managing Agora Conversational AI agents from a server-side application. Wraps the ConvoAI REST API.
 
 **Module:** `github.com/AgoraIO/agora-agents-go`

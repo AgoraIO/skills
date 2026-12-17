@@ -24,7 +24,7 @@ The key question: does the user already have a **working ConvoAI baseline**?
 |---|---|---|
 | `quickstart` | New project, first demo, wants the official baseline, or has a cloned sample that is not proven end to end | [quickstarts.md](quickstarts.md) |
 | `integration` | Has an existing application or multi-project workspace and wants ConvoAI added | [quickstarts.md](quickstarts.md) to clone/inspect the official source, then [integration-from-quickstart.md](integration-from-quickstart.md) for app integration |
-| `platform` | V3 backend, Studio, session lifecycle or migration | [api-versions.md](api-versions.md) |
+| `platform` | V3 backend, Studio, session lifecycle or migration | [API versions](api-versions.md) and [SDK migration](sdk-migration.md) for V2 upgrades |
 | `backend-implementation` (V2) | Working baseline confirmed, now needs server code or lifecycle/auth changes | [server-sdks.md](server-sdks.md), [python-sdk.md](python-sdk.md), [go-sdk.md](go-sdk.md), or [auth-flow.md](auth-flow.md) |
 | `server-sdk-rename` | Existing project uses outdated server SDK package/module names, or user requests a package rename | [server-sdk-rename.md](server-sdk-rename.md) |
 | `client-customization` | Working baseline confirmed, now needs transcripts, hooks, UI, or mobile client work | [agent-toolkit.md](agent-toolkit.md), [agent-client-toolkit-react.md](agent-client-toolkit-react.md), [agent-ui-kit.md](agent-ui-kit.md), [agent-toolkit-ios.md](agent-toolkit-ios.md), [agent-toolkit-android.md](agent-toolkit-android.md) |
