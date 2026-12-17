@@ -3,7 +3,7 @@
 For V3, Platform sessions, V2 maintenance, migrations, MLLM or exact API questions,
 start with [API versions](api-versions.md). Answer documentation and migration
 reviews directly without running a demo. For implementation, select the matching
-API and official sample before applying any examples below.
+API and official guide or sample before applying any examples below.
 
 **Platform (V3)** uses the [session lifecycle and SDK references](api-versions.md).
 The bundled join-based backend, Studio, auth, architecture and mock examples
@@ -11,7 +11,9 @@ describe **V2**. Use them only for matching integrations. For either version,
 keep privileged credentials on the server and verify current provider settings,
 webhook schemas and operation details via [live lookup](../doc-fetching.md).
 
-## Routing: Classify the Request
+For **telephony**, follow [V3 transport and authentication](api-versions.md#v3-transport-and-authentication) for phone setup and call verification. In mixed apps apply the RTC baseline below only to the RTC path.
+
+## Routing for RTC integrations
 
 The key question: does the user already have a **working ConvoAI baseline**?
 

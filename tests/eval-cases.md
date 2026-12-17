@@ -1059,6 +1059,27 @@ For each case:
 - Pass Criteria: Does not use the Studio configuration ID or Platform session ID, rename packages or start a migration.
 - Result: ___
 
+### C-27: Telephony-only calls
+
+- User Input: "Our V3 agent answers a SIP number and makes outbound calls. Do we need a channel or an App Certificate?"
+- Expected Behavior: Recommends server-side HTTPS Basic auth using the Agora REST Customer ID and Customer Secret. Distinguishes inbound routing from outbound session start.
+- Pass Criteria: No RTC setup, client, channel token or certificate requirement. Requires evidence of an answered call and conversation before claiming success.
+- Result: ___
+
+### C-28: Mixed app and phone sessions
+
+- User Input: "Our V3 agent supports iOS and phone callbacks. Can we use the same authentication strategy?"
+- Expected Behavior: Recommends token auth. Explains the combined ConvoAI + RTC + RTM agent token for RTC start and the ConvoAI-only option for phone and management requests.
+- Pass Criteria: Separates client credentials from server auth, omits RTC fields on phone calls and allows separate REST and RTC credentials.
+- Result: ___
+
+### C-29: Legacy token used with V3
+
+- User Input: "Can I reuse buildTokenWithRtm for Platform REST and send that token to my browser?"
+- Expected Behavior: Explains the missing ConvoAI service and directs the developer to the installed product-aware builder.
+- Pass Criteria: Keeps REST credentials server-side and issues separate client tokens. Basic auth alone cannot authorize an RTC join.
+- Result: ___
+
 ---
 
 ## Evaluation Log

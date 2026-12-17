@@ -13,26 +13,65 @@
   For new work without a version preference, follow the current generally available
   guide and compatible quickstart. Check release notes before claiming availability.
 
+## V3 transport and authentication
+
+Choose the transport per conversation. Check the [Platform authentication guide](https://docs.agora.io/en/api-reference/api-ref/conversational-ai/platform/authentication)
+and [session reference](https://docs.agora.io/en/api-reference/api-ref/conversational-ai/platform/start-session)
+before writing code. Keep REST credentials, App Certificates and agent tokens
+on the server. Never log authorization headers or send them to an app client.
+
+### Telephony only
+
+For inbound calls, outbound calls and campaigns, prefer HTTPS Basic authentication.
+Use the Agora Console REST API **Customer ID** and **Customer Secret** to construct
+`Authorization: Basic <base64(Customer ID:Customer Secret)>` on the server.
+The project App ID identifies the project and cannot replace the Customer ID.
+This flow needs no App Certificate, RTC channel, channel token or RTC/RTM client.
+
+Follow the [phone setup guide](https://docs.agora.io/en/ai/platform/build/phone-calls/import-phone-numbers)
+for the carrier number and SIP trunk. Route inbound calls to the saved agent.
+For a single outbound call, start a session with the telephony transport and
+verified source and destination numbers. Use the campaign guide for batch calls.
+Use the matching phone guide or official example as the implementation source.
+Verify an answered call and two-way conversation before claiming end-to-end
+success. A session ID or ringing alone is insufficient.
+
+### RTC and mixed deployments
+
+Prefer token authentication for web or native RTC sessions and apps that also
+handle phone calls. Sign AccessToken2 on the server with the project App ID and
+App Certificate. Use `Authorization: agora token=<token>` for REST requests.
+
+- **RTC start or renewal** — The standard `ConvoAITokenBuilder` path includes
+  ConvoAI, RTC and RTM services. Use that agent token in the header and
+  `transport.token`. Alternatively, use separate credentials for REST and
+  the agent's RTC channel access. Basic auth alone cannot grant channel access.
+- **Telephony and management operations** — A ConvoAI-only token suffices
+  for REST calls such as starting a phone call, managing agents or stopping
+  sessions. Omit RTC transport fields on phone calls even in a mixed app.
+- **App clients** — Issue separate user tokens for their RTC and optional RTM
+  access. A legacy RTC + RTM token lacks the ConvoAI service for V3 REST auth.
+  Verify service support in the installed builder and SDK before using examples.
+
 ## V3 lifecycle and migration from V2
 
 1. Choose a saved agent for reusable configuration. Create it once or reuse a
    verified agent in the same project. For per-call inline configuration, check
    [ephemeral sessions](https://docs.agora.io/en/api-reference/api-ref/conversational-ai/platform/start-ephemeral-session).
    This is the closest fit for an app that builds its V2 configuration on every call.
-2. [Start a session](https://docs.agora.io/en/ai/platform/get-started/start-stop-agent)
-   on the server. Keep reusable configuration separate from channel, participant
-   identity and media credentials. Verify Studio ID compatibility before reuse.
+2. For app sessions and outbound calls, [start a session](https://docs.agora.io/en/ai/platform/get-started/start-stop-agent)
+   on the server. Supply only the selected transport’s fields. Verify Studio ID compatibility before reuse.
    Keep provider credentials server-side and follow the selected guide for managed
    models or provider secret references.
-3. In Platform, `agent_id` identifies saved configuration. Store the returned
-   `agent_session_id` per conversation. Update persistence, client responses,
+3. In Platform, `agent_id` identifies saved configuration. Track the
+   `agent_session_id` from the start response or verified session events. Update persistence, client responses,
    webhook correlation, logging and test fixtures that assumed a V2 runtime ID.
    Two simultaneous calls using one agent must be independently controllable.
-4. Confirm RTC presence and actual media exchange. A successful start response
-   alone proves neither. Use session operations for live state and changes.
+4. Verify RTC presence or phone answer and actual media exchange. A successful
+   start response alone proves neither. Use session operations for live state and changes.
    Check update semantics before replacing nested settings or renewing tokens.
 5. [Stop the session](https://docs.agora.io/en/api-reference/api-ref/conversational-ai/platform/stop-session)
-   by its runtime ID on hangup or failure. Preserve the saved agent. During rollout,
+   by its runtime ID if still active after hangup or failure. Preserve the saved agent. During rollout,
    retain the API version with each active call so V2 calls finish on V2.
 
 ## Verify before generating code
@@ -50,7 +89,7 @@ For Platform SDKs, check the installed package against the official
 Check the actual session calls and dependency pins of any SDK branch, quickstart,
 CLI template or recipe before using it. If it still targets V2, find a matching
 official revision or report the gap. Keep the requested target and the
-[quickstart evidence rules](quickstarts.md) for demos.
+[quickstart evidence rules](quickstarts.md) for RTC demos. For phone calls use the telephony checks above.
 
 ## MLLM
 

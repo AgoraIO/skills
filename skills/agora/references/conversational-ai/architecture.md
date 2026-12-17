@@ -13,7 +13,7 @@ metadata:
 
 # ConvoAI Architecture and Call Sequence
 
-Read this file first when the user asks how a ConvoAI voice agent is wired end to end, what calls happen in what order, or how to manage agent lifecycle across server and client.
+For V3, choose [telephony or RTC](api-versions.md#v3-transport-and-authentication) before designing the session lifecycle. The RTC client sequence below applies to V2.
 
 The endpoint and SDK examples below describe the existing join-based integration. For API migrations or preview, use [api-versions.md](api-versions.md) first; do not carry these example calls into a different resource model.
 

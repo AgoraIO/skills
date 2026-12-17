@@ -12,7 +12,7 @@ metadata:
 
 # Conversational AI Quickstart
 
-Use this file for `quickstart` and `integration` mode from [README.md](README.md).
+Use this file for RTC-based ConvoAI quickstarts and integrations. For phone calls follow [V3 telephony](api-versions.md#telephony-only).
 
 ## Working-Baseline Rule
 

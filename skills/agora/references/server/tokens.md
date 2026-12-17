@@ -2,7 +2,9 @@
 
 ## Overview
 
-Tokens authenticate users before joining channels. Generated server-side from App ID + App Certificate + channel + UID + expiration.
+For product-scoped AccessToken2 and telephony credentials, see [ConvoAI V3 authentication](../conversational-ai/api-versions.md#v3-transport-and-authentication).
+
+Channel tokens authenticate users before joining channels. Generated server-side from App ID + App Certificate + channel + UID + expiration.
 
 ## Quick Reference
 

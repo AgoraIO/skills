@@ -17,7 +17,7 @@ metadata:
 
 # ConvoAI Auth Flow — End to End
 
-These join-based examples target V2. For V3, use [Platform sessions](api-versions.md) for authentication and identifiers.
+These join-based examples target V2. For V3, use [transport and authentication](api-versions.md#v3-transport-and-authentication) for telephony, product-scoped tokens and RTC access.
 
 > **Architecture first:** For the full system diagram, start/stop sequence, and component roles, read [architecture.md](architecture.md).
 >
