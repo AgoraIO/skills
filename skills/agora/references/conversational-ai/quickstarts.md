@@ -31,7 +31,9 @@ If the user already has a working baseline, exit this file and route back throug
 
 ### Official repo (Path A)
 
-For this flow, pick the correct official template by stack:
+Check [API compatibility](api-versions.md) before setup. The selected official revision determines commands, env mapping and provider options. If no V3 sample matches, report the gap. A working V2 demo cannot verify V3.
+
+Choose a compatible template by stack:
 
 - Python baseline (`agent-quickstart-python`) with Bun, using
   `https://github.com/AgoraIO-Conversational-AI/agent-quickstart-python`
@@ -66,13 +68,13 @@ Track runtime proof with this artifact:
 baseline_gate:
   quickstart_repo_cloned: false # official sample cloned at a known path
   official_start_command_run: false # documented start command run verbatim
-  agent_join_verified: false # agent reached RUNNING in the RTC channel
+  agent_join_verified: false # runtime evidence of agent presence in RTC
   rtc_client_connected: false # client joined the same channel and heard agent audio
 ```
 
 If `quickstart_repo_cloned` is false, the following are blocked:
 
-- `/join` payload generation from memory
+- session start or join payload generation from memory
 - SDK implementation files in the user's repo
 - custom file structures or new app scaffolds
 - existing-app edits that are not backed by a copy map sourced from the official quickstart
@@ -123,7 +125,7 @@ If the agent has already deviated, stop the custom path and pivot back to the of
 
 Deviation triggers:
 
-- generated a `/join` payload from memory before inspecting quickstart source
+- generated a session start or join payload from memory before inspecting quickstart source
 - created SDK implementation files in the user's repo before inspecting quickstart source and producing a copy map
 - created a new `package.json`, `routes/`, or scaffold for a ConvoAI app instead of adapting the official quickstart source
 - changed documented sample command semantics, such as replacing the README start command with a custom wrapper
@@ -145,7 +147,7 @@ Follow this exact user-visible order:
 2. Intake — confirm preferred stack (`python` or `node/ts`) and confirm whether the agent is allowed to install/upgrade missing tools
 3. Environment check — verify runtime dependencies are installed
 4. Project-readiness checkpoint — use the CLI directly to verify and fix
-5. Vendor-path confirmation — **skip if the user has not mentioned BYOK, providers, or Studio Agent ID; defaults apply automatically**
+5. Vendor-path confirmation — **skip if the user has not mentioned BYOK, MLLM, providers, or Studio Agent ID; defaults apply automatically**
 6. Vendor selection, only if the user asks for the current provider list or chooses a non-default path
 7. Studio Agent ID confirmation, only if the user wants to reuse an agent configured in Agora Studio
 8. Structured quickstart spec
@@ -155,11 +157,11 @@ Follow this exact user-visible order:
 - One decision group per turn. Do not ask credentials and vendor path in the same reply.
 - Skip anything the user already answered.
 - Resolve required values in this order: session memory, read-only workspace detection, then one focused question. Explicit user statements win over detected values, and the latest user statement wins on conflict. Do not re-ask for values the user already provided.
-- **Auto-skip `vendor_defaults`**: if the user has not mentioned BYOK, vendor API keys, a specific provider, or a Studio Agent ID, skip the vendor gate entirely and use the defaults. Do not ask about providers when the user just wants the fastest path.
+- **Auto-skip `vendor_defaults`**: if the user has not mentioned BYOK, vendor API keys, MLLM, a specific provider, or a Studio Agent ID, skip the vendor gate entirely and use the defaults. Do not ask about providers when the user just wants the fastest path.
 - Infer obvious context from the user's stack or repository description.
 - Mirror the user's language.
-- While quickstart source is unresolved, do **not** generate `/join` payloads, SDK code, custom file structures, clone commands, or repo adaptation plans from memory.
-- While quickstart is unresolved, read only this file and [README.md](README.md).
+- While quickstart source is unresolved, do **not** generate session start or join payloads, SDK code, custom file structures, clone commands, or repo adaptation plans from memory.
+- While quickstart is unresolved, stay on the quickstart path, including [version checks](api-versions.md) and matching official sources.
 - If the user asks to use the CLI to speed up onboarding, keep the request inside this quickstart flow. The CLI is already the default readiness path, so continue normally.
 - Unless the user explicitly asks for BYOK (bring your own key) or a different provider stack, anchor on the defaults first — no vendor API keys needed.
 - For non-default provider selection, fetch the official current provider docs before confirming support or generating config details.
@@ -374,7 +376,7 @@ BYOK (Bring Your Own Key) is supported but optional. The sample includes comment
 BYOK blocks for Deepgram, OpenAI, and ElevenLabs. Users who want to use their own vendor
 API keys can uncomment those blocks and provide them.
 
-For BYOK provider families and MLLM support, fetch the current official provider
+For MLLM, follow [API versions](api-versions.md) even if the provider list omits it. For BYOK, fetch the current official provider
 docs and cross-check the cloned sample's commented configuration blocks before
 presenting choices or editing config.
 
@@ -440,7 +442,7 @@ The quickstart is a blocking state machine for source alignment and runtime proo
 | `intake`            | Confirm preferred stack (`python` or `node/ts`) and get scoped quickstart setup approval; in integration mode, use read-only detection before asking                                                                                                                                                   | Code generation, custom scaffolding, implementation | Intake prompt              | Stack preference + setup scope are resolved or inferred                             |
 | `environment_check` | Check Node.js, Bun, Python, Agora CLI versions. Recommend and run installs/upgrades only after user confirmation.                                                                                                                                                                                      | Code, repo inspection, implementation               | Environment check commands | Required dependencies for selected baseline are installed and meet minimum versions |
 | `project_readiness` | Execute CLI commands directly to verify auth, project, App ID, App Certificate, feature activation, and fix missing prerequisites inside the approved setup scope. Extract credentials from CLI env output.                                                                                            | Code, repo inspection, implementation               | Readiness prompt           | Control-plane readiness confirmed and credentials captured                          |
-| `vendor_defaults`   | Ask whether to use the defaults (no vendor keys), BYOK, show the current official provider list, choose a non-default cascading / MLLM path, or reuse a Studio Agent ID. **Skip this gate entirely if the user has not mentioned BYOK, providers, or Studio Agent ID — defaults apply automatically.** | Code, implementation                                | Vendor-defaults prompt     | User picks or gate is auto-skipped                                                  |
+| `vendor_defaults`   | Ask whether to use the defaults (no vendor keys), BYOK, show the current official provider list, choose a non-default cascading / MLLM path, or reuse a Studio Agent ID. **Skip this gate entirely if the user has not mentioned BYOK, MLLM, providers, or Studio Agent ID — defaults apply automatically.** | Code, implementation                                | Vendor-defaults prompt     | User picks or gate is auto-skipped                                                  |
 | `vendor_selection`  | Collect only provider-mode and provider choices after checking the official current provider docs                                                                                                                                                                                                      | Code, implementation, secret collection             | Custom-provider prompt     | Provider mode and provider names are resolved                                       |
 | `studio_agent_id`   | Collect the Agora Studio Agent ID and confirm the user wants Studio to remain the source of truth for agent config                                                                                                                                                                                     | Code, re-asking provider setup from scratch         | Studio-Agent-ID prompt     | The Studio Agent ID path is resolved                                                |
 | `complete`          | Emit structured spec and continue to execution                                                                                                                                                                                                                                                         | Re-open resolved gates                              | None                       | Spec emitted                                                                        |
@@ -486,14 +488,12 @@ Multiple backend + client combinations. See [agent-samples.md](agent-samples.md)
 
 ## After the Baseline Works
 
-Once the first end-to-end ConvoAI session works, route by task:
-
 | Next step                                              | Reference                                                                   |
 | ------------------------------------------------------ | --------------------------------------------------------------------------- |
-| Customize LLM, TTS, ASR vendor or model                | Fetch `https://docs-md.agora.io/en/conversational-ai/develop/custom-llm.md` |
+| Customize LLM, TTS, ASR vendor or model                | [Matching provider docs](api-versions.md) |
 | Add transcript rendering or agent state to a custom UI | [agent-toolkit.md](agent-toolkit.md)                                        |
 | Use React hooks (`useTranscript`, `useAgentState`)     | [agent-client-toolkit-react.md](agent-client-toolkit-react.md)              |
 | Swap in pre-built React UI components                  | [agent-ui-kit.md](agent-ui-kit.md)                                          |
 | Add a custom LLM backend (RAG, tool calling)           | [server-custom-llm.md](server-custom-llm.md)                                |
 | Production token generation                            | [../server/tokens.md](../server/tokens.md)                                  |
-| Full REST API reference                                | [README.md](README.md#rest-api-endpoints)                                   |
+| Full REST API reference                                | [API versions](api-versions.md)                                   |

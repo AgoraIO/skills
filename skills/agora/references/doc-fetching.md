@@ -4,12 +4,11 @@
 
 Check the relevant file under `skills/agora/references/`. These are inline-stable:
 RTC init patterns, RTM messaging, token generation, ConvoAI gotchas and generation
-rules. If the answer is here, stop — no fetch needed.
+rules. For current API contracts and release status, continue to Level 2 even when examples exist.
 
 ## Level 2 — Live Docs
 
-When bundled references don't cover the detail needed (full request/response schemas,
-vendor-specific configs, language-specific quick-start code):
+For ConvoAI, follow [API versions](conversational-ai/api-versions.md). Check that MCP results, HTTP pages and fallback links describe the selected API before using them.
 
 If Agora Docs MCP is available in the current runtime, prefer it for Level 2 lookup.
 Follow [mcp-tools.md](mcp-tools.md) to discover the available tools and read their input schemas before calling them, and follow its rules for [data sent to the server](mcp-tools.md#data-sent-to-the-server).
@@ -37,9 +36,8 @@ known markdown entry points directly:
 | RTM (Web/general) | <https://docs-md.agora.io/en/signaling/get-started/sdk-quickstart.md> |
 | RTM (iOS) | <https://docs-md.agora.io/en/signaling/get-started/sdk-quickstart?platform=ios.md> |
 | RTM (Android) | <https://docs-md.agora.io/en/signaling/get-started/sdk-quickstart?platform=android.md> |
-| ConvoAI | <https://docs-md.agora.io/en/conversational-ai/get-started/quickstart.md> |
-| ConvoAI (TypeScript SDK) | <https://docs.agora.io/en/ai/get-started/quickstart.md> |
-| ConvoAI (Python SDK) | <https://docs.agora.io/en/ai/get-started/quickstart.md> |
+| ConvoAI Platform (V3) | <https://docs.agora.io/en/ai/platform> |
+| ConvoAI Voice Agent (V2) | <https://docs.agora.io/en/api-reference/api-ref/conversational-ai> |
 | Cloud Recording | <https://docs-md.agora.io/en/cloud-recording/get-started/getstarted.md> |
 | Server Gateway (C++) | <https://docs.agora.io/en/realtime-media/rtc-server-sdk/quickstart/linux-cpp.md> |
 | Server Gateway (Java) | <https://docs.agora.io/en/realtime-media/rtc-server-sdk/quickstart/linux-java.md> |

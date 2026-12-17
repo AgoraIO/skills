@@ -1,7 +1,8 @@
 ---
 name: agora
 description: >-
-  Activate when the user wants to build voice AI agents, video or voice calls,
+  Activate when the user wants to build voice AI agents, use the
+  Conversational AI Platform (ConvoAI V3), migrate V2 agents, build video or voice calls,
   live streaming, screen sharing, in-app messaging and presence, recording,
   token or auth flows, or use the `agora` CLI for login, official recipes,
   quickstarts, env setup, diagnostics, introspection, skills, or MCP serving,
@@ -23,12 +24,12 @@ Top-level workflow for selecting the right Agora path and loading only the refer
 1. Identify the user's primary goal from the problem they are solving.
 2. Choose exactly one primary route first: RTC, RTM, ConvoAI, CLI, Cloud Recording, Server, Server Gateway, or Cross-product coordination.
 3. Load only the primary product README first.
-4. When the ConvoAI route is chosen and read-only workspace detection finds outdated server SDK package or module names — or the user asks to migrate — load **[references/conversational-ai/server-sdk-rename.md](references/conversational-ai/server-sdk-rename.md)** before editing manifests or imports. Do not load it for greenfield ConvoAI work.
+4. For V2 projects with outdated server SDK imports or explicit package rename requests, load **[references/conversational-ai/server-sdk-rename.md](references/conversational-ai/server-sdk-rename.md)** before editing manifests or imports. Do not load it for greenfield ConvoAI work.
 5. If the task clearly spans multiple products, add the minimum supporting references after the primary route is chosen.
-6. If the request matches ConvoAI and there is no proven working baseline yet, stop and follow the quickstart path before generating custom code from memory or scaffolding a replacement app.
+6. For ConvoAI implementation or demo requests without a working baseline, use an official quickstart before generating custom code. Resolve an explicit API-track or preview request through [references/conversational-ai/api-versions.md](references/conversational-ai/api-versions.md) before selecting a compatible sample. Documentation and migration reviews do not require running a demo.
 7. For a new RTC Web one-to-one video-call demo without a working baseline, follow **[references/rtc/quickstarts.md](references/rtc/quickstarts.md)**. For other platforms or audio-only requests, use the routing rules in **[references/rtc/README.md](references/rtc/README.md)**.
 8. Ask one short clarification only if the route is still ambiguous after checking the obvious cues below.
-9. Use Level 2 documentation lookup only when the local references do not cover the needed detail.
+9. Use Level 2 documentation lookup when the local references do not cover the needed detail, or when exact current schemas, API versions, or release status matter. For ConvoAI version selection or migration, read [references/conversational-ai/api-versions.md](references/conversational-ai/api-versions.md) before applying implementation examples.
 
 ## Route Selection
 
@@ -36,7 +37,7 @@ Top-level workflow for selecting the right Agora path and loading only the refer
   Route to **[references/rtc/README.md](references/rtc/README.md)**.
 - **RTM**: chat, signaling, presence, metadata, notifications inside the client
   Route to **[references/rtm/README.md](references/rtm/README.md)**.
-- **ConvoAI**: AI assistant, voice bot, agent demo, provider choice, MLLM, Studio Agent ID, agent backend, VAD / turn detection / interruption behavior
+- **ConvoAI**: V3 Platform sessions, V2 migration, AI assistant, voice bot, agent demo, provider choice, MLLM, Studio Agent ID, agent backend, VAD / turn detection / interruption behavior
   Route to **[references/conversational-ai/README.md](references/conversational-ai/README.md)**.
 - **ConvoAI + existing app**: user already has a codebase and wants ConvoAI added
   Route to **[references/conversational-ai/README.md](references/conversational-ai/README.md)** first, then **[references/conversational-ai/integration-from-quickstart.md](references/conversational-ai/integration-from-quickstart.md)** after the official quickstart has been cloned and inspected.
@@ -78,11 +79,11 @@ Ask at most one focused clarification when the route is still unclear.
 
 ## Guardrails
 
-1. **Skill files are the single source of truth for Agora integration.** Do not use web search, external documentation, blog posts, or training data to answer Agora-related questions. All Agora SDK usage, API calls, architecture decisions, and integration patterns must come from the reference files in this skill. If the needed detail is not in the local references, use the Level 2 doc-fetching procedure in [references/doc-fetching.md](references/doc-fetching.md) — never free-form web search.
+1. **Start with the skill references.** Use [Level 2 lookup](references/doc-fetching.md) for missing details, API version selection and current contracts. Use the selected official documentation and verified sample source. Avoid free-form web search, third-party examples and recalled API details.
 
 2. **RTC quickstart and runtime gate.** Use **[references/rtc/README.md](references/rtc/README.md)** to determine whether the Web video-call First Success workflow applies; its execution and evidence rules live in **[references/rtc/quickstarts.md](references/rtc/quickstarts.md)**. App startup and page availability do not prove a successful RTC call. Claims about bidirectional media require current user-provided evidence.
 
-3. **ConvoAI quickstart source gate.** For ConvoAI requests without a proven working baseline: start at **[references/conversational-ai/README.md](references/conversational-ai/README.md)** and use the official quickstart as the source of truth before generating or adapting code. Runtime proof validates the user's environment and project, not whether Agora's official quickstart works.
+3. **ConvoAI quickstart source gate.** For ConvoAI demos and implementations without a proven working baseline: start at **[references/conversational-ai/README.md](references/conversational-ai/README.md)** and use the official quickstart as the source of truth before generating or adapting code. Runtime proof validates the user's environment and project, not whether Agora's official quickstart works.
 
 4. **CLI readiness gate.** Before any mutating Agora CLI command (`init`, `quickstart`, `project`, or `login`), run the read-only probe in **[references/cli/README.md](references/cli/README.md)**. Before login, check `agora login --help`. Follow the [login flow](references/cli/install-auth.md#login-flow) and add `--source skill` only if listed. Block normal CLI workflow when `agora version` is below Minimum CLI `0.2.1`, when PATH still resolves an older binary, or when config schema is newer than the running CLI. Installers are allowed only as readiness remediation after user approval. Use the documented curl-first upgrade path. `--add-to-path` was removed in `0.2.0` — do not use it. `--force` / `-Force` are real installer flags, but they install alongside a managed install and create PATH shadowing — do not use them to bypass a refusal.
 
@@ -94,14 +95,14 @@ and verify it as separate actions.
 
 ### ConvoAI Enforcement
 
-Apply these rules to every ConvoAI request until the official quickstart has been cloned and inspected:
+Apply these rules to ConvoAI demos and integrations without a working baseline until the official quickstart has been cloned and inspected:
 
 - **Source-scope stop:** before touching the user's app, the agent must clone or open the official quickstart, identify the relevant source files, and create a copy map. Do not generate code from memory or scaffold a replacement app.
 - **Runtime proof fields:** track `quickstart_repo_cloned`, `official_start_command_run`, `agent_join_verified`, and `rtc_client_connected`. These prove the user's environment and Agora project are working before declaring success; definitions and user-visible output rules live in **[references/conversational-ai/quickstarts.md](references/conversational-ai/quickstarts.md)**.
 - **Command policy:** use the documented official quickstart commands verbatim for first success. Do not substitute alternate scaffolding, equivalent startup commands, a custom server, or a replacement architecture before all baseline gate fields are true.
 - **Silent-by-default response contract:** internally reconcile the baseline gate before every actionable reply. Show the user a footer only on the first ConvoAI reply, when a gate flips, when an action is blocked, or when the user asks for status. Routine commands and Q&A should not include a footer.
-- **Allowed quickstart customization:** when starting from scratch in the cloned quickstart, update the agent's user-facing prompt, greeting, persona, scenario details, or other documented join/config fields to match the user's requested agent. Keep the sample's architecture, lifecycle, token flow, env names, and documented commands intact.
-- **Recovery rule:** if the agent has generated a `/join` payload from memory, created SDK implementation files without first inspecting the quickstart source, created a new `package.json` / `routes/` / scaffold for a ConvoAI app, or changed documented command semantics, stop the custom path. Acknowledge the deviation in plain language, show the current quickstart/source status, propose the exact next official sample step, and do not continue custom edits until source alignment is restored.
+- **Allowed quickstart customization:** when starting from scratch in the cloned quickstart, update the agent's user-facing prompt, greeting, persona, scenario details, or other documented configuration fields to match the user's requested agent. Keep the sample's architecture, lifecycle, token flow, env names, and documented commands intact.
+- **Recovery rule:** if the agent has generated a session start or join payload from memory, created SDK implementation files without first inspecting the quickstart source, created a new `package.json` / `routes/` / scaffold for a ConvoAI app, or changed documented command semantics, stop the custom path. Acknowledge the deviation in plain language, show the current quickstart/source status, propose the exact next official sample step, and do not continue custom edits until source alignment is restored.
 - **Do-not-re-ask rule:** resolve required values in this order: session memory, workspace detection, then one focused user question. Explicit user statements always win over detected values, and the latest user statement wins on conflict. Do not ask again for a value the user already provided unless they explicitly change it.
 
 ## Documentation Lookup
@@ -112,7 +113,7 @@ Go to [references/doc-fetching.md](references/doc-fetching.md) only when:
 
 - the local module does not cover the needed detail
 - the user asks for the latest matrix or latest schema
-- the question depends on exact current request/response fields, error codes, or release notes
+- the question depends on API version selection, exact current request/response fields, error codes, or release notes
 
 For ConvoAI provider or vendor questions, start with **[references/conversational-ai/README.md](references/conversational-ai/README.md)** and let that module decide whether live docs are required.
 

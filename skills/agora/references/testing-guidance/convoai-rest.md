@@ -3,6 +3,10 @@
 Mock at the HTTP client layer. ConvoAI integration generates REST calls — mock the
 HTTP client, not the Agora SDK.
 
+The examples below target V2. For [Platform](../conversational-ai/api-versions.md),
+mock the selected session operations. Start two sessions for one saved agent,
+stop one by its session ID and assert the other stays active and no agent is deleted.
+
 ## Python
 
 Use `unittest.mock.patch`:

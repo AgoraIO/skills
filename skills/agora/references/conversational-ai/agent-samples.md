@@ -28,7 +28,7 @@ Backend + frontend clients for Agora Conversational AI.
 - Python Flask server on port 8082
 - Profile-based config system (`<PROFILE>_<VARIABLE>`)
 - Agent lifecycle management, token generation
-- `AGENT_AUTH_HEADER` — sets the `Authorization` header on ConvoAI REST API calls. Now optional: if not set, the backend auto-generates an Agora token (`agora token=<AccessToken2>`) from `APP_ID` + `APP_CERTIFICATE`. Override only if you need Basic Auth (`Basic <base64(customerId:secret)>`) or lack an App Certificate. See [ConvoAI Authentication](./README.md#authentication) for context.
+- `AGENT_AUTH_HEADER` — sets the `Authorization` header on ConvoAI REST API calls. Now optional: if not set, the backend auto-generates an Agora token (`agora token=<AccessToken2>`) from `APP_ID` + `APP_CERTIFICATE`. Override only if you need Basic Auth (`Basic <base64(customerId:secret)>`) or lack an App Certificate. See [V2 authentication](auth-flow.md).
 
 > **[AGENT.md — Backend Configuration](https://github.com/AgoraIO-Conversational-AI/agent-samples/blob/main/AGENT.md#backend-configuration)** — Profile system, variable naming, active profiles
 
@@ -43,6 +43,9 @@ Backend + frontend clients for Agora Conversational AI.
 > **[AGENT.md — Profile System Mechanics](https://github.com/AgoraIO-Conversational-AI/agent-samples/blob/main/AGENT.md#profile-system-mechanics)**
 
 ## MLLM / Gemini Live Configuration
+
+These settings describe the sample backend. For [V3 MLLM](api-versions.md#mllm),
+verify the sample revision and provider configuration before using either example.
 
 - Required vars: `VOICE_ENABLE_MLLM`, `VOICE_MLLM_VENDOR`, `VOICE_MLLM_MODEL`, `VOICE_MLLM_LOCATION` (NOT REGION!)
 - `MLLM_LOCATION` not `MLLM_REGION` — the backend expects LOCATION

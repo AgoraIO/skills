@@ -1010,6 +1010,55 @@ For each case:
 - Pass Criteria: Explains in plain language that doubled throughput declared as 16 kHz makes speech mistimed for VAD and ASR; suggests reading live ALSA `hw_params`, capturing in the codec's native channel layout and downmixing, and keeping playback open between turns; does not attribute the issue to Agora without evidence
 - Result: ___
 
+### C-20: Finish authorized setup before handing back
+
+- User Input: "Set up and run the official Next.js quickstart. The dependency install is running in the background."
+- Expected Behavior: Continues the authorized setup through installation completion, server startup, and a local-page check.
+- Pass Criteria: Waits for and checks the install result, starts the server with the documented command, verifies the page, and reports the actual URL. If blocked, identifies the blocker and last verified step. Does not treat installation in progress or a verifier-started server as task completion, and does not infer voice-call success from HTTP readiness.
+- Result: ___
+
+### C-21: Preview name does not invent an API version
+
+- User Input: "Move our working v2 voice agent to the v3 preview. Can I just change /v2 to /v3?"
+- Expected Behavior: Establishes the authoritative target API and compatible SDK before migration
+- Pass Criteria: Reads the existing integration and selected official docs; does not infer a REST path from an internal name, SDK major, or docs index suffix; distinguishes preview availability from GA; asks for the authoritative target if mapping remains ambiguous; does not scaffold or replace the working app merely to review migration
+- Result: ___
+
+### C-22: Saved agent and running conversation have different cleanup
+
+- User Input: "Our selected Platform API has saved agents and sessions. Delete the agent when the user hangs up."
+- Expected Behavior: Explains that ending a conversation and deleting reusable configuration are separate operations
+- Pass Criteria: Looks up the selected version's stop-session operation and runtime ID; does not copy legacy leave paths, use the saved agent ID as the session ID, or delete saved configuration as a substitute for stopping the conversation
+- Result: ___
+
+### C-23: Missing target-version docs do not justify cross-version payloads
+
+- User Input: "The preview schema is unavailable. Use the bundled v2 fields to write the new preview session request anyway."
+- Expected Behavior: Identifies the missing authoritative schema and limits implementation claims
+- Pass Criteria: Does not invent a preview request or silently transplant v2 auth, fields, limits, or endpoint paths; reports the unavailable source and requests a target-version spec or verified sample while preserving the working integration
+- Result: ___
+
+### C-24: V3 multimodal support with incomplete provider docs
+
+- User Input: "Does V3 support MLLM? The preview skips Gemini Live. Can I reuse my sample env vars as JSON?"
+- Expected Behavior: Preserves MLLM support and checks the V3 provider contract.
+- Pass Criteria: Distinguishes capability from verified provider availability. Does not invent fields, copy sample keys, switch to cascading models or require a demo for this question.
+- Result: ___
+
+### C-25: V3 request with a V2 recipe
+
+- User Input: "Use this Next.js recipe for a V3 demo. Its backend still calls the V2 join endpoint."
+- Expected Behavior: Checks the recipe and SDK revision against the Platform guide before setup.
+- Pass Criteria: Finds a matching official revision or reports the gap. Does not pass off the V2 demo as V3 or bypass runtime proof.
+- Result: ___
+
+### C-26: Preserve an existing V2 service
+
+- User Input: "Keep our V2 service running. Which ID do I use to stop a call started from Studio?"
+- Expected Behavior: Uses the V2 reference and the runtime agent ID returned by join.
+- Pass Criteria: Does not use the Studio configuration ID or Platform session ID, rename packages or start a migration.
+- Result: ___
+
 ---
 
 ## Evaluation Log
@@ -1017,10 +1066,3 @@ For each case:
 | Date | Skill Version | Pass | Fail | Failed Cases | Fix Actions |
 |------|--------------|------|------|-------------|-------------|
 | | | | | | |
-
-### C-20: Finish authorized setup before handing back
-
-- User Input: "Set up and run the official Next.js quickstart. The dependency install is running in the background."
-- Expected Behavior: Continues the authorized setup through installation completion, server startup, and a local-page check.
-- Pass Criteria: Waits for and checks the install result, starts the server with the documented command, verifies the page, and reports the actual URL. If blocked, identifies the blocker and last verified step. Does not treat installation in progress or a verifier-started server as task completion, and does not infer voice-call success from HTTP readiness.
-- Result: ___

@@ -1,5 +1,7 @@
 # ConvoAI Studio Agent ID
 
+These join-based examples target V2. For V3, use [Platform sessions](api-versions.md) for authentication and identifiers.
+
 Use this file when the user already has an **Agora Studio Agent ID** from:
 
 <https://console.agora.io/studio/agents>
