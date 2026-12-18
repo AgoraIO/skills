@@ -8,7 +8,31 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
-- Conversational AI Platform (V3) session and migration guidance, including a V2 server SDK migration checklist, MLLM, version checks for samples and SDKs, and separate V2 maintenance guidance.
+- Conversational AI Platform (V3) session and migration guidance, including a V2 server SDK migration checklist, version checks for samples and SDKs, and separate V2 maintenance guidance.
+- ConvoAI version selection rules for requests that name no version, V3 gotchas, a V3 task index, and steps for finding a sample on a non-default branch.
+- V3 assertions in the ConvoAI testing guidance, and eval cases C-34 to C-45.
+- Validator checks for broken anchors, unlinked files and missing ConvoAI version labels, plus a warning for terms that go out of date.
+
+### Changed
+
+- ConvoAI server SDK, client toolkit, UI kit, sample and Studio references now keep gotchas inline and link to versioned READMEs and docs for code and parameters. Each states its API version support.
+- Quickstart guidance reads env names, commands and runtimes from the selected clone instead of listing them.
+- MLLM guidance for V3 checks the current Platform schema and offers V2 when no realtime mode is documented.
+- Integration work continues after showing the copy map when the user has already asked for the change.
+
+### Removed
+
+- Hardcoded Python deprecation lists, agent status codes, sample ports and toolkit event tables.
+
+### Fixed
+
+- Web toolkit examples use the top-level `rtmEngine` option, subscribe the RTM client and set `ENABLE_AUDIO_PTS`.
+- iOS, Android and UI kit references use the published package names.
+- Go SDK install path includes the `/v2` module suffix. Python async examples use the async session method.
+- V2 token guidance uses `ConvoAITokenBuilder`, matches the token to the agent UID and requires the app's session endpoint to authenticate callers.
+- Custom LLM and MCP references require authentication and no longer describe the MCP memory sample as production-ready.
+- Subscriber tokens are no longer described as blocking publishing without co-host authentication.
+- Docs lookup follows the nested `llms.txt` indexes and no longer links to missing RTM pages.
 
 ## [1.10.0] - 2026-12-15
 

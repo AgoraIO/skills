@@ -1,45 +1,25 @@
 # Custom LLM Server
 
-OpenAI-compatible LLM proxy for Agora Conversational AI. Intercepts LLM requests for RAG, tool calling, and conversation memory.
+> **Version: V2 wiring.** The security rules apply to both versions. For V3, check [API versions](api-versions.md#webhooks-tools-and-custom-llm) because the field names differ.
 
-**Repo:** <https://github.com/AgoraIO-Conversational-AI/server-custom-llm>
+Put your own OpenAI-compatible endpoint between the agent and the model to add RAG, tool calling or conversation memory.
 
-## Implementations
+- **Contract and examples:** [Connect your own LLM service](https://docs.agora.io/en/ai/build/custom-model-integration/custom-llm)
+- **Sample servers (Python, Node.js, Go):** <https://github.com/AgoraIO-Conversational-AI/server-custom-llm>. Read its README for endpoints, ports, features and setup.
 
-| Language | Framework | Port | Notes |
-|----------|-----------|------|-------|
-| Python | FastAPI | 8100 | |
-| Node.js | Express | 8101 | Advanced — exclusive features below |
-| Go | Gin | 8102 | |
+## Security rules
 
-## Endpoints
+The agent calls your endpoint from Agora's cloud, so the URL must be publicly reachable. Treat it as a public API:
 
-- `/chat/completions` — LLM proxy with server-side tool execution (up to 5 passes)
-- `/rag/chat/completions` — RAG-enhanced with retrieval step
-- `/audio/chat/completions` — Multimodal audio responses
+- **Require authentication on every LLM route.** Return 401 when the bearer token is missing or wrong. Pass the token to the agent through the LLM `api_key` field.
+- **Never fall back to the server's model key for an unauthenticated caller.** That makes an open relay where anyone can spend your LLM budget.
+- Use HTTPS and compare tokens in constant time. Rate-limit callers.
+- Older clones of the sample may lack these checks. Update them before deploying.
+- Do not log prompts, transcripts or authorization headers by default.
 
-> **[README — Endpoints](https://github.com/AgoraIO-Conversational-AI/server-custom-llm#endpoints)**
+## V2 gotchas
 
-## Integration with ConvoAI
-
-Set `LLM_URL` to your server endpoint, `LLM_VENDOR=custom` in agent-samples `.env`.
-
-> **[README — Integration](https://github.com/AgoraIO-Conversational-AI/server-custom-llm#integration-with-agora-conversational-ai)**
-
-## Features
-
-- Server-side tool execution (get_weather, calculate examples)
-- Conversation memory (per appId:userId:channel, 100 message limit, 24h cleanup)
-- RTM integration for text messaging (Node.js)
-- Streaming SSE responses
-
-> **[README — Features](https://github.com/AgoraIO-Conversational-AI/server-custom-llm#features)**
-
-## Node.js-Exclusive Features
-
-- `/register-agent` and `/unregister-agent` endpoints — agent lifecycle hooks
-- Pluggable module system: `init()`, `getToolDefinitions()`, `onRequest`/`onResponse` hooks
-- Dynamic RTM initialization via request headers (`X-Agora-Customllm-*`)
-- Go audio subscriber for RTC audio capture (spawned as child process)
-
-> **[node/integrations/README.md](https://github.com/AgoraIO-Conversational-AI/server-custom-llm/blob/main/node/integrations/README.md)** — Module system and integrations
+- **Stream standard `chat.completion.chunk` SSE responses.** Non-streaming replies add delay or fail.
+- **The first chunk can block interruption.** Send `{"object": "chat.completion.custom_metadata", "metadata": {"interruptable": false}}` first so the user cannot cut off a critical response such as a disclaimer. Follow it with normal chunks.
+- **Execute tools on the server side** within your endpoint, and cap the number of passes so a tool loop cannot run forever.
+- **Key conversation memory by a trusted user or session ID.** Set size and retention limits.

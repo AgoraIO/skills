@@ -124,6 +124,16 @@ Typed clone failures:
 | `QUICKSTART_REF_INVALID` | Pass a valid `--ref` (no leading `-`) |
 | `QUICKSTART_REPO_OVERRIDE_INVALID` | Fix or unset `AGORA_QUICKSTART_<TEMPLATE>_REPO_URL` |
 
+### Clone a specific branch or tag
+
+`agora init` clones the template's default ref. To use a preview branch or pinned tag, check that `agora quickstart create --help` lists `--ref`, then:
+
+```bash
+agora quickstart create my-demo --template python --ref <branch-or-tag> --project <project>
+```
+
+Find the right ref with [Find a matching sample](../conversational-ai/api-versions.md#find-a-matching-sample). Confirm the checked-out commit afterwards and follow the README at that ref.
+
 > ⚠️ Removed in v0.2.0: `agora quickstart list --verbose`. Use `agora quickstart list --details` instead.
 
 ## Project Binding
@@ -166,7 +176,7 @@ Use [env.md](env.md) for generic `agora project env` and `agora project env writ
 - Prefer `agora init <name> --template <template> --json` for one-shot onboarding.
 - Pass exactly one of `--template` or `--recipe` in agent, CI, and `--json` init runs.
 - Prefer `agora quickstart env write ... --json` when seeding or re-syncing official quickstart repos.
-- Do not substitute manual `git clone` until `init` / `quickstart create` fails with a documented error code and recovery is exhausted. `quickstart create --template-only` is the supported unauthenticated clone path.
+- Do not substitute manual `git clone` while the CLI works. Use it only when `init` / `quickstart create` fails with a documented error code and recovery is exhausted, or when the CLI is missing and cannot be installed within the approved scope. `quickstart create --template-only` is the supported unauthenticated clone path.
 - Use `agora project doctor --json` after binding to check control-plane readiness, but do not treat it as proof that the sample can run end to end.
 - Use `agora doctor --json` when the failure looks local to the CLI install rather than to the project.
 - Use `agora` in user-facing commands for an installed CLI. Use `./agora` only when running a local binary built from the CLI repository.

@@ -1,63 +1,15 @@
 # Agent UI Kit
 
-React component library (`@agora/agent-ui-kit`) — pre-built UI for ConvoAI interfaces.
+> **Version support:** these components display data from the client toolkit. For V3, read [API version support](agent-toolkit.md#api-version-support) first.
 
-**Repo:** <https://github.com/AgoraIO-Conversational-AI/agent-uikit>
-**npm:** `@agora/agent-ui-kit`
+React components for ConvoAI interfaces: microphone controls, visualizers, transcripts, avatar video, settings and layout.
 
-## Voice Components
+- **npm:** `agora-agent-uikit`
+- **Components, props and theming:** <https://github.com/AgoraIO-Conversational-AI/agent-uikit>
 
-- `MicButton` — microphone toggle
-- `AgentVisualizer` — agent state indicator (not-joined/listening/talking/thinking)
-- `AudioVisualizer` — audio level bars
-- `LiveWaveform` — real-time waveform display
-- `MicSelector` — microphone device picker
-- `SimpleVisualizer` — simplified audio visualizer
-- `MicButtonWithVisualizer` — combined mic toggle + audio visualization
+## Gotchas
 
-> **[README — Voice Components](https://github.com/AgoraIO-Conversational-AI/agent-uikit#voice-components)**
-
-## Chat Components
-
-- `Conversation` — auto-scroll chat container
-- `Message` — user/assistant message bubbles
-- `ConvoTextStream` — typewriter streaming text effect
-- `Response` — structured agent response display
-
-> **[README — Chat Components](https://github.com/AgoraIO-Conversational-AI/agent-uikit#chat-components)**
-
-## Video Components
-
-- `LocalVideoPreview` — local camera with mirror mode
-- `AvatarVideoDisplay` — remote avatar video with connection states
-- `CameraSelector` — camera device picker
-- `Avatar` — avatar video display with connection-aware states
-
-> **[README — Video Components](https://github.com/AgoraIO-Conversational-AI/agent-uikit#video-components)**
-
-## Settings Components
-
-- `AgentSettings` — AIVAD toggle, language, prompt, greeting
-- `SettingsDialog` — modal wrapper
-
-> **[README — Settings Components](https://github.com/AgoraIO-Conversational-AI/agent-uikit#settings-components)**
-
-## Layout Components
-
-- `VideoGrid` — 2x2 desktop grid
-- `MobileTabs` — tab switcher
-- `VideoGridWithControls` — video grid with integrated media controls
-
-> **[README — Layout Components](https://github.com/AgoraIO-Conversational-AI/agent-uikit#layout-components)**
-
-## Hooks
-
-- `useRTMSubscription` — generic RTM message subscription by object type
-
-> **[README — Hooks](https://github.com/AgoraIO-Conversational-AI/agent-uikit#hooks)**
-
-## Theming
-
-Tailwind CSS-based theming.
-
-> **[README — Theming](https://github.com/AgoraIO-Conversational-AI/agent-uikit#theming)**
+- **Some components use subpath imports.** Components that call RTC directly come from `agora-agent-uikit/rtc`. Session-connected ones come from `agora-agent-uikit/session`. A missing export usually means the wrong entry point.
+- **Each entry point has its own peer dependencies.** Install only what the README lists for the ones you import.
+- **Check toolkit compatibility before using `/session`.** Compare its peer range with the installed `agora-agent-client-toolkit`. If they differ, pass data to the base components yourself.
+- **The components do not start agents or manage RTC and RTM.** Set up the [toolkit](agent-toolkit.md) first.

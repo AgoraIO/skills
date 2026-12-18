@@ -56,13 +56,13 @@ The workflow does not overwrite an existing release or its assets.
 
 To release, merge the reviewed changes first, including the version updates in
 the skill and platform manifests. From the intended release commit, create and
-push a new matching tag. The prepared next release is `1.10.0`:
+push a new matching tag, replacing `MAJOR.MINOR.PATCH` with the version in the manifests:
 
 ```bash
 git switch main
 git pull --ff-only origin main
-git tag -a v1.10.0 -m "Release v1.10.0"
-git push origin v1.10.0
+git tag -a vMAJOR.MINOR.PATCH -m "Release vMAJOR.MINOR.PATCH"
+git push origin vMAJOR.MINOR.PATCH
 ```
 
 Use an unused version and confirm the tagged commit passed normal PR validation.

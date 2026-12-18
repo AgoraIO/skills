@@ -14,8 +14,9 @@ cover. Do not leave the completeness gate as a generic reminder.
 Examples:
 
 - "join is called with the correct channel name and UID"
-- "agent_rtc_uid is passed as string, not integer"
-- "remote_rtc_uids is an array of strings"
+- "agent_rtc_uid is passed as string, not integer" (ConvoAI V2)
+- "remote_rtc_uids is an array of strings" (ConvoAI V2)
+- "stopping one session leaves other sessions of the same agent running" (ConvoAI V3)
 - "acquire is called before start; start is not called if acquire fails"
 - "RTM login resolves before subscribe is attempted"
 - "token renewal fetches a fresh token before expiry"

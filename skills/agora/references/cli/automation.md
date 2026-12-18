@@ -104,17 +104,7 @@ MCP clients may pass `_meta.progressToken` to receive `notifications/progress` f
 
 ## Persisted Defaults
 
-The example config for `0.2.1` includes these persisted defaults:
-
-- `output`
-- `apiBaseUrl`
-- `oauthBaseUrl`
-- `oauthClientId`
-- `oauthScope`
-- `telemetryEnabled`
-- `browserAutoOpen`
-- `logLevel`
-- `debug`
+Use `agora config --help` and `agora introspect --json` for the current keys. Since `0.2.8`, API and OAuth endpoints are no longer stored in the config. They come from the login region or environment overrides.
 
 ## Local Isolation
 
@@ -204,6 +194,8 @@ agora telemetry disable
 agora telemetry enable
 DO_NOT_TRACK=1 agora <command>
 ```
+
+Official builds since `0.2.11` can send usage telemetry by default, depending on region. Tell the user before relying on the default in a restricted environment, and check `agora telemetry status`. See the CLI's `docs/telemetry.md` for what is collected.
 
 ## Things Not to Promise
 

@@ -1,5 +1,7 @@
 # ConvoAI Audio Input Diagnostics
 
+> **Version support:** V2 and V3. Fields that differ are labelled.
+
 Load this file when VAD, turn detection, interruption (barge-in), or multi-turn behavior is unreliable — especially when the user's audio comes from custom capture code, embedded hardware, Linux/ALSA, or any SDK path that pushes raw PCM.
 
 > **RULE:** Verify the input audio before tuning ConvoAI parameters. VAD, ASR, end-of-turn detection, and interruption all assume the PCM they receive matches its declared sample rate, channel count, and real-time cadence. If the input is wrong, no VAD or turn-detection setting will fix it. Do not recommend changing VAD thresholds, silence durations, or interruption settings until the checks below pass.
@@ -23,7 +25,7 @@ Work through these in order. Stop at the first failure and fix it before moving 
 
 ### 1. Confirm the agent can hear the user at all
 
-- The user's RTC UID is covered by the agent's `remote_rtc_uids` (`["*"]` or the exact string UID).
+- The agent subscribes to the user's RTC UID. On V2, check `remote_rtc_uids` (`["*"]` or the exact string UID). On V3, `transport.subscribe_uids` must hold the user's exact UID.
 - The device publishes an audio track in the same channel the agent joined.
 - Wait for the agent's RTC `user-joined` event before testing speech; a successful start request alone does not mean the agent is in the channel.
 
@@ -46,7 +48,9 @@ bytes_per_frame   = samples_per_frame × channels × bytes_per_sample   (16-bit 
 16 kHz, 20 ms frames → 320 samples/frame,  50 frames/s, 16,000 samples/s
 ```
 
-Any sustained deviation — for example 100 frames/s when 50 are expected — means the declared format no longer matches reality. Treat that as the bug.
+Any sustained deviation — for example 100 frames/s when 50 are expected — means frames are not arriving as declared. The cause can be a wrong sample rate or channel count, duplicated or dropped frames, or a faulty send timer. Find which before changing the format.
+
+The per-second average hides short stalls and bursts. Also track the longest gap between frames in each window. A gap of several frame durations followed by a burst is a fault even when the average looks right.
 
 A minimal cadence monitor, to adapt to the user's language:
 
@@ -60,20 +64,28 @@ class CadenceMonitor:
         self.window_start = time.monotonic()
         self.frames = 0
         self.samples = 0
+        self.last_frame = None
+        self.max_gap = 0.0
 
     def on_frame(self, samples_per_channel):
+        now = time.monotonic()
+        if self.last_frame is not None:
+            self.max_gap = max(self.max_gap, now - self.last_frame)
+        self.last_frame = now
         self.frames += 1
         self.samples += samples_per_channel
-        elapsed = time.monotonic() - self.window_start
+        elapsed = now - self.window_start
         if elapsed >= 1.0:
             actual_rate = self.samples / elapsed
             drift = actual_rate / self.declared_rate
             flag = "  <-- MISMATCH" if abs(drift - 1.0) > 0.05 else ""
             print(f"[{self.label}] {self.frames / elapsed:.1f} frames/s, "
-                  f"{actual_rate:.0f} samples/s (declared {self.declared_rate}){flag}")
-            self.window_start = time.monotonic()
+                  f"{actual_rate:.0f} samples/s (declared {self.declared_rate}), "
+                  f"max gap {self.max_gap * 1000:.0f} ms{flag}")
+            self.window_start = now
             self.frames = 0
             self.samples = 0
+            self.max_gap = 0.0
 ```
 
 ### 3. Log audio state transitions next to the cadence
@@ -92,7 +104,7 @@ Then reproduce the failure. A cadence jump that lines up with a playback transit
 - The channel count passed to the SDK equals the channel layout of the buffer. Interleaved stereo sent as mono doubles the apparent sample count.
 - Values are within what the send API accepts:
   - Server Gateway `sendAudioPcmData`: sample rate ≥ 8000 Hz, `samples_per_channel` sized for 10 ms.
-  - Native custom audio tracks (`pushExternalAudioFrame`): sample rate 8000, 16000, 32000, 44100, or 48000 Hz; 1 or 2 channels; generally 2 bytes per sample; a timestamp on every frame.
+  - Native custom audio tracks (`pushExternalAudioFrame`): check the supported sample rates and channel counts. Set a timestamp on every frame.
   - For other SDKs, check the send method in the [API reference](https://api-ref.agora.io/en/) for the user's platform.
 - Frames are sent at real-time cadence. Do not flush a backlog of buffered audio in a burst after a stall; drop it instead.
 
