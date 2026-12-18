@@ -96,8 +96,7 @@ Reply with the provider choice for each required stage.
 If a named provider is absent from the current docs, use:
 
 ```text
-That provider is not in the current official Agora ConvoAI provider docs, so I
-should not proceed as if it is supported.
+I could not verify that provider’s settings for the selected API version.
 
 A. Use the official sample defaults
 B. Show the current official provider list
@@ -112,8 +111,7 @@ Use only when the user wants an existing Studio-managed agent:
 Open https://console.agora.io/studio/agents and copy the Agent ID for the agent
 you want to reuse.
 
-This Studio Agent ID identifies saved configuration and maps to `pipeline_id`.
-It is different from the runtime `agent_id` returned when a session starts.
+This ID identifies saved configuration. Each live conversation gets its own runtime ID.
 
 A. I have the Studio Agent ID
 B. I need to look it up

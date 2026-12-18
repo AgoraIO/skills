@@ -25,7 +25,7 @@ Work through these in order. Stop at the first failure and fix it before moving 
 
 - The user's RTC UID is covered by the agent's `remote_rtc_uids` (`["*"]` or the exact string UID).
 - The device publishes an audio track in the same channel the agent joined.
-- Wait for the agent's RTC `user-joined` event before testing speech; `/join` success alone does not mean the agent is in the channel.
+- Wait for the agent's RTC `user-joined` event before testing speech; a successful start request alone does not mean the agent is in the channel.
 
 ### 2. Measure actual throughput against the declared format
 
@@ -107,7 +107,7 @@ If the microphone picks up the agent's voice from the speaker, the agent hears i
 
 ### 6. Only then tune ConvoAI turn settings
 
-Once input is verified, VAD, turn detection, and interruption settings are legitimate tuning targets. The join payload configures start-of-speech and end-of-speech detection separately from interruption behavior, and it includes client-signaled (manual) modes that suit push-to-talk hardware. Field names, defaults, and allowed values change, so fetch the current schema from the [Join Endpoint](https://docs-md.agora.io/en/conversational-ai/rest-api/agent/join.md) instead of answering from memory.
+Once input is verified, VAD, turn detection, and interruption settings are legitimate tuning targets. Check the [selected API](api-versions.md) for speech detection, interruption settings and manual modes for push-to-talk hardware. Verify the current schema before proposing fields or defaults.
 
 ## Embedded Linux / ALSA Notes
 

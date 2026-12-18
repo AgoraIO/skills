@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Conversational AI Platform (V3) session and migration guidance, including a V2 server SDK migration checklist, MLLM, version checks for samples and SDKs, and separate V2 maintenance guidance.
+
 ## [1.10.0] - 2026-12-15
 
 This release includes the documentation corrections originally planned for

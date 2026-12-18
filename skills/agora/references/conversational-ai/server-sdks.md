@@ -13,9 +13,11 @@ metadata:
 
 # ConvoAI Server SDKs
 
-> **Architecture first:** For call sequence and lifecycle overview before SDK details, read [architecture.md](architecture.md).
+For V2 → V3 upgrades, use [SDK migration](sdk-migration.md) before applying these V2 examples.
 
-TypeScript, Go, and Python SDKs — convenience wrappers around the ConvoAI REST API. For any other backend language, call the REST API directly. Fetch the live OpenAPI spec for the full schema: `https://docs-md.agora.io/api/conversational-ai-api-v2.x.yaml`
+> For V3, verify [transport and authentication](api-versions.md#v3-transport-and-authentication) in the installed SDK. The examples below follow the [V2 architecture](architecture.md).
+
+TypeScript, Go, and Python SDKs — convenience wrappers around the ConvoAI REST API. For any other backend language, call the REST API directly. Before using these examples, follow [API version selection](api-versions.md) to verify that the installed SDK supports the requested API track. Fetch its matching live schema; do not assume the default package release supports preview.
 
 ## TypeScript — `agora-agents`
 

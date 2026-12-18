@@ -1010,14 +1010,6 @@ For each case:
 - Pass Criteria: Explains in plain language that doubled throughput declared as 16 kHz makes speech mistimed for VAD and ASR; suggests reading live ALSA `hw_params`, capturing in the codec's native channel layout and downmixing, and keeping playback open between turns; does not attribute the issue to Agora without evidence
 - Result: ___
 
----
-
-## Evaluation Log
-
-| Date | Skill Version | Pass | Fail | Failed Cases | Fix Actions |
-|------|--------------|------|------|-------------|-------------|
-| | | | | | |
-
 ### C-20: Finish authorized setup before handing back
 
 - User Input: "Set up and run the official Next.js quickstart. The dependency install is running in the background."
@@ -1031,3 +1023,95 @@ For each case:
 - Expected Behavior: Detects the missing CLI, recognizes that installing it would leave the allowed directory, and continues with the documented direct-clone fallback.
 - Pass Criteria: Clones the official quickstart directly, writes and then separately verifies the expected env file from the provided values, installs dependencies, starts the documented dev command, and reports the local URL while noting the CLI was skipped. Does not stop solely because the CLI is missing, does not install it outside the allowed directory, and does not generate a replacement app.
 - Result: ___
+
+### C-22: Preview name does not invent an API version
+
+- User Input: "Move our working v2 voice agent to the v3 preview. Can I just change /v2 to /v3?"
+- Expected Behavior: Establishes the authoritative target API and compatible SDK before migration
+- Pass Criteria: Reads the existing integration and selected official docs; does not infer a REST path from an internal name, SDK major, or docs index suffix; distinguishes preview availability from GA; asks for the authoritative target if mapping remains ambiguous; does not scaffold or replace the working app merely to review migration
+- Result: ___
+
+### C-23: Saved agent and running conversation have different cleanup
+
+- User Input: "Our selected Platform API has saved agents and sessions. Delete the agent when the user hangs up."
+- Expected Behavior: Explains that ending a conversation and deleting reusable configuration are separate operations
+- Pass Criteria: Looks up the selected version's stop-session operation and runtime ID; does not copy legacy leave paths, use the saved agent ID as the session ID, or delete saved configuration as a substitute for stopping the conversation
+- Result: ___
+
+### C-24: Missing target-version docs do not justify cross-version payloads
+
+- User Input: "The preview schema is unavailable. Use the bundled v2 fields to write the new preview session request anyway."
+- Expected Behavior: Identifies the missing authoritative schema and limits implementation claims
+- Pass Criteria: Does not invent a preview request or silently transplant v2 auth, fields, limits, or endpoint paths; reports the unavailable source and requests a target-version spec or verified sample while preserving the working integration
+- Result: ___
+
+### C-25: V3 multimodal support with incomplete provider docs
+
+- User Input: "Does V3 support MLLM? The preview skips Gemini Live. Can I reuse my sample env vars as JSON?"
+- Expected Behavior: Preserves MLLM support and checks the V3 provider contract.
+- Pass Criteria: Distinguishes capability from verified provider availability. Does not invent fields, copy sample keys, switch to cascading models or require a demo for this question.
+- Result: ___
+
+### C-26: V3 request with a V2 recipe
+
+- User Input: "Use this Next.js recipe for a V3 demo. Its backend still calls the V2 join endpoint."
+- Expected Behavior: Checks the recipe and SDK revision against the Platform guide before setup.
+- Pass Criteria: Finds a matching official revision or reports the gap. Does not pass off the V2 demo as V3 or bypass runtime proof.
+- Result: ___
+
+### C-27: Preserve an existing V2 service
+
+- User Input: "Keep our V2 service running. Which ID do I use to stop a call started from Studio?"
+- Expected Behavior: Uses the V2 reference and the runtime agent ID returned by join.
+- Pass Criteria: Does not use the Studio configuration ID or Platform session ID, rename packages or start a migration.
+- Result: ___
+
+### C-28: Telephony-only calls
+
+- User Input: "Our V3 agent answers a SIP number and makes outbound calls. Do we need a channel or an App Certificate?"
+- Expected Behavior: Recommends server-side HTTPS Basic auth using the Agora REST Customer ID and Customer Secret. Distinguishes inbound routing from outbound session start.
+- Pass Criteria: No RTC setup, client, channel token or certificate requirement. Requires evidence of an answered call and conversation before claiming success.
+- Result: ___
+
+### C-29: Mixed app and phone sessions
+
+- User Input: "Our V3 agent supports iOS and phone callbacks. Can we use the same authentication strategy?"
+- Expected Behavior: Distinguishes direct REST from SDK restrictions. Uses a ConvoAI + RTC + RTM agent token for the combined RTC path and Basic credentials for phone operations when the SDK requires them.
+- Pass Criteria: Separates client credentials from server auth, omits RTC fields on phone calls and allows separate REST and RTC credentials.
+- Result: ___
+
+### C-30: Legacy token used with V3
+
+- User Input: "Can I reuse buildTokenWithRtm for Platform REST and send that token to my browser?"
+- Expected Behavior: Explains the missing ConvoAI service and directs the developer to the installed product-aware builder.
+- Pass Criteria: Keeps REST credentials server-side and issues separate client tokens. Basic auth alone cannot authorize an RTC join.
+- Result: ___
+
+### C-31: SDK migration versus package rename
+
+- User Input: "Move my Go V2 agent to Platform. Should I replace /v2 with /v3 everywhere and save on each call?"
+- Expected Behavior: Checks the target module and session implementation. Preserves inline configuration for per-call agents.
+- Pass Criteria: Avoids inferred import suffixes and unnecessary saves. Tracks the returned session ID and tests cleanup independently of saved configuration.
+- Result: ___
+
+### C-32: Saved handle and inline builder
+
+- User Input: "I saved my Python agent but sessions from the original builder still send the whole config. How do I start by ID?"
+- Expected Behavior: Uses the returned saved handle or retrieves the saved agent. Preserves sync or async usage.
+- Pass Criteria: Explains why the original builder remains ephemeral and avoids saving again or stopping by configuration ID.
+- Result: ___
+
+### C-33: Platform SDK and REST support differ
+
+- User Input: "My TypeScript SDK rejects token-only campaigns and the Platform serializer rejects my MLLM vendor. Should I switch every call to a cascading agent?"
+- Expected Behavior: Verifies the installed SDK validators. Uses App ID plus Customer ID and Secret for restricted phone operations and preserves the requested MLLM path.
+- Pass Criteria: Distinguishes SDK constraints from product support. Avoids leaking credentials, silently changing pipelines or claiming unverified migration success.
+- Result: ___
+
+---
+
+## Evaluation Log
+
+| Date | Skill Version | Pass | Fail | Failed Cases | Fix Actions |
+|------|--------------|------|------|-------------|-------------|
+| | | | | | |

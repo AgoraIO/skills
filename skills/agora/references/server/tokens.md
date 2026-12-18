@@ -2,7 +2,9 @@
 
 ## Overview
 
-Tokens authenticate users before joining channels. Generated server-side from App ID + App Certificate + channel + UID + expiration.
+For product-scoped AccessToken2 and telephony credentials, see [ConvoAI V3 authentication](../conversational-ai/api-versions.md#v3-transport-and-authentication).
+
+Channel tokens authenticate users before joining channels. Generated server-side from App ID + App Certificate + channel + UID + expiration.
 
 ## Quick Reference
 
@@ -49,13 +51,13 @@ All implementations are in [AgoraIO/Tools — DynamicKey/AgoraDynamicKey](https:
 
 - **RTC Token** — channel access for Video/Voice SDK
 - **RTM Token** — access for Real-Time Messaging
-- **Combined RTC + RTM Token** — bundles RTC + RTM privileges in one token via `buildTokenWithRtm`; also satisfies the `agora token=` auth header for ConvoAI REST API calls (see [conversational-ai/README.md](../conversational-ai/README.md#authentication))
+- **Combined RTC + RTM Token** — bundles RTC + RTM privileges in one token via `buildTokenWithRtm`. Verify [ConvoAI REST authentication](../conversational-ai/api-versions.md) separately for the target API.
 
 > **[AccessToken2 Guide](https://docs.agora.io/en/realtime-media/rtc/build/authenticate-users/deploy-token-server)** — AccessToken2 with multi-service privileges
 
 ## buildTokenWithRtm (Node.js)
 
-Generates a combined RTC + RTM token using `AccessToken2`. Use this when you need a single token that covers both channel access and RTM messaging — or to authenticate ConvoAI REST API calls.
+Generates a combined RTC + RTM token using `AccessToken2`. Use this when you need a single token that covers both channel access and RTM messaging — or for [V2 token authentication](../conversational-ai/auth-flow.md).
 
 ```javascript
 import { RtcTokenBuilder, RtcRole } from 'agora-token';
