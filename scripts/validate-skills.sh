@@ -20,6 +20,7 @@ md_files = sorted(skills_root.rglob("*.md"))
 frontmatter_files = []
 
 errors = []
+warnings = []
 skill_names = []
 
 # ── Hugo's original checks (ported verbatim) ───────────────────────────────
@@ -89,27 +90,79 @@ for name, paths in name_to_paths.items():
 
 link_re = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
 skip_prefixes = ("http://", "https://", "mailto:", "docs://")
+fence_re = re.compile(r"^ {0,3}(`{3,}|~{3,}).*?^ {0,3}\1[`~]*[ \t]*$", re.MULTILINE | re.DOTALL)
+
+
+def heading_anchors(text):
+    """Return the GitHub anchors for the headings in a Markdown document."""
+    anchors = set()
+    for heading in re.findall(r"^#{1,6}[ \t]+(.+?)[ \t]*#*[ \t]*$", fence_re.sub("", text), re.MULTILINE):
+        heading = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", heading)
+        base = re.sub(r"[^\w\- ]", "", heading.lower()).replace(" ", "-")
+        slug, n = base, 0
+        while slug in anchors:
+            n += 1
+            slug = f"{base}-{n}"
+        anchors.add(slug)
+    return anchors
+
+
+anchor_cache = {}
+linked_files = set()
 
 for path in md_files:
     text = path.read_text(encoding="utf-8")
     for raw_target in link_re.findall(text):
         target = raw_target.strip()
         target = target.split(" ", 1)[0]
+        fragment = target.partition("#")[2]
         target = target.split("#", 1)[0]
         target = target.split("?", 1)[0]
-        if not target:
-            continue
         if target.startswith(skip_prefixes):
             continue
-        if target.startswith("#"):
-            continue
 
-        if target.startswith("/"):
+        if not target:
+            resolved = path.resolve()
+        elif target.startswith("/"):
             resolved = repo / target.lstrip("/")
         else:
             resolved = (path.parent / target).resolve()
         if not resolved.exists():
             errors.append(f"{path}: broken link -> {raw_target}")
+            continue
+        if resolved != path.resolve():
+            linked_files.add(resolved)
+        if fragment and resolved.suffix == ".md":
+            if resolved not in anchor_cache:
+                anchor_cache[resolved] = heading_anchors(resolved.read_text(encoding="utf-8"))
+            if fragment not in anchor_cache[resolved]:
+                errors.append(f"{path}: broken anchor -> {raw_target}")
+
+# ── Reachability, ConvoAI version labels and volatile terms ────────────────
+
+for path in md_files:
+    if path.name != "SKILL.md" and path.resolve() not in linked_files:
+        errors.append(f"{path}: not linked from any other skill file")
+
+# Every ConvoAI topic must say which API version it covers, or send the reader
+# to the version guide.
+convoai_dir = skills_root / "references" / "conversational-ai"
+for path in sorted(convoai_dir.glob("*.md")):
+    if path.name == "api-versions.md":
+        continue
+    text = path.read_text(encoding="utf-8")
+    if not re.search(r"^> \*\*Version", text, re.MULTILINE) and "api-versions.md" not in text:
+        errors.append(f"{path}: no API version label or link to api-versions.md")
+
+# Warn only: these terms are sometimes legitimate, but usually go out of date.
+volatile_re = re.compile(
+    r"\b(?:gpt-\d[\w.-]*|gemini-\d[\w.-]*|claude-\w+-\d[\w.-]*|nova-\d[\w.-]*|eleven_\w+|\d+\.\d+\.\d+-(?:alpha|beta|rc)[\w.]*)",
+    re.IGNORECASE,
+)
+for path in md_files:
+    for line_no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        for term in volatile_re.findall(line):
+            warnings.append(f"{path}:{line_no}: '{term}' may go out of date; prefer a docs link")
 
 # ── Extension 1: internal path detection ───────────────────────────────────
 # Scans all .md files under skills/ and tests/ (excludes .internal/)
@@ -157,6 +210,9 @@ for path in all_md_files:
                 )
 
 # ── Output ──────────────────────────────────────────────────────────────────
+
+for warning in warnings:
+    print(f"WARNING: {warning}")
 
 if errors:
     print("Validation failed:")

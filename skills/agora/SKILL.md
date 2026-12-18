@@ -1,8 +1,9 @@
 ---
 name: agora
 description: >-
-  Activate when the user wants to build voice AI agents, use the
-  Conversational AI Platform (ConvoAI V3) for telephony or RTC, migrate V2 agents, build video or voice calls,
+  Activate when the user wants to build voice AI agents, phone agents or
+  AI call centers (inbound, outbound, SIP), use Agora Conversational AI (ConvoAI)
+  V2 or the V3 Platform, show agent transcripts, migrate V2 agents, build video or voice calls,
   live streaming, screen sharing, in-app messaging and presence, recording,
   token or auth flows, or use the `agora` CLI for login, official recipes,
   quickstarts, env setup, diagnostics, introspection, skills, or MCP serving,
@@ -26,7 +27,7 @@ Top-level workflow for selecting the right Agora path and loading only the refer
 3. Load only the primary product README first.
 4. For package renames within V2 only, when outdated imports are detected or a rename is requested, load **[references/conversational-ai/server-sdk-rename.md](references/conversational-ai/server-sdk-rename.md)** before editing manifests or imports. Do not load it for greenfield ConvoAI work.
 5. If the task clearly spans multiple products, add the minimum supporting references after the primary route is chosen.
-6. For RTC-based ConvoAI implementation or demo requests without a working baseline, use an official quickstart before generating custom code. Resolve an explicit API-track or preview request through [references/conversational-ai/api-versions.md](references/conversational-ai/api-versions.md) before selecting a compatible sample. Documentation and migration reviews do not require running a demo.
+6. For RTC-based ConvoAI implementation or demo requests without a working baseline, use an official quickstart before generating custom code. Resolve the API version through [references/conversational-ai/api-versions.md](references/conversational-ai/api-versions.md) before selecting a compatible sample. Documentation and migration reviews do not require running a demo.
 7. For a new RTC Web one-to-one video-call demo without a working baseline, follow **[references/rtc/quickstarts.md](references/rtc/quickstarts.md)**. For other platforms or audio-only requests, use the routing rules in **[references/rtc/README.md](references/rtc/README.md)**.
 8. Ask one short clarification only if the route is still ambiguous after checking the obvious cues below.
 9. Use Level 2 documentation lookup when the local references do not cover the needed detail, or when exact current schemas, API versions, or release status matter. For ConvoAI version selection or migration, read [references/conversational-ai/api-versions.md](references/conversational-ai/api-versions.md) before applying implementation examples.
@@ -57,7 +58,7 @@ Top-level workflow for selecting the right Agora path and loading only the refer
 For cross-product coordination as a primary question, use **[references/integration-patterns.md](references/integration-patterns.md)**.
 
 - video call + chat → RTC first, then RTM
-- AI voice assistant → ConvoAI first. For phone calls use [V3 transport and authentication](references/conversational-ai/api-versions.md#v3-transport-and-authentication). Apply RTC setup and proof only to RTC sessions.
+- AI voice assistant → ConvoAI first. For phone calls, [choose the version](references/conversational-ai/api-versions.md#which-version-to-use) first. Apply RTC setup and proof only to RTC sessions.
 - AI voice assistant + chat history → ConvoAI first, then RTM and [references/integration-patterns.md](references/integration-patterns.md)
 - RTC recording → Cloud Recording first, then RTC if client details matter
 - test generation or review for Agora integration code → [references/testing-guidance/README.md](references/testing-guidance/README.md) after the product route is clear
@@ -85,7 +86,7 @@ Ask at most one focused clarification when the route is still unclear.
 
 3. **ConvoAI quickstart source gate.** For RTC-based ConvoAI demos and implementations without a proven working baseline: start at **[references/conversational-ai/README.md](references/conversational-ai/README.md)** and use the official quickstart as the source of truth before generating or adapting code. Runtime proof validates the user's environment and project, not whether Agora's official quickstart works.
 
-4. **CLI readiness gate.** Before any mutating Agora CLI command (`init`, `quickstart`, `project`, or `login`), run the read-only probe in **[references/cli/README.md](references/cli/README.md)**. Before login, check `agora login --help`. Follow the [login flow](references/cli/install-auth.md#login-flow) and add `--source skill` only if listed. Block normal CLI workflow when `agora version` is below Minimum CLI `0.2.1`, when PATH still resolves an older binary, or when config schema is newer than the running CLI. Installers are allowed only as readiness remediation after user approval. Use the documented curl-first upgrade path. `--add-to-path` was removed in `0.2.0` — do not use it. `--force` / `-Force` are real installer flags, but they install alongside a managed install and create PATH shadowing — do not use them to bypass a refusal.
+4. **CLI readiness gate.** Before any mutating Agora CLI command (`init`, `quickstart`, `project`, or `login`), run the read-only probe in **[references/cli/README.md](references/cli/README.md)**. Before login, check `agora login --help`. Follow the [login flow](references/cli/install-auth.md#login-flow) and add `--source skill` only if listed. Block normal CLI workflow when `agora version` is below Minimum CLI `0.2.1`, when PATH still resolves an older binary, or when config schema is newer than the running CLI. Installers are allowed only as readiness remediation after user approval. Use the documented curl-first upgrade path. Do not use installer force flags to bypass a refusal.
 
 When a ConvoAI quickstart already has `AGORA_APP_ID` and
 `AGORA_APP_CERTIFICATE` in the environment, those values go through the

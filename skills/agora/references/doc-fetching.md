@@ -15,14 +15,25 @@ Follow [mcp-tools.md](mcp-tools.md) to discover the available tools and read the
 Otherwise, use the HTTP fetch flow below. If MCP returns no useful content, use the same HTTP flow.
 MCP is optional: do not ask the user to install it, and do not block on it.
 
-1. Fetch the Agora docs sitemap:
+1. Fetch the docs index:
 
    ```http
    GET https://docs.agora.io/llms.txt
    ```
 
-2. Scan the response for a URL matching the product and topic.
-3. Fetch that URL and use its content to answer.
+2. It lists section indexes, not every page. Open the section index that matches the
+   product, and any further index it links to, until you find the page.
+3. Fetch the page and use its content to answer. Most docs URLs have a much smaller
+   Markdown version when you append `.md`.
+
+**ConvoAI version trap:** the docs publish separate **Main** and **Preview** indexes.
+Match the label and the version banner on the page, never the number in an index
+filename. An index ending in `-v2` can describe the Platform, which this skill calls V3.
+See the [version table](conversational-ai/api-versions.md#select-the-target). From any
+Platform page, the "Version index" link at the top opens the matching index.
+
+With MCP search, check each result's `breadcrumbs` or page banner for the version.
+An unfiltered query can mix both.
 
 ## Fallback
 
@@ -31,19 +42,18 @@ known markdown entry points directly:
 
 | Product / Language | Markdown URL |
 |---|---|
-| RTC (Web/general) | <https://docs.agora.io/en/realtime-media/rtc/get-started-sdk> |
-| RTC (voice-only) | <https://docs-md.agora.io/en/voice-calling/get-started/get-started-sdk.md> |
-| RTM (Web/general) | <https://docs-md.agora.io/en/signaling/get-started/sdk-quickstart.md> |
-| RTM (iOS) | <https://docs-md.agora.io/en/signaling/get-started/sdk-quickstart?platform=ios.md> |
-| RTM (Android) | <https://docs-md.agora.io/en/signaling/get-started/sdk-quickstart?platform=android.md> |
-| ConvoAI Platform (V3) | <https://docs.agora.io/en/ai/platform> |
-| ConvoAI Voice Agent (V2) | <https://docs.agora.io/en/api-reference/api-ref/conversational-ai> |
+| RTC (Web/general) | <https://docs.agora.io/en/realtime-media/rtc/get-started-sdk.md> |
+| RTM (Web/general) | <https://docs.agora.io/en/realtime-media/rtm/quickstart/web.md> |
+| RTM (iOS) | <https://docs.agora.io/en/realtime-media/rtm/quickstart/ios.md> |
+| RTM (Android) | <https://docs.agora.io/en/realtime-media/rtm/quickstart/android.md> |
+| ConvoAI Platform (V3) | <https://docs.agora.io/en/ai/platform.md> |
+| ConvoAI Voice Agent (V2) | <https://docs.agora.io/en/api-reference/api-ref/conversational-ai.md> |
 | Cloud Recording | <https://docs-md.agora.io/en/cloud-recording/get-started/getstarted.md> |
 | Server Gateway (C++) | <https://docs.agora.io/en/realtime-media/rtc-server-sdk/quickstart/linux-cpp.md> |
 | Server Gateway (Java) | <https://docs.agora.io/en/realtime-media/rtc-server-sdk/quickstart/linux-java.md> |
 | Server Gateway (Python) | <https://docs.agora.io/en/realtime-media/rtc-server-sdk/quickstart/python.md> |
 | Server Gateway (Go) | <https://docs.agora.io/en/realtime-media/rtc-server-sdk/quickstart/go.md> |
-| Tokens | <https://docs.agora.io/en/realtime-media/rtc/build/authenticate-users/deploy-token-server> |
+| Tokens | <https://docs.agora.io/en/realtime-media/rtc/build/authenticate-users/deploy-token-server.md> |
 
 ## Agora Docs MCP Server (optional)
 

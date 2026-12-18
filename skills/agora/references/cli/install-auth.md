@@ -28,7 +28,7 @@ Preferred macOS / Linux / POSIX shell installer:
 curl -fsSL https://dl.agora.io/cli/install.sh | sh
 ```
 
-Windows PowerShell installer:
+Windows PowerShell installer (needs PowerShell 7 or newer):
 
 ```powershell
 irm https://dl.agora.io/cli/install.ps1 | iex

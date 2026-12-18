@@ -24,7 +24,7 @@ Avoid internal phrases such as "baseline flow" or "policy violation."
 Use this only when stack preference or setup permission is unresolved:
 
 ```text
-Which official quickstart should we use first: Python or Node/TypeScript?
+Which official quickstart should we use first: Python, Node/TypeScript or Go?
 I can check your environment and handle normal quickstart setup in one approved
 scope. I will ask again before creating a project, overwriting files, exposing
 secrets, installing a system runtime, or changing anything outside the selected
@@ -109,7 +109,8 @@ Use only when the user wants an existing Studio-managed agent:
 
 ```text
 Open https://console.agora.io/studio/agents and copy the Agent ID for the agent
-you want to reuse.
+you want to reuse. Does the page show a Preview banner? That tells me which API
+the agent works with.
 
 This ID identifies saved configuration. Each live conversation gets its own runtime ID.
 
@@ -129,11 +130,13 @@ approved setup scope:
 use_case: <summary>
 mode: quickstart
 official_template: <python | nextjs | go>
+api_version: <v2 | v3-preview | v3>
+git_ref: <branch, tag or commit>
 baseline_gate:
-  quickstart_repo_cloned: true
-  official_start_command_run: true
-  agent_join_verified: true
-  rtc_client_connected: true
+  quickstart_repo_cloned: false
+  official_start_command_run: false
+  agent_join_verified: false
+  rtc_client_connected: false
 project_readiness:
   app_id: <ready | missing | unknown>
   app_certificate: <ready | missing | unknown>
@@ -149,6 +152,9 @@ studio_agent:
   agent_id: <value | missing | not-applicable>
 ```
 
+Set each `baseline_gate` field to `true` only after you observe it. Use the version
+labels from [API versions](api-versions.md#select-the-target).
+
 `studio_agent.agent_id` is the Studio Agent ID, not the runtime session ID.
 
 ## After Collection
@@ -158,6 +164,6 @@ by the user's next request:
 
 - Studio-managed agent → [conversational-ai-studio.md](conversational-ai-studio.md)
 - provider parameters → current official provider docs
-- custom LLM backend → [server-custom-llm.md](server-custom-llm.md)
-- direct REST integration → [auth-flow.md](auth-flow.md)
+- custom LLM backend → [server-custom-llm.md](server-custom-llm.md) for V2, [V3 notes](api-versions.md#webhooks-tools-and-custom-llm) for V3
+- direct REST integration → [auth-flow.md](auth-flow.md) for V2, [V3 authentication](api-versions.md#v3-transport-and-authentication) for V3
 - existing application → [integration-from-quickstart.md](integration-from-quickstart.md)

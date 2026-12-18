@@ -73,19 +73,31 @@ Both SDKs require separate tokens in production. Generate them independently on 
 | Token | Scope | Renew on |
 |---|---|---|
 | RTC token | `appId` + `channelName` + `uid` | `token-privilege-will-expire` / `onTokenPrivilegeWillExpire` |
-| RTM token | `appId` + `userId` | RTM connection state `TOKEN_EXPIRED` or equivalent |
+| RTM token | `appId` + `userId` | the SDK's token-will-expire event, before it expires |
 
 See [server/tokens.md](server/tokens.md) for token generation details.
 
-For Level 2 fetch: fetch `https://docs.agora.io/llms.txt`, find the token management guide for your platform, then fetch it.
+For platform-specific renewal, use [documentation lookup](doc-fetching.md).
 
 ## RTC + RTM + ConvoAI
 
-For V3, follow [Platform sessions](conversational-ai/api-versions.md) and verify transport settings with the matching client and server sources. The join sequence, flags and token matrix below describe V2.
+### V3 session order
+
+This order applies to V3 Platform sessions over RTC. Everything after this section describes V2.
+
+1. Know the user's RTC UID. If the SDK assigns it, join RTC first and read it.
+2. If the client needs transcripts or state, check [V3 client support](conversational-ai/agent-toolkit.md#api-version-support), then log in to RTM and subscribe.
+3. Ask your server to start the [session](conversational-ai/api-versions.md#v3-lifecycle-and-migration-from-v2) with the user's UID as the subscribed UID. Use a different UID for the agent.
+4. Join RTC if you have not already, and wait for the agent to appear.
+5. Store the session ID on the server and use it to stop the session.
+
+There is no RTM step for phone calls.
+
+### V2
 
 Before wiring V2 ConvoAI into an existing multi-product app, read [conversational-ai/architecture.md](conversational-ai/architecture.md) for the end-to-end call sequence, then use the official quickstart as the source of truth for code shape and commands. For existing-app work, use [conversational-ai/integration-from-quickstart.md](conversational-ai/integration-from-quickstart.md) after the quickstart source is inspected; runtime proof is required before claiming the integrated flow works.
 
-### How the Products Connect
+### How the Products Connect (V2)
 
 ```text
 Client                          Server
@@ -102,12 +114,12 @@ RTM Client ────── messages ──────► Agora RTM
 App Server ── REST POST /join ──────► Agora ConvoAI API
 ```
 
-### Initialization Order for ConvoAI
+### Initialization Order for ConvoAI (V2)
 
 1. Initialize RTC (but do not join the channel yet)
 2. Initialize RTM and log in
 3. Subscribe to the RTM channel (to receive agent events)
-4. Call ConvoAI REST `POST /join` from your **app server** with `channelName`, `uid` (your user's RTC uid), and the RTM flags (see below)
+4. Call ConvoAI REST `POST /join` from your **app server** with `properties.channel`, `properties.agent_rtc_uid` (the agent's UID), `properties.remote_rtc_uids` (your user's UID), and the RTM flags (see below)
 5. Join the RTC channel — the agent will already be there or will join shortly
 
 If your client uses auto-assigned RTC UIDs, adapt the order slightly:
@@ -121,9 +133,9 @@ The agent can publish transcripts/state through RTM only after the RTM client is
 
 If RTM was just enabled on the project, allow bounded wait/retry before treating an RTM startup failure as a persistent project misconfiguration. Control-plane state can update before the RTM runtime path is actually usable.
 
-### Required ConvoAI Flags for RTM Delivery
+### Required ConvoAI Flags for RTM Delivery (V2)
 
-When calling `POST /join`, include both of these in the request body:
+When calling `POST /join`, include both of these inside `properties`:
 
 ```json
 {
@@ -146,17 +158,17 @@ The ConvoAI agent joins the RTM channel with the **same name** as the RTC channe
 
 The agent publishes JSON messages to the RTM channel. Parse `event.message.data` (Android) or `event.message.stringData` (iOS) as JSON. The `customType` field indicates the event type (transcript, interruption, state change, etc.).
 
-For the full event schema and `customType` values, use Level 2 fetch: fetch `https://docs.agora.io/llms.txt`, locate the Conversational AI event reference, then fetch it.
+For the full event schema and `customType` values, use [documentation lookup](doc-fetching.md). Prefer the [client toolkit](conversational-ai/agent-toolkit.md) over parsing messages yourself.
 
-### Token Matrix for ConvoAI
+### Token Matrix for ConvoAI (V2)
 
-ConvoAI sessions require three separate tokens:
+ConvoAI sessions use three tokens:
 
 | Token | Purpose | Who generates |
 |---|---|---|
 | RTC token (user) | User joins RTC channel | Your app server |
 | RTM token (user) | User logs into RTM | Your app server |
-| RTC token (agent) | ConvoAI agent joins RTC | Your app server, passed in POST /join |
+| Agent token (ConvoAI + RTC + RTM) | Authorizes the REST call and lets the agent join | Your app server or the server SDK. Never send it to a client |
 
 See [conversational-ai/auth-flow.md](conversational-ai/auth-flow.md) for the full three-token flow (REST API implementors) or [conversational-ai/README.md](conversational-ai/README.md) for SDK-based flows.
 

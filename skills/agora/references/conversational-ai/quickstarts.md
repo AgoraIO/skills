@@ -7,12 +7,12 @@ description: |
 license: MIT
 metadata:
   author: agora
-  version: '1.5.0'
+  version: '1.6.0'
 ---
 
 # Conversational AI Quickstart
 
-Use this file for RTC-based ConvoAI quickstarts and integrations. For phone calls follow [V3 telephony](api-versions.md#telephony-only).
+Use this file for RTC-based ConvoAI quickstarts and integrations. For phone calls, [choose the version](api-versions.md#which-version-to-use), then use that version's phone guide.
 
 ## Working-Baseline Rule
 
@@ -31,34 +31,28 @@ If the user already has a working baseline, exit this file and route back throug
 
 ### Official repo (Path A)
 
-Check [API compatibility](api-versions.md) before setup. The selected official revision determines commands, env mapping and provider options. If no V3 sample matches, report the gap. A working V2 demo cannot verify V3.
+Resolve the version first, then the ref. A sample repo can hold V2 and V3 on different branches:
+
+1. Choose the target with [API versions](api-versions.md#which-version-to-use) and tell the user which one you chose.
+2. [Find a matching sample](api-versions.md#find-a-matching-sample): list branches, read the README at the candidate ref, and confirm the pinned SDK and start call.
+3. Clone that ref. For a non-default ref, use `agora quickstart create --ref` rather than `agora init`.
+
+The README at the selected ref determines commands, env names and provider options. If no V3 sample matches, report the gap. A working V2 demo cannot verify V3.
 
 Choose a compatible template by stack:
 
-- Python baseline (`agent-quickstart-python`) with Bun, using
+- Python baseline (`agent-quickstart-python`) using
   `https://github.com/AgoraIO-Conversational-AI/agent-quickstart-python`
-- Next.js baseline (`agent-quickstart-nextjs`) with pnpm, using
+- Next.js baseline (`agent-quickstart-nextjs`) using
   `https://github.com/AgoraIO-Conversational-AI/agent-quickstart-nextjs`
-- Go baseline (`agent-quickstart-go`) with Makefile-based startup, using the official Go quickstart template for the `go` template family in Agora CLI.
+- Go baseline (`agent-quickstart-go`), using
+  `https://github.com/AgoraIO-Conversational-AI/agent-quickstart-go`
 
-Use this official sample as-is and only adapt documented fields once clone + runtime checks pass.
+Use this official sample as-is and adapt only documented fields after cloning and inspecting it.
 
-### Required env mapping by template
+### Env files
 
-Use template-specific env files/keys for the selected official template:
-
-- Next.js quickstart (`agent-quickstart-nextjs`):
-  - write `.env.local`
-  - `AGORA_APP_ID` -> `NEXT_PUBLIC_AGORA_APP_ID`
-  - `AGORA_APP_CERTIFICATE` -> `NEXT_AGORA_APP_CERTIFICATE`
-- Python quickstart (`agent-quickstart-python`):
-  - write `server/.env`
-  - `AGORA_APP_ID` -> `APP_ID`
-  - `AGORA_APP_CERTIFICATE` -> `APP_CERTIFICATE`
-- Go quickstart (`agent-quickstart-go`):
-  - write `server-go/.env`
-  - `AGORA_APP_ID` -> `APP_ID`
-  - `AGORA_APP_CERTIFICATE` -> `APP_CERTIFICATE`
+Read the clone's README and checked-in env example for the file path and variable names. They differ between templates and can change between refs. Prefer `agora quickstart env write`, which selects them for you, then compare the result with the example. Do not rename the sample's variables.
 
 The quickstart is the source of truth for code shape. The agent does not need to prove Agora's official quickstart works in the abstract before reading or adapting it. It does need runtime proof before claiming the user's environment, Agora project, and customized flow work end to end.
 
@@ -83,7 +77,7 @@ After the official quickstart source is cloned and inspected, the agent may:
 
 - update the cloned quickstart's agent prompt, greeting, persona, scenario details, or documented join/config fields to match the user's requested agent
 - produce a copy map for an existing app from the inspected quickstart files
-- adapt only the mapped quickstart-derived pieces into the user's app after copy-map approval
+- adapt only the mapped quickstart-derived pieces into the user's app once the copy map is approved or the user has already asked you to proceed
 
 Do not change the sample's architecture, token flow, env names, lifecycle, or documented commands unless the official quickstart source itself requires a minimal upstream-shaped fix.
 
@@ -144,7 +138,7 @@ Recovery response:
 Follow this exact user-visible order:
 
 1. Product intro in plain language
-2. Intake — confirm preferred stack (`python` or `node/ts`) and confirm whether the agent is allowed to install/upgrade missing tools
+2. Intake — confirm preferred stack (`python`, `node/ts` or `go`) and confirm whether the agent is allowed to install/upgrade missing tools
 3. Environment check — verify runtime dependencies are installed
 4. Project-readiness checkpoint — use the CLI directly to verify and fix
 5. Vendor-path confirmation — **skip if the user has not mentioned BYOK, MLLM, providers, or Studio Agent ID; defaults apply automatically**
@@ -160,12 +154,12 @@ Follow this exact user-visible order:
 - **Auto-skip `vendor_defaults`**: if the user has not mentioned BYOK, vendor API keys, MLLM, a specific provider, or a Studio Agent ID, skip the vendor gate entirely and use the defaults. Do not ask about providers when the user just wants the fastest path.
 - Infer obvious context from the user's stack or repository description.
 - Mirror the user's language.
-- While quickstart source is unresolved, do **not** generate session start or join payloads, SDK code, custom file structures, clone commands, or repo adaptation plans from memory.
+- While quickstart source is unresolved, do **not** generate session start or join payloads, SDK code, custom file structures, or repo adaptation plans from memory. Cloning the official quickstart is the way to resolve it.
 - While quickstart is unresolved, stay on the quickstart path, including [version checks](api-versions.md) and matching official sources.
 - If the user asks to use the CLI to speed up onboarding, keep the request inside this quickstart flow. The CLI is already the default readiness path, so continue normally.
 - Unless the user explicitly asks for BYOK (bring your own key) or a different provider stack, anchor on the defaults first — no vendor API keys needed.
 - For non-default provider selection, fetch the official current provider docs before confirming support or generating config details.
-- If the user already has an **Agora Studio Agent ID** from `https://console.agora.io/studio/agents`, treat that as a separate quickstart branch. Do not re-ask STT/LLM/TTS provider choices unless the user explicitly wants to replace the Studio-managed config.
+- If the user already has an **Agora Studio Agent ID** treat that as a separate quickstart path and [identify which Studio created it](conversational-ai-studio.md#identify-which-studio-created-it). Do not re-ask STT/LLM/TTS provider choices unless the user explicitly wants to replace the Studio-managed config.
 - If stack preference is unknown, ask one short intake question before selecting the baseline sample.
 - If stack preference is still unspecified after intake, default to `agent-quickstart-python`.
 - When starting from scratch, customize the cloned quickstart's agent prompt, greeting, persona, scenario details, or documented join/config fields to match the user's requested agent. Keep architecture, env names, token flow, lifecycle, and documented commands intact.
@@ -288,7 +282,7 @@ Use the CLI in this order:
 4. Use `project show --json` only for project metadata inspection.
 
 For CI or source-only setup without an Agora login session, use
-`agora quickstart create <name> --template <template>` without `--project`.
+`agora quickstart create <name> --template <template> --template-only`.
 That clones the official template and intentionally skips remote project
 resolution and CLI env seeding. Configure the template's expected env file in a
 separate action using CI-provided credentials, then verify it separately.
@@ -322,21 +316,20 @@ After the CLI readiness step is resolved, return to this quickstart and continue
 Select the baseline sample from user preference first, then installed tools:
 
 - If user explicitly wants Python (or has no preference): use `agent-quickstart-python`.
-- If user explicitly wants Node/TypeScript and has Node 22+ plus pnpm 8+ (preferred) or npm fallback: use `agent-quickstart-nextjs`.
-- If user asks for Go as the final backend, still complete one official quickstart baseline first, then route to [go-sdk.md](go-sdk.md) for backend implementation.
+- If user explicitly wants Node/TypeScript: use `agent-quickstart-nextjs`.
+- If user explicitly wants Go: use `agent-quickstart-go`. For V2 backend details, see [go-sdk.md](go-sdk.md).
 
 If no stack preference is provided, default to:
 
 - **Repo:** <https://github.com/AgoraIO-Conversational-AI/agent-quickstart-python> _(Python server + React frontend)_
 
 1. Runtime prerequisites
-   1.1 Python baseline: Bun (package manager & script runner) + Python 3.8+
-   1.2 Node/TS baseline: Node.js 22+ + pnpm 8+ preferred; fallback to npm when pnpm is unavailable and the sample supports npm
+   Read the selected README for required runtimes, versions and package manager. Use a fallback only if the README documents one.
 2. CLI preflight
    2.1 Complete [CLI readiness](../cli/README.md#cli-readiness-agents) — block if below Minimum CLI `0.2.1` or PATH resolves an old binary
    2.2 If login is needed, check `agora login --help` and follow the [CLI login flow](../cli/install-auth.md#login-flow). Include `--source skill` only if listed.
    2.3 Verify CLI version with `agora version` (Minimum CLI `0.2.1`)
-   2.4 Prefer `agora init <name> --template <template> --json` where `<template>` matches the selected baseline (`python` or `nextjs`)
+   2.4 Prefer `agora init <name> --template <template> --json` where `<template>` matches the selected baseline (`python`, `nextjs` or `go`) and the default branch is the version you need
    2.5 For an existing official quickstart, use `agora quickstart env write <repo> --project <project>` — not `project env write`
    2.6 If decomposing the flow, prefer the current selected project only if it is directly usable for first-success
    2.7 Otherwise select another directly usable project, or ask before creating a new dedicated token-ready project
@@ -346,15 +339,9 @@ If no stack preference is provided, default to:
    2.11 If RTM was just enabled, allow bounded wait/retry before concluding runtime failure
 3. Official sample baseline
    3.1 Clone the selected official quickstart (`agent-quickstart-python`, `agent-quickstart-nextjs`, or `agent-quickstart-go`) directly or through `agora init`
-   3.2 Install and start with the selected sample's documented commands:
-   - Python baseline: `bun install` then `bun run dev`
-   - Node/TS baseline: run `pnpm install` then `pnpm dev` when pnpm is available; otherwise run the documented `npm install --package-lock=false` then `npm run dev` fallback when the sample supports npm. Never substitute `npx pnpm`, `pnpm exec`, or a direct framework command.
-   3.3 Ensure the expected env file is present:
-   - Python baseline: `server/.env` with `APP_ID` + `APP_CERTIFICATE`
-   - Node/TS baseline: `.env.local` with `NEXT_PUBLIC_AGORA_APP_ID` + `NEXT_AGORA_APP_CERTIFICATE`
-   - Go baseline: `server-go/.env` with `APP_ID` + `APP_CERTIFICATE`
-     (`agora quickstart env write` is the default seeding path)
-     3.4 Do not rename the sample's env variables during first success
+   3.2 Install and start with the README commands at that ref. When `agora init --json` returns `nextSteps`, run those in order. Never substitute a wrapper or direct framework command.
+   3.3 Ensure the expected env file is present (`agora quickstart env write` is the default seeding path)
+   3.4 Do not rename the sample's env variables during first success
 4. Success gate
    4.1 App loads at the sample's documented local URL
    4.2 User can start a conversation from the UI
@@ -364,19 +351,18 @@ If no stack preference is provided, default to:
 
 ## First-Success Vendor Defaults
 
-The official `agent-quickstart-nextjs` sample works out of the box with just Agora credentials.
-Vendor API calls (STT, LLM, TTS) go through Agora by default — no vendor API keys needed.
+Official quickstarts normally need only Agora credentials because Agora manages the default
+STT, LLM and TTS providers. Confirm this in the selected README.
 
 The default is a cascading STT → LLM → TTS pipeline. Its provider and model
 values are versioned with the quickstart and can change independently of this
 skill. After cloning, inspect the sample's checked-in config and env examples;
 do not substitute cached model IDs from this reference.
 
-BYOK (Bring Your Own Key) is supported but optional. The sample includes commented-out
-BYOK blocks for Deepgram, OpenAI, and ElevenLabs. Users who want to use their own vendor
-API keys can uncomment those blocks and provide them.
+BYOK (Bring Your Own Key) is optional. Check the cloned sample and the provider docs for
+your API version to see which providers and key formats it accepts.
 
-For MLLM, follow [API versions](api-versions.md) even if the provider list omits it. For BYOK, fetch the current official provider
+For MLLM, check [support by version](api-versions.md#mllm). For BYOK, fetch the current official provider
 docs and cross-check the cloned sample's commented configuration blocks before
 presenting choices or editing config.
 
@@ -389,17 +375,9 @@ Use this rule during quickstart:
 
 ## Env Name Policy
 
-### Default sample path (`agent-quickstart-python`)
+### Sample path
 
-Keep the official sample's env names as the source of truth.
-
-Default (no vendor keys needed):
-
-```bash
-APP_ID=
-APP_CERTIFICATE=
-PORT=8000
-```
+Keep the selected sample's env names as the source of truth.
 
 Do **not** prompt for vendor API keys unless the user explicitly asks for BYOK.
 Do **not** rename these env vars to a different custom scheme during quickstart.
@@ -423,7 +401,7 @@ Do not rewrite the join lifecycle, token generation, env loading, or provider sc
 
 ## Baseline Path
 
-Default baseline is `agent-quickstart-python` unless the user explicitly chooses Node/TypeScript and the required Node plus package-manager runtime is available.
+Default baseline is `agent-quickstart-python` unless the user chooses another stack and its required runtime is available.
 
 After first success, the user can explore other demos:
 
@@ -439,8 +417,8 @@ The quickstart is a blocking state machine for source alignment and runtime proo
 | State               | Allowed                                                                                                                                                                                                                                                                                                | Forbidden                                           | Next prompt                | Advance when                                                                        |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------- | -------------------------- | ----------------------------------------------------------------------------------- |
 | `intro`             | Give a short plain-language intro to what ConvoAI is                                                                                                                                                                                                                                                   | Code, repo plans, framework recommendations         | Product intro text         | Intro delivered                                                                     |
-| `intake`            | Confirm preferred stack (`python` or `node/ts`) and get scoped quickstart setup approval; in integration mode, use read-only detection before asking                                                                                                                                                   | Code generation, custom scaffolding, implementation | Intake prompt              | Stack preference + setup scope are resolved or inferred                             |
-| `environment_check` | Check Node.js, Bun, Python, Agora CLI versions. Recommend and run installs/upgrades only after user confirmation.                                                                                                                                                                                      | Code, repo inspection, implementation               | Environment check commands | Required dependencies for selected baseline are installed and meet minimum versions |
+| `intake`            | Confirm preferred stack (`python`, `node/ts` or `go`) and get scoped quickstart setup approval; in integration mode, use read-only detection before asking                                                                                                                                                   | Code generation, custom scaffolding, implementation | Intake prompt              | Stack preference + setup scope are resolved or inferred                             |
+| `environment_check` | Check the runtimes declared by the selected README and the Agora CLI version. Recommend and run installs/upgrades only after user confirmation.                                                                                                                                                                                      | Code, repo inspection, implementation               | Environment check commands | Required dependencies for selected baseline are installed and meet minimum versions |
 | `project_readiness` | Execute CLI commands directly to verify auth, project, App ID, App Certificate, feature activation, and fix missing prerequisites inside the approved setup scope. Extract credentials from CLI env output.                                                                                            | Code, repo inspection, implementation               | Readiness prompt           | Control-plane readiness confirmed and credentials captured                          |
 | `vendor_defaults`   | Ask whether to use the defaults (no vendor keys), BYOK, show the current official provider list, choose a non-default cascading / MLLM path, or reuse a Studio Agent ID. **Skip this gate entirely if the user has not mentioned BYOK, MLLM, providers, or Studio Agent ID — defaults apply automatically.** | Code, implementation                                | Vendor-defaults prompt     | User picks or gate is auto-skipped                                                  |
 | `vendor_selection`  | Collect only provider-mode and provider choices after checking the official current provider docs                                                                                                                                                                                                      | Code, implementation, secret collection             | Custom-provider prompt     | Provider mode and provider names are resolved                                       |
@@ -462,7 +440,7 @@ Before every tool call or user-visible reply:
 - If a reply only partially resolves the current gate, ask a narrow follow-up for the missing field only.
 - If the user asks for the fastest onboarding path or mentions setup during the readiness gate, proceed directly with the CLI verification sequence and then return to the quickstart once readiness is confirmed.
 - If the user asks for the full fastest onboarding flow and has not stated a stack preference, use `agent-quickstart-python`.
-- If the user names a provider that is not in the current official provider docs, say this clearly: it is **not currently documented as supported in the official Agora ConvoAI provider docs**, so do not proceed as if it is supported. Offer the documented default combo or a live-doc verification path.
+- If the user names a provider that is absent from the official docs for the selected API version, say you could not verify it there. Absence does not prove it is unsupported. Offer the default or a live-doc check, and do not write its config from memory.
 - If the user asks to see the provider list, fetch the current official provider docs and stay in the vendor gate until they accept the default combo or choose a documented alternative.
 - If the user says they already have an Agora Studio Agent ID, switch to the `studio_agent_id` state and stop re-asking provider-vendor questions unless they explicitly say they want to replace the Studio-managed config.
 

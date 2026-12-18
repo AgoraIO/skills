@@ -227,5 +227,5 @@ For test setup and mocking patterns, see [references/testing-guidance/README.md]
 
 For APIs or features not covered above:
 
-- Quick-start guide: <https://docs-md.agora.io/en/signaling/get-started/sdk-quickstart.md?platform=ios>
+- Quick-start guide: <https://docs.agora.io/en/realtime-media/rtm/quickstart/ios.md>
 - API Reference: <https://docs.agora.io/en/api-reference/api-ref/signaling/ios.md>

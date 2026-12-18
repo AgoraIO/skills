@@ -67,7 +67,9 @@ If your app already has a stable user identity independent of the RTC UID, you c
 
 ## Platform Scope
 
-RTM is a **client-side SDK**. It runs in browsers, iOS apps, and Android apps. There is no server-side RTM SDK and no Electron/Windows/desktop variant. If a user needs server-to-channel messaging from a backend, they should use the ConvoAI REST API (`/speak`) or build their own signaling layer.
+This skill covers RTM on web, iOS and Android. RTM also supports other platforms, so check the [RTM docs](../doc-fetching.md) before telling a user that a server, desktop or game engine target is unsupported.
+
+To make a ConvoAI agent speak from a backend, use the V2 speak operation. Check [V3 gotchas](../conversational-ai/api-versions.md#v3-gotchas) before relying on it in V3.
 
 All three platform files below document **RTM v2**. Do not apply v1 patterns (`AgoraRTM.createInstance()`, `.createChannel()`) to any of them — the APIs are incompatible.
 

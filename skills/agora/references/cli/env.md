@@ -14,7 +14,7 @@ Last verified against Agora CLI `0.2.1`. Minimum CLI `0.2.1`.
 
 ## Critical Agent Rule
 
-Using `agora project env write` on an official Python or Go quickstart writes **`AGORA_APP_ID`** to a generic dotenv path. Those samples read **`APP_ID`** from `server/.env` or `server-go/.env`. The backend starts with empty credentials.
+`agora project env write` uses a generic dotenv path and key layout. An official quickstart can expect a different file or different names, so its backend may start with empty credentials.
 
 For official quickstarts, always use:
 
@@ -44,7 +44,7 @@ Use:
 agora quickstart env write [repo-path]
 ```
 
-when working inside an official quickstart or writing template-specific env names such as `NEXT_PUBLIC_AGORA_APP_ID` or `APP_ID`.
+when working inside an official quickstart or writing template-specific env names such as `NEXT_PUBLIC_AGORA_APP_ID`.
 
 ## Export Commands
 
@@ -141,13 +141,7 @@ agora quickstart env write my-python-demo --project my-project
 agora quickstart env write /abs/path/to/my-go-demo --json
 ```
 
-Template-specific behavior:
-
-| Template | Target | Variables |
-|---|---|---|
-| Next.js quickstart | `.env.local` | `NEXT_PUBLIC_AGORA_APP_ID`, `NEXT_AGORA_APP_CERTIFICATE` |
-| Python quickstart | `server/.env` | `APP_ID`, `APP_CERTIFICATE` |
-| Go quickstart | `server-go/.env` | `APP_ID`, `APP_CERTIFICATE` |
+For the path and variable names per template, see [Env Writing](quickstarts.md#env-writing). Older clones may still use `APP_ID` / `APP_CERTIFICATE`, so check the clone's env example.
 
 Existing env files are preserved. The CLI updates existing credential keys, appends missing values, and comments duplicate or stale Agora credential aliases for the selected runtime.
 
