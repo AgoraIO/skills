@@ -6,12 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
-Planned release: **1.10.0**. No `1.9.1` release was published; its pending
-documentation corrections are included here.
-
 ### Added
 
 - Conversational AI Platform (V3) session and migration guidance, including a V2 server SDK migration checklist, MLLM, version checks for samples and SDKs, and separate V2 maintenance guidance.
+
+## [1.10.0] - 2026-12-15
+
+This release includes the documentation corrections originally planned for
+`1.9.1`, which was never published.
+
+### Added
 
 - Distribution readiness audit, tested Codex/Grok installation commands, and an MCP registry metadata draft with a legal-gated submission runbook.
 - Official distribution schema and listing metadata validation in CI, including stacked pull requests.
@@ -24,6 +28,8 @@ documentation corrections are included here.
 - Eval cases C-18 and C-19 for input-audio-first diagnosis on hardware.
 
 ### Fixed
+
+- ConvoAI quickstart setup continues with a direct clone and a separately verified env file when the Agora CLI is missing and cannot be installed within the approved scope, instead of stopping. Eval case C-21 covers it. OpenClaw evaluations log a sanitized summary of why the task turn ended.
 
 - Evaluation traces retain command completion evidence after large reference reads. Quickstart setup guidance requires waiting for installation, verifying server startup, and reporting the local URL or a concrete blocker.
 

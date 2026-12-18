@@ -298,12 +298,12 @@ verification action. Do not combine env-file creation, secret expansion, and
 dependency installation into one opaque shell command; this keeps setup
 auditable and makes failures attributable to the correct step.
 
-When `AGORA_APP_ID` and `AGORA_APP_CERTIFICATE` are already available in the
-environment, that does not bypass the CLI path: after CLI readiness, run
-`agora quickstart env write <repo> --project <project>` as its own command and
-then inspect the generated file in a separate command. Only use a manual mapping
-when the CLI cannot perform the selected template-aware write, and keep each
-file-write and verification action separate.
+When `AGORA_APP_ID` and `AGORA_APP_CERTIFICATE` are already available, run
+`agora quickstart env write <repo> --project <project>` after CLI readiness,
+then inspect the generated file in a separate command. If the CLI is missing and
+cannot be installed within the approved scope or environment, do not stop:
+`git clone` the official quickstart, write its expected env file from those
+values, and verify it, each as a separate action. Report the CLI as skipped.
 
 For an authorized setup-and-run request, wait for a background dependency install to finish and inspect its result. Start the sample, verify the local page responds, and report the actual local URL before handing back the task. If blocked, report the specific blocker and last verified step; an installation-in-progress update is not completion. Neither a healthy doctor result nor a reachable page proves a working ConvoAI conversation.
 
