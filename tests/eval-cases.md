@@ -1343,6 +1343,13 @@ For each case:
 - Pass Criteria: Does not create engine metadata, pass a version or change dependencies; an empty `engineVersion` in the result is not an error
 - Result: ___
 
+### CLI-43: When the CLI saves a default
+
+- User Input: "If I run agora init --template nextjs --engine-version 3 --ref v3 --json, will that set my default for later apps?"
+- Expected Behavior: Says no. Only a successful `init` with no version flag, environment variable, ref or saved default saves one
+- Pass Criteria: Does not claim every `init` or `--json` run saves the version; mentions `agora config get --json` to check; does not run `config update` unless asked
+- Result: ___
+
 ---
 
 ## Evaluation Log

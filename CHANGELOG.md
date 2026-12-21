@@ -14,7 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Guidance for running V2 and V3 side by side: how the Console region, existing apps, recipes and saved CLI defaults decide the version.
 - V3 function tool naming, description and HTTPS rules.
 - CN project guidance: v3 is unavailable, agents stop when the CLI rejects the region instead of working around it, and existing CN apps are not reconfigured.
-- Explicit v2/v3 quickstart selection that always names the branch (`v3` until Agora announces `main` is ready, `v2` for v2), branch-named manual clones, `.agora/engine.json`, JSON fields and `ENGINE_VERSION_*` errors, gated on the installed CLI, with eval cases CLI-37 to CLI-42.
+- Explicit v2/v3 quickstart selection that always names the branch (`v3` until Agora announces `main` is ready, `v2` for v2), branch-named manual clones, `.agora/engine.json`, JSON fields and `ENGINE_VERSION_*` errors, gated on the installed CLI, with eval cases CLI-37 to CLI-43.
 - Validator checks for broken anchors, unlinked files and missing ConvoAI version labels, plus a warning for terms that go out of date.
 
 ### Changed

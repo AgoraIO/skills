@@ -173,10 +173,12 @@ How the CLI behaves:
 - **Unsupported regions stop.** In a CN Console context, Conversational AI quickstart setup and `agora convoai` fail
   with `ENGINE_VERSION_UNSUPPORTED` for both versions. Selecting v2 does not fix regional routing. See
   [CN projects](../conversational-ai/api-versions.md#global-and-cn-projects).
-- **Prompt** — The first interactive `init` without a version offers v3 (Enter accepts) or v2. `--json`, CI and other
-  non-interactive runs never prompt.
-- **Saved default** — An `init` without an explicit version saves the one it used, even with `--json`. Selecting the
-  version explicitly leaves it unchanged. Read it with `agora config get --json`.
+- **First-use prompt and saved default** — Only an `init` for a global `voice-agent` or `platform` quickstart with no
+  `--engine-version`, no `AGORA_ENGINE_VERSION`, no `--ref` and no saved default is eligible. An interactive
+  `voice-agent` run asks for v3 (Enter accepts) or v2. `--json`, CI and other non-interactive runs, and `platform`,
+  never prompt and use v3. After the first eligible `init` succeeds, the CLI saves the version it used as the default.
+  The explicit commands in this file always pass `--ref`, so they never prompt and never change the saved default.
+  Read it with `agora config get --json`.
 - **Scenario** — `--scenario` is separate from the version. v3 supports `voice-agent` and `platform`. Platform needs v3.
 - **Limits** — Version selection does not apply to recipes or the `video-call` scenario. Direct `agora convoai`
   management commands, where available, are v3 only. v2 keeps its login, project, env and quickstart commands.
