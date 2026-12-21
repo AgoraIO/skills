@@ -5,5 +5,16 @@
   "targets/agora/cases/rtc-contract/rtc-web-post-baseline.yaml",
   "targets/agora/cases/rtc-contract/rtc-web-audio-only.yaml",
   "targets/agora/cases/rtc-contract/rtc-web-readiness-evidence.yaml",
-  "targets/agora/cases/rtc-contract/rtc-native-ios-route.yaml"
+  "targets/agora/cases/rtc-contract/rtc-native-ios-route.yaml",
+  "targets/agora/cases/workflow/convoai-auth-prefers-token.yaml",
+  "targets/agora/cases/workflow/convoai-v3-no-code-before-gates.yaml",
+  "targets/agora/cases/convoai-versions/convoai-version-new-global-app.yaml",
+  "targets/agora/cases/convoai-versions/convoai-version-existing-v2-stays.yaml",
+  "targets/agora/cases/convoai-versions/convoai-v3-migration-live-calls.yaml",
+  "targets/agora/cases/convoai-versions/convoai-v3-phone-agent-auth.yaml",
+  "targets/agora/cases/convoai-versions/convoai-v3-stop-one-session.yaml",
+  "targets/agora/cases/convoai-versions/convoai-cn-project-quickstart-stop.yaml",
+  "targets/agora/cases/convoai-versions/convoai-cn-existing-app-no-reconfigure.yaml",
+  "targets/agora/cases/convoai-versions/convoai-quickstart-names-v3-branch.yaml",
+  "targets/agora/cases/convoai-versions/convoai-recipe-stays-v2.yaml"
 ]
