@@ -139,7 +139,8 @@ at `v2` during the transition so that older CLIs keep their behavior. Choose the
 [the version rules](../conversational-ai/api-versions.md#which-version-to-use) and always name the branch.
 
 **Check the branch contents for consistency.** Before scaffolding a new app, read the chosen branch's pinned SDK and
-README. `v3` should pin a 3.x SDK and `v2` a 2.x SDK. If they don't match, report it instead of switching branches.
+README. `v2` should pin a 2.x SDK. `v3` should pin a 3.x SDK, or an SDK commit until the quickstarts move to the
+published releases. If a branch pins the other major, report it instead of switching branches.
 This check never decides which branch to use, and never infers or changes the version of an existing app.
 
 **Check the installed CLI.** Run `agora init --help` and `agora quickstart create --help`, then use the first form

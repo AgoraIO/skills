@@ -20,7 +20,7 @@ metadata:
 **Examples and vendor options:** <https://github.com/AgoraIO/agora-agents-python/tree/release/v2.x>
 
 Read the README at the installed version before writing code. Keep a V2 project
-on `agora-agents<3`. Later majors, including their betas, target Platform. Auth modes, session states and shared gotchas are in
+on `agora-agents>=2.21.0,<3`. Later majors, including their betas, target Platform. Auth modes, session states and shared gotchas are in
 [server-sdks.md](server-sdks.md).
 
 ## Sync vs Async

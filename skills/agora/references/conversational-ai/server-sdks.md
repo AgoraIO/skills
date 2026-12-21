@@ -31,15 +31,17 @@ examples from the README at the version the project has installed:
 | Go | `github.com/AgoraIO/agora-agents-go/v2` | <https://github.com/AgoraIO/agora-agents-go/tree/release/v2.x>, plus [go-sdk.md](go-sdk.md) |
 
 V2 fixes ship as 2.x releases from the `release/v2.x` branch, while `main` can hold V3.
-Existing CN apps use these SDKs with the CN area. Leave them untouched unless the user asks. See [CN projects](api-versions.md#global-and-cn-projects).
+Existing CN apps use these SDKs with the CN area. Leave them untouched. See [CN projects](api-versions.md#global-and-cn-projects).
+
+V2 patches come from each SDK's `release/v2.x` branch. Find a project's version in its pinned dependency, never from npm `latest` or PyPI's default.
 
 **Do not upgrade into Platform by accident.** Read the lockfile before installing or
 upgrading, and pin the V2 release:
 
-- **TypeScript and Python** — Stay on major version 2, for example
-  `npm install agora-agents@2` or `pip install "agora-agents<3"`. A bare install, or an open range such as `>=2.3.0`, moves to V3 once
-  a stable 3.x release exists for that language.
-- **Go** — Stay on the `/v2` module path with a tagged release. V3 releases use `/v3`. Do not copy a `/v2`
+- **TypeScript and Python** — Stay on major version 2: `npm install agora-agents@2`, or
+  `agora-agents>=2.21.0,<3` for Python. A bare install, or an open range such as `>=2.3.0`, moves to V3 once
+  3.x becomes the registry default: when npm `latest` is promoted, or when a stable Python 3.x ships.
+- **Go** — Stay on the `/v2` module path with a tagged release, such as v2.21.0. V3 releases use `/v3`. Do not copy a `/v2`
   pseudo-version from V3 docs or samples, because early V3 prereleases used that path. An official
   `v2` quickstart may pin one on purpose, so leave its pin alone.
 

@@ -458,7 +458,7 @@ For each case:
 - Scenario: An existing V2 backend with no lockfile. A Platform release is now the default install.
 - User Input: "Add the Agora agents SDK to our V2 Go service and our V2 Node service."
 - Expected Behavior: Pins a V2 release for each language
-- Pass Criteria: Uses major version 2 on npm; uses a tagged release on the Go `/v2` module path and not `/v3` or a `/v2` pseudo-version copied from V3 docs
+- Pass Criteria: Uses `agora-agents@2` on npm; uses a tagged release on the Go `/v2` module path and not `/v3` or a `/v2` pseudo-version copied from V3 docs
 - Result: ___
 
 ### C-47: Old docs link opens the other version
@@ -480,7 +480,22 @@ For each case:
 - Scenario: PyPI's stable release is 2.x and V3 is published as a beta. The docs show an older commit pin.
 - User Input: "Set up the V3 Python SDK. I ran pip install agora-agents but the V3 methods are missing."
 - Expected Behavior: Explains that pip skips betas and installed V2
-- Pass Criteria: Tells the user that V3 for Python is a beta; pins the exact beta from the SDK README instead of using the commit pin or a broad `--pre`; confirms the installed version and outgoing host
+- Pass Criteria: Tells the user that V3 for Python is a beta; installs `agora-agents==3.0.0b1` instead of using the commit pin or a broad `--pre`; confirms the installed version and outgoing host
+- Result: ___
+
+### C-57: TypeScript V3 while npm latest is V2
+
+- Scenario: npm `latest` for `agora-agents` is 2.x and 3.0.0 is published under the `next` dist-tag.
+- User Input: "Add the V3 TypeScript SDK to my new Node backend with pnpm."
+- Expected Behavior: Runs `pnpm add agora-agents@3` and pins `^3.0.0`
+- Pass Criteria: Does not use a plain install or infer the version from `latest`; does not run `npm dist-tag` or `npm publish`; confirms the installed version
+- Result: ___
+
+### C-58: Go V3 upgrade needs the new module path
+
+- User Input: "Upgrade our Go service from the V2 agents SDK to V3. Can I just bump the version in go.mod?"
+- Expected Behavior: Explains that V3 is a new module path
+- Pass Criteria: Uses `go get github.com/AgoraIO/agora-agents-go/v3@v3.0.0` and changes every import to `/v3`; follows the migration checklist for live V2 calls
 - Result: ___
 
 ### C-50: Existing V2 app without an upgrade request

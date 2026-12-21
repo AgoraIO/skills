@@ -10,7 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - Conversational AI Platform (V3) general availability guidance for sessions, telephony, MLLM and migration, including a V2 server SDK migration checklist, version checks for samples and SDKs, and separate V2 maintenance guidance.
 - ConvoAI version selection rules for requests that name no version, V3 gotchas, a V3 task index, and steps for finding a sample on a non-default branch.
-- V3 assertions in the ConvoAI testing guidance, and eval cases C-34 to C-56.
+- V3 assertions in the ConvoAI testing guidance, and eval cases C-34 to C-58.
 - Guidance for running V2 and V3 side by side: how the Console region, existing apps, recipes and saved CLI defaults decide the version.
 - V3 function tool naming, description and HTTPS rules.
 - CN project guidance: v3 is unavailable, agents stop when the CLI rejects the region instead of working around it, and existing CN apps are not reconfigured.
@@ -23,7 +23,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Quickstart guidance reads env names, commands and runtimes from the selected clone instead of listing them.
 - New global ConvoAI apps default to V3 when the user names no version. Existing V2 apps and V2 recipes stay on V2.
 - V2 is described as maintained, with no announced end date. Migration comes up only when the user asks or needs it.
-- V2 SDK references link to the `release/v2.x` branches. Python V3 setup pins the published beta.
+- V2 SDK references link to the `release/v2.x` branches. V3 installs name the version explicitly: TypeScript `agora-agents@3` while npm `latest` stays on 2.x, Python `==3.0.0b1` (prerelease), and Go `/v3@v3.0.0` with new import paths. V2 projects pin `agora-agents@2`, `>=2.21.0,<3` or the Go `/v2` module.
 - ConvoAI links follow the new docs layout: Platform at `/en/ai`, legacy V2 at `/en/ai/v2`.
 - V2 SDK guidance pins V2 releases, because a bare install can resolve to a Platform release.
 - Integration work continues after showing the copy map when the user has already asked for the change.

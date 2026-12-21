@@ -71,7 +71,7 @@ actual start call to find it.
 - **Omit the CLI version selector.** `agora init --recipe` rejects `--engine-version` and
   `AGORA_ENGINE_VERSION`. Unset the variable for that command.
 - **Check what was installed.** An open range such as `agora-agents>=2.3.0` can resolve to V3 once a
-  stable 3.x release exists. If that happens to a V2 recipe, limit the range to `<3` and reinstall. Adding the limit before that is also safe.
+  stable 3.x release becomes the default for that registry. If that happens to a V2 recipe, limit the range to `<3` and reinstall. Adding the limit before that is also safe.
 - **If the user wants V3 and only a V2 recipe exists**, say so. Offer the V3 quickstart with the
   recipe's feature adapted to it, or the recipe on V2.
 - A recipe that points to an official quickstart repo follows that repo's default branch, so check the
@@ -218,11 +218,26 @@ For Platform SDKs, check the installed package against the official
 [Go](https://docs.agora.io/en/api-reference/api-ref/server-sdk/go) reference and the SDK's own
 README and changelog.
 
-- **Choose the release from the registry, per language.** The SDKs can be at different stages. Python
-  3.0.0b1 is a v3 prerelease, not a stable release. Prefer a stable 3.x. If only a beta exists, pin the exact version from the SDK
-  README, and tell the user briefly that it is a prerelease whenever you recommend or install it. A commit pin in the docs or a sample can be older.
-- **A plain `pip install agora-agents` skips betas** and installs V2 without an error. Confirm the
-  installed version before writing V3 code. Avoid `--pre`, which also applies to other packages.
+- **Install V3 with an explicit version.** The languages are at different stages:
+
+  | Language | V3 release | Install | V2 projects |
+  |---|---|---|---|
+  | TypeScript | 3.0.0, stable, on the npm dist-tag `next` | `npm install agora-agents@3`, `pnpm add agora-agents@3` or `yarn add agora-agents@3`. Use `^3.0.0` in `package.json` | `agora-agents@2` |
+  | Python | 3.0.0b1, a prerelease (tag `v3.0.0-beta.1`) | `pip install "agora-agents==3.0.0b1"` | `agora-agents>=2.21.0,<3` |
+  | Go | 3.0.0, stable (tag `v3.0.0`) | `go get github.com/AgoraIO/agora-agents-go/v3@v3.0.0`, and import from `/v3` | `github.com/AgoraIO/agora-agents-go/v2` (2.21.0) |
+
+- **A plain install gives V2.** npm `latest` stays on 2.x until a maintainer promotes 3.x, so
+  `npm install agora-agents` installs V2. Keep `@3` in every V3 install command until this skill says
+  `latest` has moved. The compat package `agora-agent-server-sdk` follows the same rule. pip skips
+  prereleases, so `pip install agora-agents` also installs V2. Never assume either gives V3. Avoid
+  `--pre`, which also applies to other packages.
+- **Tell the user that Python V3 is a prerelease** whenever you recommend or install it. Keep it brief.
+- **Upgrading Go needs new import paths.** Changing the version alone does not move an app to V3.
+- **Read the project's pinned dependency** to find its SDK version. Never infer it from npm `latest`
+  or PyPI's default, and confirm the installed version before writing V3 code. A commit pin in the
+  docs or a sample can be older.
+- **Never run `npm dist-tag` or `npm publish`.** Promoting or publishing releases is for SDK maintainers.
+- V2 still receives patches from each SDK's `release/v2.x` branch.
 - **Check the default host.** Older V3 prereleases call a preview host. Compare the outgoing host
   with the server URL in the REST reference. If they differ, use a newer release or set the
   SDK's V3 base URL option.

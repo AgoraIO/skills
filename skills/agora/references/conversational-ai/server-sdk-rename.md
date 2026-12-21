@@ -45,7 +45,7 @@ If none match, do not load this file.
 | Dependency | `agora-agent-server-sdk` | `agora-agents` |
 | Import | `from 'agora-agent-server-sdk'` | `from 'agora-agents'` |
 
-The npm package `agora-agent-server-sdk` still resolves via a compat shim, but new projects and migrations should use `agora-agents`.
+The npm package `agora-agent-server-sdk` still resolves via a compat shim, but new projects and migrations should use `agora-agents`. Renaming does not change the API version: keep the project's major, for example `agora-agents@2` for V2. For V3, either package needs an explicit `@3`, because npm `latest` can still be 2.x.
 
 ### Python / PyPI
 

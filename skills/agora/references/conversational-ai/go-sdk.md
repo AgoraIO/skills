@@ -21,7 +21,7 @@ metadata:
 
 **Keep the `/v2` suffix** in `go get` and in every import. Without it, Go resolves an
 old release whose module name does not match. V3 releases use `/v3`. Use a tagged `/v2`
-release, because some untagged `/v2` builds are early V3 prereleases. Leave the pin in an official `v2` quickstart as it is.
+release such as v2.21.0, because some untagged `/v2` builds are early V3 prereleases. Leave the pin in an official `v2` quickstart as it is.
 
 Read the README at the version in `go.mod` before writing code. Auth modes, session
 states and shared gotchas are in [server-sdks.md](server-sdks.md).

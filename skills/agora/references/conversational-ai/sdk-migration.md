@@ -68,7 +68,8 @@ the saved handle and pass caller-specific values at session creation.
 
 ## Language checks
 
-- **TypeScript** — Check the package's exported client and builder types. Await
+- **TypeScript** — Install with an explicit major, `agora-agents@3`, and use `^3.0.0` in `package.json`.
+  npm `latest` can still be 2.x, so a plain install or update stays on V2. Check the package's exported client and builder types. Await
   save and start separately. Keep the session object for subsequent operations.
 - **Python** — V3 can be a beta while V2 is the stable release. Tell the user it is a prerelease, and pin the
   [exact beta](api-versions.md#verify-before-generating-code), because a normal upgrade stays on V2.
@@ -76,8 +77,9 @@ the saved handle and pass caller-specific values at session creation.
   client, saved handle and session on the same sync or async path. Async clients
   need the async session method.
 - **Go** — V3 releases use the `github.com/AgoraIO/agora-agents-go/v3` module path and V2
-  releases use `/v2`. Early V3 prereleases also used `/v2`, so older docs and samples can
-  show V3 code under that path. Confirm that the version resolves before changing imports. Preserve context propagation and check errors
+  releases use `/v2`. Run `go get github.com/AgoraIO/agora-agents-go/v3@v3.0.0` and change every
+  import to `/v3`. A version bump alone does not upgrade. Early V3 prereleases also used `/v2`, so older docs and samples can
+  show V3 code under that path. Preserve context propagation and check errors
   from both save and start before recording identifiers.
 
 ## Verify the cutover
