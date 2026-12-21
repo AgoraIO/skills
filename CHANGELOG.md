@@ -10,7 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - Conversational AI Platform (V3) general availability guidance for sessions, telephony, MLLM and migration, including a V2 server SDK migration checklist, version checks for samples and SDKs, and separate V2 maintenance guidance.
 - ConvoAI version selection rules for requests that name no version, V3 gotchas, a V3 task index, and steps for finding a sample on a non-default branch.
-- V3 assertions in the ConvoAI testing guidance, and eval cases C-34 to C-47.
+- V3 assertions in the ConvoAI testing guidance, and eval cases C-34 to C-49.
 - Validator checks for broken anchors, unlinked files and missing ConvoAI version labels, plus a warning for terms that go out of date.
 
 ### Changed

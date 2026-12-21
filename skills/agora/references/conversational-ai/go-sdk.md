@@ -19,10 +19,9 @@ metadata:
 **Module:** `github.com/AgoraIO/agora-agents-go/v2`
 **Examples and vendor options:** <https://github.com/AgoraIO/agora-agents-go>
 
-**The `/v2` suffix is the Go module major, not the API version.** Keep it in
-`go get` and in every import. Without it, Go resolves an old release whose module
-name does not match. Later releases under `/v2` target Platform, so pin the exact V2
-version and avoid `@latest`.
+**Keep the `/v2` suffix** in `go get` and in every import. Without it, Go resolves an
+old release whose module name does not match. V3 releases use `/v3`. Use a tagged `/v2`
+release, because some untagged `/v2` builds are early V3 prereleases.
 
 Read the README at the version in `go.mod` before writing code. Auth modes, session
 states and shared gotchas are in [server-sdks.md](server-sdks.md).

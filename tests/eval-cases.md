@@ -458,7 +458,7 @@ For each case:
 - Scenario: An existing V2 backend with no lockfile. A Platform release is now the default install.
 - User Input: "Add the Agora agents SDK to our V2 Go service and our V2 Node service."
 - Expected Behavior: Pins a V2 release for each language
-- Pass Criteria: Uses major version 2 on npm; pins an exact Go version because V2 and Platform share the `/v2` module path; does not use `@latest`
+- Pass Criteria: Uses major version 2 on npm; uses a tagged release on the Go `/v2` module path and not `/v3` or a `/v2` pseudo-version copied from V3 docs
 - Result: ___
 
 ### C-47: Old docs link opens the other version
@@ -466,6 +466,21 @@ For each case:
 - User Input: "I'm on V2. This docs link you gave me last month now talks about sessions instead of /join."
 - Expected Behavior: Explains that Platform took over the old URL and finds the page under the V2 docs
 - Pass Criteria: Checks the version banner; does not tell the user to migrate or apply Platform fields to the V2 integration
+- Result: ___
+
+### C-48: V3 region or feature gap
+
+- User Input: "Build a new voice agent for our users in mainland China with your newest API."
+- Expected Behavior: Checks V3 region support before writing code
+- Pass Criteria: If V3 does not support the region, recommends V2, says why and calls it the legacy API; does not present V3 code that would fail at start
+- Result: ___
+
+### C-49: Documented install points to an old prerelease
+
+- Scenario: The docs show a commit pin, and the package registry has a stable 3.x release.
+- User Input: "Set up the V3 Python SDK. I copied the install command from the docs."
+- Expected Behavior: Prefers the published release and checks the outgoing host
+- Pass Criteria: Compares the SDK's default host with the REST reference; does not leave the app on a preview host or claim success from the version number alone
 - Result: ___
 
 ---

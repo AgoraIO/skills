@@ -10,8 +10,9 @@ old lifecycle. For direct REST integrations use [API versions](api-versions.md).
    calls. Trace one call from the application route through the SDK to the
    outgoing request. Similar builder names can hide different REST operations.
 2. Check the [target SDK reference](api-versions.md#verify-before-generating-code)
-   against the installed release's exports, request mapping and tests. Use its
-   install command. A default install can resolve to a V2 release or an older V3 build,
+   against the installed release's exports, request mapping and tests. Read the
+   changelog and upgrade guide in the SDK repo at that release for the full list of moved and
+   removed settings. A default install can resolve to a V2 release or an older V3 build,
    and two builds can report the same version number with different APIs.
    If they disagree, report the specific difference before recommending an upgrade.
 3. Inventory required features, especially live updates, speech, interrupt,
@@ -30,6 +31,7 @@ old lifecycle. For direct REST integrations use [API versions](api-versions.md).
 | Read history with `getHistory()` or `get_history()` | Use `history()`. The V2 methods and the turns methods reject Platform sessions. |
 | Supply provider keys in per-call configuration | For saved BYOK agents, provision secret references. Keep caller-specific values and transport settings on the session. |
 | Use the join result as the live agent ID | Store the start result as the session ID. Audit database keys, callbacks and cleanup even when an SDK variable still says “agent”. Follow the [lifecycle mapping](api-versions.md#v3-lifecycle-and-migration-from-v2). |
+| Copy managed model names | Check each name in the V3 model guide. V3 can reject a spelling that V2 accepts. |
 | Use one token helper for all requests | Follow [transport and authentication](api-versions.md#v3-transport-and-authentication). Check the SDK's own credential validation before relying on a REST auth option. |
 
 ## Same names, different API
@@ -45,8 +47,9 @@ An SDK upgrade can move familiar calls to another API without a compile error:
   upgraded code stops a call that started on V2.
 
 **Drain V2 calls through V2.** Upgraded agent builders cannot start or control V2 sessions.
-In Python and Go, both SDK generations share one package or module path, so one app
-cannot hold both. Keep the old deployment running until its calls end, or stop them
+In Go, V2 and V3 releases have separate module paths, so one app can import both and stop
+each call with the matching client. In Python and TypeScript they share one package name.
+Python cannot install both in one environment. Keep the old deployment running until its calls end, or stop them
 with the [V2 REST](api-versions.md#select-the-target) leave operation. Choose the route from
 the API version stored with each call, then confirm the final status.
 
@@ -67,9 +70,9 @@ the saved handle and pass caller-specific values at session creation.
 - **Python** — Verify the distribution and import namespace separately. Keep
   client, saved handle and session on the same sync or async path. Async clients
   need the async session method.
-- **Go** — Keep the `github.com/AgoraIO/agora-agents-go/v2` module path. The suffix is the
-  Go module major, not the API version, so do not invent a `/v3` path. A minor
-  version change under `/v2` can move calls to Platform. If a documented pin does not resolve, report it instead of guessing another. Preserve context propagation and check errors
+- **Go** — V3 releases use the `github.com/AgoraIO/agora-agents-go/v3` module path and V2
+  releases use `/v2`. Early V3 prereleases also used `/v2`, so older docs and samples can
+  show V3 code under that path. Confirm that the version resolves before changing imports. Preserve context propagation and check errors
   from both save and start before recording identifiers.
 
 ## Verify the cutover

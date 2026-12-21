@@ -35,8 +35,8 @@ upgrading, and pin the V2 release:
 
 - **TypeScript and Python** — Stay on major version 2, for example
   `npm install agora-agents@2` or `pip install "agora-agents<3"`. A bare install can resolve to a Platform release.
-- **Go** — V2 and Platform releases share the `/v2` module path, so the major version
-  does not protect you. Pin the exact version in `go.mod` and avoid `@latest`.
+- **Go** — Stay on the `/v2` module path with a tagged release. V3 releases use `/v3`. Avoid `/v2`
+  pseudo-versions from docs or samples, because early V3 prereleases used that path.
 
 Every language follows the same shape:
 

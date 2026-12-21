@@ -18,7 +18,7 @@ open the other version's page.
 | Names V3 or Platform | V3 |
 | New work, no version named, including phone agents | V3 |
 | Existing integration | The version its requests, lockfile and sample revision already use. If the user asks for another target, explain the mismatch before adapting code |
-| Needs a feature that V3 does not document | V2 if it documents the feature. Say why, and that V2 is the legacy API |
+| Needs a region or feature that V3 does not support | V2 if it documents support. Say why, and that V2 is the legacy API. Check mainland China, geofencing, selective attention locking and Studio pipeline IDs before choosing V3 |
 
 **Tell the user which version you chose.** Check the [release notes](https://docs.agora.io/en/ai/release-notes)
 for availability and limits. An SDK package or sample can lag behind the API, so
@@ -114,7 +114,10 @@ Check current values in the linked reference. The behaviors are what break integ
   ringing. Use [telephony state events](https://docs.agora.io/en/ai/reference/event-types).
 - **Compare status values as documented.** They are lowercase on V3 and uppercase
   on V2, so a copied V2 comparison never matches.
-- **Retry starts safely.** Send an `Idempotency-Key` and reuse it on retry. A key
+- **Started does not mean ready.** A start can return while the session is still
+  `starting`. Wait for `running` before speak, inject, interrupt or update, or handle
+  the conflict error.
+- **Retry starts safely.** V3 SDKs do not retry writes for you. Send an `Idempotency-Key` and reuse it on retry. A key
   conflict means the first start was accepted, so [list sessions](https://docs.agora.io/en/api-reference/api-ref/conversational-ai/list-sessions)
   to find it. After a timeout, look for the session before starting another.
   Retrying under a new name, as in V2, can start a second call.
@@ -156,8 +159,14 @@ spec or revision if needed. Never fill gaps with another version's examples.
 For Platform SDKs, check the installed package against the official
 [TypeScript](https://docs.agora.io/en/api-reference/api-ref/server-sdk/typescript),
 [Python](https://docs.agora.io/en/api-reference/api-ref/server-sdk/python) or
-[Go](https://docs.agora.io/en/api-reference/api-ref/server-sdk/go) reference. Use its install
-command. A bare install can resolve to a release that lacks V3 or an older V3 build.
+[Go](https://docs.agora.io/en/api-reference/api-ref/server-sdk/go) reference and the SDK's own
+README and changelog.
+
+- **Choose the release from the registry.** Prefer a published stable major version 3. A commit pin in
+  the docs or a sample can be older than the release. If only prereleases exist, say so.
+- **Check the default host.** Older V3 prereleases call a preview host. Compare the outgoing host
+  with the server URL in the REST reference. If they differ, use a newer release or set the
+  SDK's V3 base URL option.
 
 ### Find a matching sample
 
