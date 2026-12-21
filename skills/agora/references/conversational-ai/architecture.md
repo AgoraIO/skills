@@ -15,7 +15,7 @@ metadata:
 
 For V3, choose [telephony or RTC](api-versions.md#v3-transport-and-authentication) before designing the session lifecycle. The RTC client sequence below applies to V2.
 
-The endpoint and SDK examples below describe the existing join-based integration. For API migrations or preview, use [api-versions.md](api-versions.md) first; do not carry these example calls into a different resource model.
+The endpoint and SDK examples below describe the existing join-based integration. For Platform (V3) or API migrations, use [api-versions.md](api-versions.md) first; do not carry these example calls into a different resource model.
 
 For implementation details after the architecture is clear:
 

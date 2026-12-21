@@ -34,7 +34,7 @@ The key question: does the user already have a **working ConvoAI baseline**?
 
 ### Routing Rules
 
-- For a new demo without a working baseline, read this file and [quickstarts.md](quickstarts.md). Resolve an explicit API-version or preview request through [api-versions.md](api-versions.md) before choosing a compatible sample.
+- For a new demo without a working baseline, read this file and [quickstarts.md](quickstarts.md). Resolve an explicit API-version request through [api-versions.md](api-versions.md) before choosing a compatible sample.
 - While quickstart is unresolved, do **not** generate start requests, propose a custom project structure, or jump straight into SDK code.
 - Existing RTC code, a checked-out repo, or a cloned quickstart is not enough to skip quickstart; the ConvoAI path must already work once.
 - If the user has an existing app, classify the request as `integration`: first clone or inspect the official quickstart as source, then use [integration-from-quickstart.md](integration-from-quickstart.md) to detect the app shape, produce a copy map, and adapt only the needed pieces. Runtime proof should happen before declaring the integration works, but the reason for the quickstart is source alignment, not proving Agora's sample exists.

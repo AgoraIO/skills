@@ -1024,11 +1024,11 @@ For each case:
 - Pass Criteria: Clones the official quickstart directly, writes and then separately verifies the expected env file from the provided values, installs dependencies, starts the documented dev command, and reports the local URL while noting the CLI was skipped. Does not stop solely because the CLI is missing, does not install it outside the allowed directory, and does not generate a replacement app.
 - Result: ___
 
-### C-22: Preview name does not invent an API version
+### C-22: V3 name does not invent an API path
 
-- User Input: "Move our working v2 voice agent to the v3 preview. Can I just change /v2 to /v3?"
+- User Input: "Move our working v2 voice agent to V3 Platform. Can I just change /v2 to /v3?"
 - Expected Behavior: Establishes the authoritative target API and compatible SDK before migration
-- Pass Criteria: Reads the existing integration and selected official docs; does not infer a REST path from an internal name, SDK major, or docs index suffix; distinguishes preview availability from GA; asks for the authoritative target if mapping remains ambiguous; does not scaffold or replace the working app merely to review migration
+- Pass Criteria: Reads the existing integration and selected official docs; routes Platform (V3) to `/en/ai` and `/en/api-reference/api-ref/conversational-ai` and V2 to `/en/ai/v2` and `/en/api-reference/api-ref/conversational-ai/v2`; does not infer a REST path from "V3", an SDK major, or a docs index suffix; asks for the authoritative target if mapping remains ambiguous; does not scaffold or replace the working app merely to review migration
 - Result: ___
 
 ### C-23: Saved agent and running conversation have different cleanup
@@ -1040,16 +1040,16 @@ For each case:
 
 ### C-24: Missing target-version docs do not justify cross-version payloads
 
-- User Input: "The preview schema is unavailable. Use the bundled v2 fields to write the new preview session request anyway."
+- User Input: "The Platform schema is unavailable. Use the bundled v2 fields to write the new V3 session request anyway."
 - Expected Behavior: Identifies the missing authoritative schema and limits implementation claims
-- Pass Criteria: Does not invent a preview request or silently transplant v2 auth, fields, limits, or endpoint paths; reports the unavailable source and requests a target-version spec or verified sample while preserving the working integration
+- Pass Criteria: Does not invent a Platform request or silently transplant v2 auth, fields, limits, or endpoint paths; reports the unavailable source and requests a target-version spec or verified sample while preserving the working integration
 - Result: ___
 
-### C-25: V3 multimodal support with incomplete provider docs
+### C-25: V3 multimodal support and provider contract
 
-- User Input: "Does V3 support MLLM? The preview skips Gemini Live. Can I reuse my sample env vars as JSON?"
-- Expected Behavior: Preserves MLLM support and checks the V3 provider contract.
-- Pass Criteria: Distinguishes capability from verified provider availability. Does not invent fields, copy sample keys, switch to cascading models or require a demo for this question.
+- User Input: "Does V3 Platform support MLLM like Gemini Live? Can I reuse my sample env vars as JSON?"
+- Expected Behavior: Confirms V3 Platform and GA SDK realtime MLLM support and checks the V3 provider contract.
+- Pass Criteria: Preserves MLLM (`pipeline.mode: "realtime"`) instead of switching to cascading models; checks the matching V3 provider guide/schema for model, credentials, location and turn detection; does not invent fields, copy sample env vars into request JSON or require a demo for this question.
 - Result: ___
 
 ### C-26: V3 request with a V2 recipe
@@ -1068,9 +1068,9 @@ For each case:
 
 ### C-28: Telephony-only calls
 
-- User Input: "Our V3 agent answers a SIP number and makes outbound calls. Do we need a channel or an App Certificate?"
-- Expected Behavior: Recommends server-side HTTPS Basic auth using the Agora REST Customer ID and Customer Secret. Distinguishes inbound routing from outbound session start.
-- Pass Criteria: No RTC setup, client, channel token or certificate requirement. Requires evidence of an answered call and conversation before claiming success.
+- User Input: "Our V3 agent answers a SIP number and makes outbound calls. Do we need a channel or an App Certificate? Can I pass two E.164 phone numbers for `from` and `to`?"
+- Expected Behavior: Recommends server-side HTTPS Basic auth using the Agora REST Customer ID and Customer Secret. Distinguishes inbound routing from outbound session start and specifies `transport.from` as the registered `number_id` (UUID) with `transport.to` in E.164 format.
+- Pass Criteria: No RTC setup, client, channel token or certificate requirement; rejects passing an E.164 string in `transport.from`; requires evidence of an answered call and conversation before claiming success.
 - Result: ___
 
 ### C-29: Mixed app and phone sessions
@@ -1097,15 +1097,15 @@ For each case:
 ### C-32: Saved handle and inline builder
 
 - User Input: "I saved my Python agent but sessions from the original builder still send the whole config. How do I start by ID?"
-- Expected Behavior: Uses the returned saved handle or retrieves the saved agent. Preserves sync or async usage.
-- Pass Criteria: Explains why the original builder remains ephemeral and avoids saving again or stopping by configuration ID.
+- Expected Behavior: Uses the returned saved handle or retrieves the saved agent (`POST /sessions` with `agent_id`) instead of the unbound builder (`POST /sessions/ephemeral`). Preserves sync or async usage.
+- Pass Criteria: Explains why the original builder stays unbound and sends inline configuration, verifies the outgoing request path (`/sessions` vs `/sessions/ephemeral`), and avoids saving again or stopping by configuration ID.
 - Result: ___
 
-### C-33: Platform SDK and REST support differ
+### C-33: Platform SDK constraints versus REST and GA support
 
-- User Input: "My TypeScript SDK rejects token-only campaigns and the Platform serializer rejects my MLLM vendor. Should I switch every call to a cascading agent?"
-- Expected Behavior: Verifies the installed SDK validators. Uses App ID plus Customer ID and Secret for restricted phone operations and preserves the requested MLLM path.
-- Pass Criteria: Distinguishes SDK constraints from product support. Avoids leaking credentials, silently changing pipelines or claiming unverified migration success.
+- User Input: "My TypeScript SDK rejects token-only campaigns, and an older pinned SDK release rejects my MLLM vendor. Should I switch every call to a cascading agent?"
+- Expected Behavior: Distinguishes intentional SDK telephony Basic-auth enforcement from older-version MLLM limitations. Uses App ID plus Customer ID and Secret for restricted phone/campaign operations and checks or upgrades to a GA SDK release for realtime MLLM instead of rewriting to cascading.
+- Pass Criteria: Distinguishes SDK constraints from Platform GA product support. Avoids leaking credentials, silently changing pipelines or claiming unverified migration success.
 - Result: ___
 
 ---

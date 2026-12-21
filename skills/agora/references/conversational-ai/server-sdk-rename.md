@@ -13,7 +13,7 @@ metadata:
 
 # ConvoAI Server SDK — package rename migration
 
-> For a V2 to V3 upgrade, follow [SDK migration](sdk-migration.md) instead. The rename map below covers only V2.
+For a V2 to V3 upgrade, follow [SDK migration](sdk-migration.md) instead. The rename map below covers only V2.
 
 > **Opt-in only.** Load this file when workspace detection or the user shows outdated server SDK names. Default ConvoAI routing uses [server-sdks.md](server-sdks.md), [python-sdk.md](python-sdk.md), and [go-sdk.md](go-sdk.md) with current names.
 

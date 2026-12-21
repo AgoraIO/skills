@@ -17,7 +17,7 @@ For V2 → V3 upgrades, use [SDK migration](sdk-migration.md) before applying th
 
 > For V3, verify [transport and authentication](api-versions.md#v3-transport-and-authentication) in the installed SDK. The examples below follow the [V2 architecture](architecture.md).
 
-TypeScript, Go, and Python SDKs — convenience wrappers around the ConvoAI REST API. For any other backend language, call the REST API directly. Before using these examples, follow [API version selection](api-versions.md) to verify that the installed SDK supports the requested API track. Fetch its matching live schema; do not assume the default package release supports preview.
+TypeScript, Go, and Python SDKs — convenience wrappers around the ConvoAI REST API. For any other backend language, call the REST API directly. Before using these examples, follow [API version selection](api-versions.md) to verify that the installed SDK supports the requested API track (V3 Platform vs. V2) and fetch its matching live schema.
 
 ## TypeScript — `agora-agents`
 

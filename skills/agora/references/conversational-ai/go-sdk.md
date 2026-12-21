@@ -17,14 +17,14 @@ For V2 → V3 upgrades, use [SDK migration](sdk-migration.md) before applying th
 
 Go SDK for managing Agora Conversational AI agents from a server-side application. Wraps the ConvoAI REST API.
 
-**Module:** `github.com/AgoraIO/agora-agents-go`
+**Module:** `github.com/AgoraIO/agora-agents-go/v2`
 **Minimum Go version:** 1.21
 **Repo:** <https://github.com/AgoraIO/agora-agents-go>
 
 ## Installation
 
 ```bash
-go get github.com/AgoraIO/agora-agents-go
+go get github.com/AgoraIO/agora-agents-go/v2
 ```
 
 ## Quick Start
@@ -38,7 +38,7 @@ import (
     "log"
     "time"
 
-    "github.com/AgoraIO/agora-agents-go/agentkit"
+    "github.com/AgoraIO/agora-agents-go/v2/agentkit"
 )
 
 func main() {

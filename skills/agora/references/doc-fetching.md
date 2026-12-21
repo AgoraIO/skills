@@ -36,8 +36,10 @@ known markdown entry points directly:
 | RTM (Web/general) | <https://docs-md.agora.io/en/signaling/get-started/sdk-quickstart.md> |
 | RTM (iOS) | <https://docs-md.agora.io/en/signaling/get-started/sdk-quickstart?platform=ios.md> |
 | RTM (Android) | <https://docs-md.agora.io/en/signaling/get-started/sdk-quickstart?platform=android.md> |
-| ConvoAI Platform (V3) | <https://docs.agora.io/en/ai/platform> |
-| ConvoAI Voice Agent (V2) | <https://docs.agora.io/en/api-reference/api-ref/conversational-ai> |
+| ConvoAI Platform (V3) | <https://docs.agora.io/en/ai> |
+| ConvoAI Platform REST API (V3) | <https://docs.agora.io/en/api-reference/api-ref/conversational-ai> |
+| ConvoAI Voice Agent (V2) | <https://docs.agora.io/en/ai/v2> |
+| ConvoAI Voice Agent REST API (V2) | <https://docs.agora.io/en/api-reference/api-ref/conversational-ai/v2> |
 | Cloud Recording | <https://docs-md.agora.io/en/cloud-recording/get-started/getstarted.md> |
 | Server Gateway (C++) | <https://docs.agora.io/en/realtime-media/rtc-server-sdk/quickstart/linux-cpp.md> |
 | Server Gateway (Java) | <https://docs.agora.io/en/realtime-media/rtc-server-sdk/quickstart/linux-java.md> |

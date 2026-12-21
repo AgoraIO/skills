@@ -31,7 +31,7 @@ If the user already has a working baseline, exit this file and route back throug
 
 ### Official repo (Path A)
 
-Check [API compatibility](api-versions.md) before setup. The selected official revision determines commands, env mapping and provider options. If no V3 sample matches, report the gap. A working V2 demo cannot verify V3.
+Check [API compatibility](api-versions.md) before setup. The selected official revision determines commands, env mapping and provider options. If a checked-out revision still targets V2, switch to the matching V3 revision or report the gap. A working V2 demo cannot verify V3.
 
 Choose a compatible template by stack:
 
@@ -39,26 +39,18 @@ Choose a compatible template by stack:
   `https://github.com/AgoraIO-Conversational-AI/agent-quickstart-python`
 - Next.js baseline (`agent-quickstart-nextjs`) with pnpm, using
   `https://github.com/AgoraIO-Conversational-AI/agent-quickstart-nextjs`
-- Go baseline (`agent-quickstart-go`) with Makefile-based startup, using the official Go quickstart template for the `go` template family in Agora CLI.
+- Go baseline (`agent-quickstart-go`) with Makefile-based startup, using
+  `https://github.com/AgoraIO-Conversational-AI/agent-quickstart-go`
 
 Use this official sample as-is and only adapt documented fields once clone + runtime checks pass.
 
 ### Required env mapping by template
 
-Use template-specific env files/keys for the selected official template:
+Use template-specific env files/keys (verify against the cloned sample's `.env.example` or `env.local.example`):
 
-- Next.js quickstart (`agent-quickstart-nextjs`):
-  - write `.env.local`
-  - `AGORA_APP_ID` -> `NEXT_PUBLIC_AGORA_APP_ID`
-  - `AGORA_APP_CERTIFICATE` -> `NEXT_AGORA_APP_CERTIFICATE`
-- Python quickstart (`agent-quickstart-python`):
-  - write `server/.env`
-  - `AGORA_APP_ID` -> `APP_ID`
-  - `AGORA_APP_CERTIFICATE` -> `APP_CERTIFICATE`
-- Go quickstart (`agent-quickstart-go`):
-  - write `server-go/.env`
-  - `AGORA_APP_ID` -> `APP_ID`
-  - `AGORA_APP_CERTIFICATE` -> `APP_CERTIFICATE`
+- Next.js quickstart (`agent-quickstart-nextjs`): `.env.local` — `AGORA_APP_ID` -> `NEXT_PUBLIC_AGORA_APP_ID`, `AGORA_APP_CERTIFICATE` -> `NEXT_AGORA_APP_CERTIFICATE`
+- Python quickstart (`agent-quickstart-python`): `server/.env` — `AGORA_APP_ID`, `AGORA_APP_CERTIFICATE` (older V2 revisions used `APP_ID` / `APP_CERTIFICATE`)
+- Go quickstart (`agent-quickstart-go`): `server/.env` — `AGORA_APP_ID`, `AGORA_APP_CERTIFICATE` (older CLI templates used `server-go/.env` with `APP_ID` / `APP_CERTIFICATE`)
 
 The quickstart is the source of truth for code shape. The agent does not need to prove Agora's official quickstart works in the abstract before reading or adapting it. It does need runtime proof before claiming the user's environment, Agora project, and customized flow work end to end.
 
@@ -349,12 +341,12 @@ If no stack preference is provided, default to:
    3.2 Install and start with the selected sample's documented commands:
    - Python baseline: `bun install` then `bun run dev`
    - Node/TS baseline: run `pnpm install` then `pnpm dev` when pnpm is available; otherwise run the documented `npm install --package-lock=false` then `npm run dev` fallback when the sample supports npm. Never substitute `npx pnpm`, `pnpm exec`, or a direct framework command.
-   3.3 Ensure the expected env file is present:
-   - Python baseline: `server/.env` with `APP_ID` + `APP_CERTIFICATE`
+   3.3 Ensure the expected env file is present (verify against the sample's `.env.example`):
+   - Python baseline: `server/.env` with `AGORA_APP_ID` + `AGORA_APP_CERTIFICATE`
    - Node/TS baseline: `.env.local` with `NEXT_PUBLIC_AGORA_APP_ID` + `NEXT_AGORA_APP_CERTIFICATE`
-   - Go baseline: `server-go/.env` with `APP_ID` + `APP_CERTIFICATE`
+   - Go baseline: `server/.env` with `AGORA_APP_ID` + `AGORA_APP_CERTIFICATE`
      (`agora quickstart env write` is the default seeding path)
-     3.4 Do not rename the sample's env variables during first success
+   3.4 Do not rename the sample's env variables during first success
 4. Success gate
    4.1 App loads at the sample's documented local URL
    4.2 User can start a conversation from the UI
@@ -396,8 +388,8 @@ Keep the official sample's env names as the source of truth.
 Default (no vendor keys needed):
 
 ```bash
-APP_ID=
-APP_CERTIFICATE=
+AGORA_APP_ID=
+AGORA_APP_CERTIFICATE=
 PORT=8000
 ```
 
