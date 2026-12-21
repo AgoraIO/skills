@@ -204,6 +204,17 @@ Check current values in the linked reference. The behaviors are what break integ
 - For Java, PHP or another language without an SDK, call the Platform REST API using
   the authentication rules above. Do not use the V2 [auth flow](auth-flow.md).
 
+## V3 code requests
+
+- **New app** — Start from the Agora CLI and the official [V3 quickstart](quickstarts.md) by default.
+- **Documentation question or reference example**, such as a session start body — Answer from verified
+  references. Do not require the quickstart first. You may mention it as an option.
+- **Existing app on V2 or V3** — Inspect its dependencies and implementation, then give the V3 code from the
+  matching API and SDK sources. Do not send it through the quickstart. Coming from V2, follow the
+  [SDK migration checklist](sdk-migration.md).
+
+Do not claim runtime success without testing. See [quickstart scope](quickstarts.md#scope).
+
 ## Verify before generating code
 
 Use [live lookup](../doc-fetching.md) for the selected operation and its matching
@@ -225,6 +236,9 @@ README and changelog.
   | TypeScript | 3.0.0, stable, on the npm dist-tag `next` | `npm install agora-agents@3`, `pnpm add agora-agents@3` or `yarn add agora-agents@3`. Use `^3.0.0` in `package.json` | `agora-agents@2` |
   | Python | 3.0.0b1, a prerelease (tag `v3.0.0-beta.1`) | `pip install "agora-agents==3.0.0b1"` | `agora-agents>=2.21.0,<3` |
   | Go | 3.0.0, stable (tag `v3.0.0`) | `go get github.com/AgoraIO/agora-agents-go/v3@v3.0.0`, and import from `/v3` | `github.com/AgoraIO/agora-agents-go/v2` (2.21.0) |
+
+  There is no Android server SDK. The Android quickstart's backend is a Python server, so its 3.0.0b1 is the
+  Python prerelease: follow the Python row and the [Python SDK reference](https://docs.agora.io/en/api-reference/api-ref/server-sdk/python), and tell the user it is a prerelease.
 
 - **A plain install gives V2.** npm `latest` stays on 2.x until a maintainer promotes 3.x, so
   `npm install agora-agents` installs V2. Keep `@3` in every V3 install command until this skill says

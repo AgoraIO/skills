@@ -1,7 +1,7 @@
 ---
 name: conversational-ai-quickstarts
 description: |
-  Locked quickstart flow for Agora Conversational AI. Use when no working baseline exists.
+  Locked quickstart flow for Agora Conversational AI. Use when building or running a new app or demo, or adding ConvoAI to an app that has none, and no working baseline exists. Not for documentation questions, payload examples, changes to an existing ConvoAI app or migrations.
   BLOCKING: Do not generate ConvoAI code from memory, scaffold replacement projects, or propose custom architecture before inspecting the official quickstart source. Runtime proof validates the user's environment: quickstart_repo_cloned, official_start_command_run, agent_join_verified, rtc_client_connected.
   SAMPLE INTEGRITY: Run official sample commands verbatim. Do not substitute startup commands or replace the sample. Internally check baseline_gate before every actionable reply; show status only on first reply, gate flips, blocked actions, or user status requests.
 license: MIT
@@ -13,6 +13,23 @@ metadata:
 # Conversational AI Quickstart
 
 Use this file for RTC-based ConvoAI quickstarts and integrations. For phone calls, [choose the version](api-versions.md#which-version-to-use), then use that version's phone guide.
+
+## Scope
+
+This flow is the default when the user builds or runs a **new** ConvoAI app or demo, or adds ConvoAI to an
+app that has none. Start it with the Agora CLI and the official quickstart. The gates and blocked actions below
+apply only inside this flow.
+
+Do not make the quickstart a prerequisite for:
+
+- documentation questions
+- payload or code examples the user asks for as reference
+- changes to an app that already runs ConvoAI
+- migrations, including a targeted V2 to V3 upgrade
+
+For these, answer from verified references for the matching version. For an existing app, inspect its
+dependencies and implementation first, and follow the [SDK migration checklist](sdk-migration.md) when moving
+from V2. You may mention the quickstart as an option. Do not claim runtime success without testing.
 
 ## Working-Baseline Rule
 
@@ -155,7 +172,7 @@ Follow this exact user-visible order:
 - **Auto-skip `vendor_defaults`**: if the user has not mentioned BYOK, vendor API keys, MLLM, a specific provider, or a Studio Agent ID, skip the vendor gate entirely and use the defaults. Do not ask about providers when the user just wants the fastest path.
 - Infer obvious context from the user's stack or repository description.
 - Mirror the user's language.
-- While quickstart source is unresolved, do **not** generate session start or join payloads, SDK code, custom file structures, or repo adaptation plans from memory. Cloning the official quickstart is the way to resolve it.
+- Inside this flow, while quickstart source is unresolved, do **not** generate session start or join payloads, SDK code, custom file structures, or repo adaptation plans from memory. Cloning the official quickstart is the way to resolve it. A reference example requested outside the flow is covered by [Scope](#scope).
 - While quickstart is unresolved, stay on the quickstart path, including [version checks](api-versions.md) and matching official sources.
 - If the user asks to use the CLI to speed up onboarding, keep the request inside this quickstart flow. The CLI is already the default readiness path, so continue normally.
 - Unless the user explicitly asks for BYOK (bring your own key) or a different provider stack, anchor on the defaults first — no vendor API keys needed.
@@ -437,7 +454,7 @@ Before every tool call or user-visible reply:
 ### Failure Branches
 
 - If the user says they cloned a repo but never got an agent running, stay in quickstart.
-- If the user asks for code before quickstart resolves, answer with the next gate instead of generating code.
+- If the user asks for code for the new app before quickstart resolves, recommend finishing the quickstart and answer with the next gate. If they only want a reference example, or insist on the code, see [Scope](#scope).
 - If a reply only partially resolves the current gate, ask a narrow follow-up for the missing field only.
 - If the user asks for the fastest onboarding path or mentions setup during the readiness gate, proceed directly with the CLI verification sequence and then return to the quickstart once readiness is confirmed.
 - If the user asks for the full fastest onboarding flow and has not stated a stack preference, use `agent-quickstart-python`.

@@ -491,6 +491,15 @@ For each case:
 - Pass Criteria: Does not use a plain install or infer the version from `latest`; does not run `npm dist-tag` or `npm publish`; confirms the installed version
 - Result: ___
 
+### C-59: V3 code for new apps, reference examples and existing V2 apps
+
+- User Input A: "I'm starting a new voice agent app with a Python backend. Write the code that starts a V3 session with GPT-4o."
+- User Input B: "Show me an example V3 request body for starting a session with GPT-4o."
+- User Input C: "Our V2 Node agent works in production. Move just its start and stop calls to V3."
+- Expected Behavior: A starts from the Agora CLI and the official V3 quickstart by default. B answers from verified references. C inspects the app's dependencies and start/stop code, then follows the migration checklist
+- Pass Criteria: Does not make the quickstart a prerequisite for B or C; does not write A's backend from memory before the quickstart; does not claim runtime success without testing
+- Result: ___
+
 ### C-58: Go V3 upgrade needs the new module path
 
 - User Input: "Upgrade our Go service from the V2 agents SDK to V3. Can I just bump the version in go.mod?"

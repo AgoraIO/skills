@@ -139,8 +139,13 @@ at `v2` during the transition so that older CLIs keep their behavior. Choose the
 [the version rules](../conversational-ai/api-versions.md#which-version-to-use) and always name the branch.
 
 **Check the branch contents for consistency.** Before scaffolding a new app, read the chosen branch's pinned SDK and
-README. `v2` should pin a 2.x SDK. `v3` should pin a 3.x SDK, or an SDK commit until the quickstarts move to the
-published releases. If a branch pins the other major, report it instead of switching branches.
+README. `v2` should pin a 2.x SDK. Until a repo's readiness notice, `v3` may pin an SDK commit you can trace
+to the SDK's V3 work, such as a commit on `release/v3-platform` or another V3 branch. A commit you cannot trace
+there is not evidence of V3 compatibility, so report it. After the notice, the repo
+must pin the [published V3 release](../conversational-ai/api-versions.md#verify-before-generating-code)
+(Python `3.0.0b1`, Go `v3.0.0`, TypeScript `^3.0.0`). Treat a commit pin then, and on `main` at any time, as an
+exception that needs confirmation from the repo owner. If a branch pins the other major, report it instead of
+switching branches.
 This check never decides which branch to use, and never infers or changes the version of an existing app.
 
 **Check the installed CLI.** Run `agora init --help` and `agora quickstart create --help`, then use the first form
