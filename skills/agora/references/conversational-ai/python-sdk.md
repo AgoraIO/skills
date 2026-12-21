@@ -17,10 +17,10 @@ metadata:
 > **Version: V2 only.** For V3, use [API versions](api-versions.md). To upgrade an existing V2 integration, use [SDK migration](sdk-migration.md).
 
 **Package:** `agora-agents` on PyPI. The import name is `agora_agent`.
-**Examples and vendor options:** <https://github.com/AgoraIO/agora-agents-python>
+**Examples and vendor options:** <https://github.com/AgoraIO/agora-agents-python/tree/release/v2.x>
 
 Read the README at the installed version before writing code. Keep a V2 project
-on `agora-agents<3`. Later majors target Platform. Auth modes, session states and shared gotchas are in
+on `agora-agents<3`. Later majors, including their betas, target Platform. Auth modes, session states and shared gotchas are in
 [server-sdks.md](server-sdks.md).
 
 ## Sync vs Async

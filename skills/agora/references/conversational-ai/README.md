@@ -6,8 +6,9 @@ does not name one. Tell the user which version you chose. Answer documentation a
 reviews directly without running a demo. For implementation, select the matching
 API and official guide or sample before applying any examples below.
 
-**Platform (V3)** is the default for new work and uses the [session lifecycle and SDK references](api-versions.md).
-The bundled join-based backend, auth and architecture examples describe **V2**, the legacy API. Use them only for matching integrations. For either version,
+**Platform (V3)** is the default for new global apps and uses the [session lifecycle and SDK references](api-versions.md).
+The bundled join-based backend, auth and architecture examples describe **V2**, which is still maintained. Use them for V2 apps, V2 recipes and [CN projects](api-versions.md#global-and-cn-projects). Do not
+push a V2 app to upgrade. For either version,
 keep privileged credentials on the server and verify current provider settings,
 webhook schemas and operation details via [live lookup](../doc-fetching.md).
 
@@ -93,6 +94,7 @@ For test setup and mocking patterns, see [references/testing-guidance/README.md]
 |---|---|
 | Version choice, auth, lifecycle, gotchas, MLLM | [api-versions.md](api-versions.md) |
 | Upgrade a V2 server SDK integration | [sdk-migration.md](sdk-migration.md) |
+| CN projects, recipes, or staying on V2 | [Which version to use](api-versions.md#which-version-to-use) |
 | Find a V3 sample | [Find a matching sample](api-versions.md#find-a-matching-sample) |
 | Phone numbers, inbound, outbound, campaigns | [Telephony only](api-versions.md#telephony-only) |
 | Webhooks, custom LLM, MCP, languages without an SDK | [Webhooks, tools and custom LLM](api-versions.md#webhooks-tools-and-custom-llm) |

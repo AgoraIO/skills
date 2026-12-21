@@ -57,6 +57,7 @@ Initial scan scope:
 | `.env`, `.env.local`, `.env.example`                                  | Existing env naming conventions                                                                                                                     |
 | `agora-rtc-sdk-ng`, `agora-rtm`, `agora-rtm-sdk`, `agora-token`, `agora-rtc-react` | Existing Agora RTC/RTM/token wiring |
 | `agora-agents`, `agora-agent-server-sdk`, `agora-agents-go`, `agora-agent-client-toolkit` | Existing ConvoAI. Read the lockfile version and the actual start call to find the [API version](api-versions.md) |
+| `.agora/engine.json`, `.agora/project.json` | Recorded engine version and Console region. Check them against the code |
 | Requests to `/join` or Platform session endpoints | Existing direct REST ConvoAI and its version |
 | `vercel.json`, `netlify.toml`, `Dockerfile`, `fly.toml`               | Deployment hints only                                                                                                                               |
 

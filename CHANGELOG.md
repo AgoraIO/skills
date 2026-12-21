@@ -10,14 +10,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - Conversational AI Platform (V3) general availability guidance for sessions, telephony, MLLM and migration, including a V2 server SDK migration checklist, version checks for samples and SDKs, and separate V2 maintenance guidance.
 - ConvoAI version selection rules for requests that name no version, V3 gotchas, a V3 task index, and steps for finding a sample on a non-default branch.
-- V3 assertions in the ConvoAI testing guidance, and eval cases C-34 to C-49.
+- V3 assertions in the ConvoAI testing guidance, and eval cases C-34 to C-54.
+- Guidance for running V2 and V3 side by side: how the Console region, existing apps, recipes and saved CLI defaults decide the version.
+- CN project guidance: V2 API and SDK, the CN area setting and provider checks.
+- CLI engine version selection, `.agora/engine.json`, JSON fields and `ENGINE_VERSION_*` errors, used only when the installed CLI supports them, with eval cases CLI-37 to CLI-42.
 - Validator checks for broken anchors, unlinked files and missing ConvoAI version labels, plus a warning for terms that go out of date.
 
 ### Changed
 
 - ConvoAI server SDK, client toolkit, UI kit, sample and Studio references now keep gotchas inline and link to versioned READMEs and docs for code and parameters. Each states its API version support.
 - Quickstart guidance reads env names, commands and runtimes from the selected clone instead of listing them.
-- New ConvoAI work defaults to V3 when the user names no version. Existing V2 integrations stay on V2.
+- New global ConvoAI apps default to V3 when the user names no version. CN projects, existing V2 apps and V2 recipes stay on V2.
+- V2 is described as maintained, with no announced end date. Migration comes up only when the user asks or needs it.
+- V2 SDK references link to the `release/v2.x` branches. Python V3 setup pins the published beta.
 - ConvoAI links follow the new docs layout: Platform at `/en/ai`, legacy V2 at `/en/ai/v2`.
 - V2 SDK guidance pins V2 releases, because a bare install can resolve to a Platform release.
 - Integration work continues after showing the copy map when the user has already asked for the change.

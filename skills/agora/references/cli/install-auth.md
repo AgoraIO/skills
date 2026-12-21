@@ -109,11 +109,14 @@ Check the session with `agora whoami` or `agora auth status`. Sign out with `ago
 
 Resolve the region independently of source support. Login without `--region` defaults to `global` and discards the previous project context.
 
-1. If `.agora/project.json` records a non-empty `region`, append `--region <region>` to the selected command. Valid values are `global` and `cn`. Never pass `--region ""`.
-2. Otherwise, preserve a prior session's `data.region` from `agora auth status --json` with the same flag.
-3. If neither provides a region, omit `--region`.
+1. If the user says their project is in the CN Console, use `--region cn`. The user's location or language is not enough.
+2. If `.agora/project.json` records a non-empty `region`, append `--region <region>` to the selected command. Valid values are `global` and `cn`. Never pass `--region ""`.
+3. Otherwise, preserve a prior session's `data.region` from `agora auth status --json` with the same flag.
+4. If none of these provides a region, omit `--region`.
 
-Never prompt the user to choose a region. On `PROJECT_REGION_MISMATCH`, retry the selected login command with the region from the CLI's suggested command. Preserve the source decision and any `--no-browser` flag.
+The login region also limits [which ConvoAI version is available](../conversational-ai/api-versions.md#global-and-cn-projects).
+
+Never prompt the user to choose a region for login. On `PROJECT_REGION_MISMATCH`, retry the selected login command with the region from the CLI's suggested command. Preserve the source decision and any `--no-browser` flag.
 
 For agents, use `agora auth status --json`. Unauthenticated status is still a recoverable auth state; the JSON error envelope uses exit code `3` with `AUTH_UNAUTHENTICATED`.
 
@@ -176,4 +179,4 @@ The CLI stores config, session, logs, and current-project context under the Agor
 - Do not claim the preview package is still the recommended install target.
 - Use `agora` for an installed CLI. Use `./agora` only when running a local binary built from the CLI repository.
 - Do not present npm `agoraio-cli` as an install or upgrade channel.
-- Do not ask the user which region they want; resolve it from state.
+- Do not ask the user which login region they want; resolve it from state.

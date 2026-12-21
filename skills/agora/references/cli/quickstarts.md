@@ -97,6 +97,12 @@ In `--json`, `--yes`, CI, or non-TTY runs, pass exactly one of `--template` or `
 
 Recipe detail comes from the versioned official API at `recipes.agora.io`. The API returns only official recipes. A recipe can be listed and shown without being CLI-initializable: when its detail omits `cli.env`, `init --recipe` stops before project creation or cloning with `RECIPE_INIT_UNSUPPORTED`. Do not guess env paths or credential keys; follow the recipe document manually or choose a supported recipe.
 
+Recipes can target V2. Keep each one on [the version its code uses](../conversational-ai/api-versions.md#recipes), and do not pass an engine version with `--recipe`. If `AGORA_ENGINE_VERSION` is set, clear it for that command:
+
+```bash
+env -u AGORA_ENGINE_VERSION agora init my-tool-agent --recipe tool-calling --project <project> --json
+```
+
 ```bash
 agora quickstart list
 agora quickstart list --details
@@ -124,9 +130,73 @@ Typed clone failures:
 | `QUICKSTART_REF_INVALID` | Pass a valid `--ref` (no leading `-`) |
 | `QUICKSTART_REPO_OVERRIDE_INVALID` | Fix or unset `AGORA_QUICKSTART_<TEMPLATE>_REPO_URL` |
 
+### Engine version (V2 or V3)
+
+Newer CLI builds can choose the Conversational AI version for a new quickstart. Run
+`agora init --help` first. If it does not list `--engine-version`, do not pass that flag. Use
+[`--ref`](#clone-a-specific-branch-or-tag) with `v2` or the V3 ref instead. Do not require an upgrade.
+
+**Let the CLI choose.** It uses V2 for a CN login, follows the user's saved default, and otherwise uses V3.
+Omit the flag, then tell the user the `engineVersion` it returned:
+
+```bash
+agora init my-agent --template nextjs --project <project> --json
+```
+
+Pass a version only when the user asks for one, or when [the version rules](../conversational-ai/api-versions.md#which-version-to-use) call for a different one, such as a feature that only V2 supports:
+
+```bash
+agora init my-agent --template nextjs --engine-version 3 --project <project> --json
+agora init my-v2-agent --template nextjs --engine-version 2 --project <project> --json
+```
+
+> ⚠️ **A V3 selection can clone V2 code.** The CLI maps V3 to `main` without checking what `main`
+> contains, and still records V3. Before cloning, check whether `main` pins a V3 SDK. If it does not,
+> use `--ref v3` for V3 apps. After cloning, compare the pinned SDK with `engineVersion`.
+>
+> ```bash
+> agora init my-agent --template nextjs --ref v3 --project <project> --json
+> ```
+>
+> `--ref v3` selects V3 by itself, but conflicts with `AGORA_ENGINE_VERSION=2`.
+
+How the CLI chooses:
+
+- **Order** — `--engine-version`, then `AGORA_ENGINE_VERSION`, then a `--ref` of `v2`, `v3` or `main`, then the
+  saved default, then V3. For a CN login or project, the default is always V2 and V3 is rejected.
+  Without a login the CLI assumes global, so pass `--engine-version 2` for a project you know is CN.
+- **Prompt** — The first interactive global `init` offers V3 (Enter accepts) or V2 and remembers the answer.
+  `--json`, CI and other non-interactive runs never prompt.
+- **Saved default** — A successful `init` without an explicit choice saves the version it used, even with `--json`.
+  It may therefore come from an earlier run, so mention it when it decides the version. Read it with `agora config get --json`. Passing a version or `--ref` leaves the default unchanged.
+- **Scenario** — `--scenario` is separate from the version. V3 supports `voice-agent` and `platform`. Platform needs V3.
+- **Limits** — The selector does not apply to recipes or the `video-call` scenario. Direct `agora convoai` management
+  commands, where available, are V3 only and unavailable for CN. V2 keeps its login, project, env and quickstart commands.
+
+Change the default for future global quickstarts only if the user asks. Use one of these:
+
+```bash
+agora config update --engine-version 2
+agora config update --engine-version 3
+agora config update --engine-version auto
+```
+
+**Existing apps keep their version.** The CLI records it in the app's `.agora/engine.json`, not in the
+Agora project, and reuses it for env writes. Env writes, flags and defaults never migrate code, and neither does editing that file.
+If the file is missing, `quickstart env write` still updates credentials, returns an empty `engineVersion`
+and does not create the file. To find the app's version, read the start call instead of guessing from the SDK dependency alone.
+
+| Code | What to do |
+|---|---|
+| `ENGINE_VERSION_INVALID` | Use `2` or `3`. `auto` is valid only for the saved default. If `.agora/engine.json` is damaged, restore its recorded values |
+| `ENGINE_VERSION_CONFLICT` | The flag disagrees with the ref, scenario or recorded version. Keep the app's version, or create a separate app |
+| `ENGINE_VERSION_UNSUPPORTED` | The version is unavailable for this region, scenario, recipe or command. Explain which, and let the user choose |
+
+Never retry one of these errors with another version or region unless the user agrees.
+
 ### Clone a specific branch or tag
 
-`agora init` clones the template's default ref. To use a specific branch or pinned tag, check that `agora quickstart create --help` lists `--ref`, then:
+Without a version selector or `--ref`, the CLI clones the template's default ref. To use a specific branch or pinned tag, check that `agora quickstart create --help` lists `--ref` (newer builds also accept it on `agora init`), then:
 
 ```bash
 agora quickstart create my-demo --template python --ref <branch-or-tag> --project <project>
@@ -175,6 +245,7 @@ Use [env.md](env.md) for generic `agora project env` and `agora project env writ
 - Complete [CLI readiness](README.md#cli-readiness-agents) before `init` or env writes.
 - Prefer `agora init <name> --template <template> --json` for one-shot onboarding.
 - Pass exactly one of `--template` or `--recipe` in agent, CI, and `--json` init runs.
+- For Conversational AI templates, let the CLI choose the [engine version](#engine-version-v2-or-v3) unless the user asks for one, and report its choice. For V3, check that `main` holds V3 code first.
 - Prefer `agora quickstart env write ... --json` when seeding or re-syncing official quickstart repos.
 - Do not substitute manual `git clone` while the CLI works. Use it only when `init` / `quickstart create` fails with a documented error code and recovery is exhausted, or when the CLI is missing and cannot be installed within the approved scope. `quickstart create --template-only` is the supported unauthenticated clone path.
 - Use `agora project doctor --json` after binding to check control-plane readiness, but do not treat it as proof that the sample can run end to end.

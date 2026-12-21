@@ -1,6 +1,8 @@
 # Migrating a ConvoAI server SDK from V2 to Platform
 
-Use this checklist for an existing integration. For a package rename within V2,
+Use this checklist when the user wants to move an existing integration to V3. V2 is
+[still maintained](api-versions.md#both-versions-are-maintained), so upgrading is optional, and it is
+[unavailable for CN projects](api-versions.md#global-and-cn-projects). For a package rename within V2,
 use [the rename map](server-sdk-rename.md) instead. A rename alone preserves the
 old lifecycle. For direct REST integrations use [API versions](api-versions.md).
 
@@ -67,7 +69,9 @@ the saved handle and pass caller-specific values at session creation.
 
 - **TypeScript** — Check the package's exported client and builder types. Await
   save and start separately. Keep the session object for subsequent operations.
-- **Python** — Verify the distribution and import namespace separately. Keep
+- **Python** — V3 can be a beta while V2 is the stable release. Pin the
+  [exact beta](api-versions.md#verify-before-generating-code), because a normal upgrade stays on V2.
+  Verify the distribution and import namespace separately. Keep
   client, saved handle and session on the same sync or async path. Async clients
   need the async session method.
 - **Go** — V3 releases use the `github.com/AgoraIO/agora-agents-go/v3` module path and V2

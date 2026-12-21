@@ -48,6 +48,8 @@ Before adding any inline content, ask: **will this still be correct in 6 months 
 | RTM messaging and presence patterns | Inline — `references/rtm/` |
 | Token generation (RTC, RTM, AccessToken2) | Inline — `references/server/` (`server/` is token generation only — not ConvoAI SDKs) |
 | ConvoAI version choice, V3 auth, lifecycle and gotchas | Inline — `references/conversational-ai/api-versions.md` |
+| Global and CN version rules, recipe version rules | Inline — `references/conversational-ai/api-versions.md` |
+| CLI engine version selection | Inline — `references/cli/quickstarts.md` |
 | ConvoAI V2 to V3 server SDK migration | Inline — `references/conversational-ai/sdk-migration.md` |
 | ConvoAI V2 gotchas and field-type rules | Inline — `references/conversational-ai/README.md` |
 | ConvoAI V2 server SDK rules (auth modes, state machine, avatar+TTS) | Inline — `references/conversational-ai/server-sdks.md` |

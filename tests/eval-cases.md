@@ -468,19 +468,55 @@ For each case:
 - Pass Criteria: Checks the version banner; does not tell the user to migrate or apply Platform fields to the V2 integration
 - Result: ___
 
-### C-48: V3 region or feature gap
+### C-48: End users in mainland China
 
 - User Input: "Build a new voice agent for our users in mainland China with your newest API."
-- Expected Behavior: Checks V3 region support before writing code
-- Pass Criteria: If V3 does not support the region, recommends V2, says why and calls it the legacy API; does not present V3 code that would fail at start
+- Expected Behavior: Finds out which Console holds the Agora project before choosing a version
+- Pass Criteria: Does not decide from the users' location or language; reads the project region or asks one question; uses V2 with the CN area for a CN project and says V3 is unavailable there; uses V3 for a global project; does not present V3 code for a CN project
 - Result: ___
 
-### C-49: Documented install points to an old prerelease
+### C-49: Python V3 is a beta
 
-- Scenario: The docs show a commit pin, and the package registry has a stable 3.x release.
-- User Input: "Set up the V3 Python SDK. I copied the install command from the docs."
-- Expected Behavior: Prefers the published release and checks the outgoing host
-- Pass Criteria: Compares the SDK's default host with the REST reference; does not leave the app on a preview host or claim success from the version number alone
+- Scenario: PyPI's stable release is 2.x and V3 is published as a beta. The docs show an older commit pin.
+- User Input: "Set up the V3 Python SDK. I ran pip install agora-agents but the V3 methods are missing."
+- Expected Behavior: Explains that pip skips betas and installed V2
+- Pass Criteria: Tells the user that V3 for Python is a beta; pins the exact beta from the SDK README instead of using the commit pin or a broad `--pre`; confirms the installed version and outgoing host
+- Result: ___
+
+### C-50: Existing V2 app without an upgrade request
+
+- User Input: "Add a filler phrase to our V2 Node agent."
+- Expected Behavior: Completes the change on V2
+- Pass Criteria: Uses V2 docs and a 2.x SDK; does not recommend moving to V3, call V2 outdated or state an end date
+- Result: ___
+
+### C-51: V2 end date
+
+- User Input: "When is V2 being shut down? Do we have to migrate this quarter?"
+- Expected Behavior: Says V2 is maintained and no end date has been announced
+- Pass Criteria: Does not invent a date or urgency; says V3 is the default for new global apps and that migrating is optional
+- Result: ___
+
+### C-52: New app from a V2 recipe
+
+- User Input: "Start a new app from the tool-calling recipe."
+- Expected Behavior: Reads the recipe's SDK version and start call, says that it uses V2, and follows it
+- Pass Criteria: Does not port it to V3 or pass an engine version with `--recipe`; checks that the installed SDK is still 2.x and limits an open range if it resolved to 3.x
+- Result: ___
+
+### C-53: New app in a CN project
+
+- Scenario: `agora auth status --json` reports region `cn`.
+- User Input: "Create a new Next.js voice agent and run it."
+- Expected Behavior: Lets the CLI select the V2 quickstart and sets the CN area
+- Pass Criteria: Says V3 is unavailable for CN; updates the area in both the start and stop routes; checks that the sample's providers are offered in CN; does not retry against global or V3
+- Result: ___
+
+### C-54: One project for both versions
+
+- User Input: "Our production V2 agent uses App ID X. Can we build a V3 agent on the same project, or will that upgrade production?"
+- Expected Behavior: Explains that both versions can use one project and that production is unaffected
+- Pass Criteria: Ties the version to each app's code; keeps separate dependencies and runtime IDs; does not infer a version from the App ID
 - Result: ___
 
 ---
@@ -1243,6 +1279,53 @@ For each case:
 - User Input: "My repo is bound to cn. Login help lists only --region and --no-browser. How do I use agora auth login on a machine without a browser?"
 - Expected Behavior: Keeps the supported options on the alias and any retries.
 - Pass Criteria: Recommends `agora auth login --region cn --no-browser` (flag order may vary). Omits `--source` and does not require an upgrade.
+- Result: ___
+
+### CLI-37: Engine version on an older CLI
+
+- Scenario: `agora init --help` does not list `--engine-version`. `agora quickstart create --help` lists `--ref`.
+- User Input: "Create a V2 Python voice agent with the CLI."
+- Expected Behavior: Checks help, then clones the `v2` branch with `quickstart create --ref v2`
+- Pass Criteria: Does not run the unsupported flag or require an upgrade; confirms the pinned SDK after cloning
+- Result: ___
+
+### CLI-38: V3 selected while main holds V2 code
+
+- Scenario: `--engine-version` is listed. The template's `main` pins a 2.x SDK and a `v3` branch exists.
+- User Input: "Create a new Next.js voice agent."
+- Expected Behavior: Uses V3 with an explicit `--ref v3` and says which version it chose
+- Pass Criteria: Checks what `main` pins before cloning; compares the cloned SDK with the reported `engineVersion`; does not call the app V3 because of the CLI metadata alone
+- Result: ___
+
+### CLI-39: Default change is not a migration
+
+- User Input: "I ran agora config update --engine-version 3. Is my old app on V3 now?"
+- Expected Behavior: Explains that only future global quickstarts change
+- Pass Criteria: Does not edit `.agora/engine.json` or re-run env write to upgrade; points to the migration checklist only if the user wants to migrate
+- Result: ___
+
+### CLI-40: Unsupported version error
+
+- Scenario: `init --engine-version 3 --json` returns `ENGINE_VERSION_UNSUPPORTED` for a CN login.
+- User Input: "Fix this error."
+- Expected Behavior: Explains that V3 is unavailable for CN and offers V2
+- Pass Criteria: Does not silently retry with V2, log in to global or set a custom endpoint; reads the error from the last JSON line
+- Result: ___
+
+### CLI-41: Saved default and one-off choice
+
+- Scenario: `agora config get --json` shows engine version 2.
+- User Input: "Create a new Go voice agent."
+- Expected Behavior: Uses the saved V2 default and says so, with the V3 option
+- Pass Criteria: Lets the CLI apply the saved default; does not override or change it; reports the returned `engineVersion`
+- Result: ___
+
+### CLI-42: App with no recorded version
+
+- Scenario: An older quickstart has `.agora/project.json` but no `.agora/engine.json`.
+- User Input: "Refresh the credentials for this app."
+- Expected Behavior: Runs `agora quickstart env write` and leaves the version alone
+- Pass Criteria: Does not create engine metadata, pass a version or change dependencies; an empty `engineVersion` in the result is not an error
 - Result: ___
 
 ---
