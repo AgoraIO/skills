@@ -57,8 +57,9 @@ For a CN project:
   Agora for a supported CN setup.
 - **Do not bypass the stop.** Never log in to the other region, use a global project, clone manually or edit a
   sample's area or providers to get past it.
-- **Existing CN apps stay as they are.** They run on v2 with the CN area and CN providers. Keep that configuration and
-  check changes against `docs/guides/regional-routing.md` in the [v2 SDK repo](server-sdks.md#get-current-code-from-the-sdk).
+- **Leave existing CN apps untouched.** Do not change their files, dependencies or region settings. The CLI does not
+  validate or support reconfiguring them. If the user asks for a change, use `docs/guides/regional-routing.md` in the
+  [v2 SDK repo](server-sdks.md#get-current-code-from-the-sdk), and say that the change is unverified.
 - Never retry a failed CN request against global or v3.
 
 ### Recipes
@@ -219,8 +220,8 @@ For Platform SDKs, check the installed package against the official
 README and changelog.
 
 - **Choose the release from the registry, per language.** The SDKs can be at different stages. Python
-  3.0.0b1 is a v3 prerelease, not a stable release. Prefer a stable 3.x. If only a beta exists, tell the user
-  and pin the exact version from the SDK README. A commit pin in the docs or a sample can be older.
+  3.0.0b1 is a v3 prerelease, not a stable release. Prefer a stable 3.x. If only a beta exists, pin the exact version from the SDK
+  README, and tell the user briefly that it is a prerelease whenever you recommend or install it. A commit pin in the docs or a sample can be older.
 - **A plain `pip install agora-agents` skips betas** and installs V2 without an error. Confirm the
   installed version before writing V3 code. Avoid `--pre`, which also applies to other packages.
 - **Check the default host.** Older V3 prereleases call a preview host. Compare the outgoing host
@@ -233,7 +234,7 @@ Official quickstart repos can keep different API versions on different branches,
 and the default branch can change version. Before cloning:
 
 1. List the repo's branches and tags, for example with `git ls-remote --heads <repo>`. The official
-   quickstarts keep v3 on `main` and v2 on `v2`. Until `main` pins a 3.x SDK, v3 is on the `v3` branch.
+   quickstarts keep v3 on `main` and v2 on `v2`. Until `main` pins a 3.x SDK and its README describes the v3 setup, v3 is on the `v3` branch.
    GitHub's default branch does not indicate the recommended version.
 2. Read the README at the candidate ref. Check its API version and any limits it lists.
    One ref can hold several apps with separate dependencies and env files, such as an

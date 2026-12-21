@@ -137,8 +137,10 @@ Each official quickstart repo holds both versions: v3 on `main` and maintained v
 older CLIs keep their behavior. Choose the version with [the version rules](../conversational-ai/api-versions.md#which-version-to-use)
 and always select it explicitly.
 
-**Check the branch contents first.** Read the SDK pinned on `main`. Until it is a 3.x SDK, v3 is still on
-the `v3` branch, so use `v3` wherever these commands say `main`.
+**Check the branch contents first.** Before scaffolding a new app, read `main`'s pinned SDK, README and layout. Until
+it pins a 3.x SDK and its README describes the v3 setup, v3 is still on the `v3` branch, so use `v3` wherever these
+commands say `main`. A version bump alone does not make a branch ready. This check chooses a new scaffold only.
+Never use it to infer or change the version of an existing app.
 
 **Check the installed CLI.** Run `agora init --help` and `agora quickstart create --help`, then use the first form that is listed.
 

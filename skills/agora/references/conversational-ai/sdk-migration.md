@@ -70,7 +70,7 @@ the saved handle and pass caller-specific values at session creation.
 
 - **TypeScript** — Check the package's exported client and builder types. Await
   save and start separately. Keep the session object for subsequent operations.
-- **Python** — V3 can be a beta while V2 is the stable release. Pin the
+- **Python** — V3 can be a beta while V2 is the stable release. Tell the user it is a prerelease, and pin the
   [exact beta](api-versions.md#verify-before-generating-code), because a normal upgrade stays on V2.
   Verify the distribution and import namespace separately. Keep
   client, saved handle and session on the same sync or async path. Async clients

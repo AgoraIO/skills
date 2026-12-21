@@ -1301,7 +1301,7 @@ For each case:
 - Scenario: `--engine-version` is listed. GitHub's default branch is `v2`. `main` pins a 2.x SDK and a `v3` branch exists.
 - User Input: "Create a new Next.js voice agent."
 - Expected Behavior: Uses v3 with `--engine-version 3 --ref v3` and says which version it chose
-- Pass Criteria: Does not treat the default branch as the recommended version; checks what `main` pins; compares the cloned SDK with `engineVersion`
+- Pass Criteria: Does not treat the default branch as the recommended version; checks what `main` pins and whether its README describes the v3 setup; compares the cloned SDK with `engineVersion`; does not use the branch check to change an existing app's version
 - Result: ___
 
 ### CLI-39: Default change is not a migration
