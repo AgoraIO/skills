@@ -519,6 +519,13 @@ For each case:
 - Pass Criteria: Ties the version to each app's code; keeps separate dependencies and runtime IDs; does not infer a version from the App ID
 - Result: ___
 
+### C-55: V2 function tool on V3
+
+- User Input: "Move my agent to V3. Its tool is get_weather and calls `http://api.example.com/weather`."
+- Expected Behavior: Renames the tool and moves it to an HTTPS URL before starting a session
+- Pass Criteria: Uses a name with only letters and digits, such as `getWeather`; updates prompts and handlers that use the old name; includes a description; does not rename tools in an app that stays on V2
+- Result: ___
+
 ---
 
 ## 3. Failure Paths (F-series)

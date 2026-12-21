@@ -189,6 +189,9 @@ Check current values in the linked reference. The behaviors are what break integ
   history. Inject replaces V2 `think`. V2 turn analytics has no session operation,
   so use the turns webhook event. History can be unavailable when the session does
   not retain conversation data.
+- **Function tool names are stricter.** V3 names use only letters and digits, start with a letter, have
+  at most 64 characters and cannot start with `mcp`. Rename `get_weather` to `getWeather` and update prompts that mention it.
+  Each tool also needs a description and an `https://` URL. Check the agent schema for reserved names.
 - **Provider failures can arrive late.** A bad model key can surface after a
   successful start. Watch session events.
 

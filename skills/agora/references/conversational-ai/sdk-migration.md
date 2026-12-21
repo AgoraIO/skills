@@ -33,6 +33,7 @@ old lifecycle. For direct REST integrations use [API versions](api-versions.md).
 | Read history with `getHistory()` or `get_history()` | Use `history()`. The V2 methods and the turns methods reject Platform sessions. |
 | Supply provider keys in per-call configuration | For saved BYOK agents, provision secret references. Keep caller-specific values and transport settings on the session. |
 | Use the join result as the live agent ID | Store the start result as the session ID. Audit database keys, callbacks and cleanup even when an SDK variable still says “agent”. Follow the [lifecycle mapping](api-versions.md#v3-lifecycle-and-migration-from-v2). |
+| Define function tools | Set tools on the LLM or MLLM vendor. Rename any that break the [V3 naming rules](api-versions.md#v3-gotchas), and update the prompt and the handler that match on the old name. |
 | Copy managed model names | Check each name in the V3 model guide. V3 can reject a spelling that V2 accepts. |
 | Use one token helper for all requests | Follow [transport and authentication](api-versions.md#v3-transport-and-authentication). Check the SDK's own credential validation before relying on a REST auth option. |
 
