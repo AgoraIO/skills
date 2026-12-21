@@ -11,39 +11,44 @@ old lifecycle. For direct REST integrations use [API versions](api-versions.md).
    outgoing request. Similar builder names can hide different REST operations.
 2. Check the [target SDK reference](api-versions.md#verify-before-generating-code)
    against the installed release's exports, request mapping and tests. Use its
-   install instructions. While Platform is a preview, a default install can still
-   resolve to V2, so take the pinned version from the reference. A preview branch can
-   differ from the published package even when both report the same version number.
+   install command. A default install can resolve to a V2 release or an older V3 build,
+   and two builds can report the same version number with different APIs.
    If they disagree, report the specific difference before recommending an upgrade.
 3. Inventory required features, especially live updates, speech, interrupt,
    history, labels, provider classes, webhooks and [MLLM](api-versions.md#mllm). Verify each on the
-   intended session path. A vendor class or legacy method can exist while the
-   Platform serializer rejects it or the method throws. Keep affected calls on V2 until verified.
+   intended session path. A vendor class or legacy method can still exist while the
+   Platform path rejects it. Keep affected calls on V2 until verified.
 
 ## Map the integration
 
 | Existing V2 behavior | Platform migration |
 |---|---|
-| Configure an agent for each join | Keep the builder and start an ephemeral session with the SDK's explicit ephemeral method. No save step is needed. |
-| Reuse a Studio configuration | Verify the target project and saved agent. Retrieve or save once, then create sessions from the returned saved handle. The original builder still creates inline sessions. |
-| Configure the conversation on the LLM vendor | Put instructions, text greeting and initial user/assistant messages on the agent. Keep the history limit and failure message on the relevant model vendor. Preserve message order and avoid repeating the greeting. |
+| Configure an agent for each join | Keep the builder and start an ephemeral session from it. No save step is needed. Confirm that the request goes to `/sessions/ephemeral`. |
+| Reuse a Studio configuration | Verify the target project and saved agent. Retrieve or save once, then create sessions from the returned saved handle, which sends `agent_id` to `/sessions`. Saving does not bind the original builder. It still sends the whole configuration inline. |
+| Configure the conversation on the LLM vendor | Put instructions, text greeting and initial user/assistant messages on the agent. Keep the history limit and failure message on the relevant model vendor. Preserve message order and avoid repeating the greeting. Remove the old prompt and greeting from the vendor so they cannot override the new values. |
+| Send a user message with `think()` | Use `inject()`. `say()` and `interrupt()` keep their names, but check their options. |
+| Read history with `getHistory()` or `get_history()` | Use `history()`. The V2 methods and the turns methods reject Platform sessions. |
 | Supply provider keys in per-call configuration | For saved BYOK agents, provision secret references. Keep caller-specific values and transport settings on the session. |
 | Use the join result as the live agent ID | Store the start result as the session ID. Audit database keys, callbacks and cleanup even when an SDK variable still says “agent”. Follow the [lifecycle mapping](api-versions.md#v3-lifecycle-and-migration-from-v2). |
 | Use one token helper for all requests | Follow [transport and authentication](api-versions.md#v3-transport-and-authentication). Check the SDK's own credential validation before relying on a REST auth option. |
 
-## Calls that silently stay on V2
+## Same names, different API
 
-A Platform-capable SDK can still contain V2 paths behind familiar names:
+An SDK upgrade can move familiar calls to another API without a compile error:
 
-- **Start** — A plain `createSession()` or `create_session()` on the builder may call
-  V2 `/join` unless Platform-only options are set. Use the explicit ephemeral method
-  or a saved handle. Confirm that the outgoing request goes to a Platform session
-  endpoint and never to `/join`.
-- **Stop by ID** — A client-level `stopAgent()` or `stop_agent()` may call the V2 stop
-  operation and treat 404 as already stopped. It can report success while a Platform
-  session keeps running. Use the SDK's Platform session stop, then confirm the status.
+- **Start** — In Platform SDK releases, sessions created from the builder go to
+  Platform. Some early V3 prereleases still sent them to V2 `/join`. Confirm the
+  outgoing path instead of trusting the package version.
+- **Stop by ID** — The client-level `stopAgent()`, `stop_agent()` or `StopAgent()` follows
+  the installed release and treats 404 as already stopped. If the ID belongs to the
+  other API, it can report success while the agent keeps running. This happens when
+  upgraded code stops a call that started on V2.
 
-Check both in the installed source. This behavior can differ between releases.
+**Drain V2 calls through V2.** Upgraded agent builders cannot start or control V2 sessions.
+In Python and Go, both SDK generations share one package or module path, so one app
+cannot hold both. Keep the old deployment running until its calls end, or stop them
+with the [V2 REST](api-versions.md#select-the-target) leave operation. Choose the route from
+the API version stored with each call, then confirm the final status.
 
 ## Trace one migrated call
 
@@ -62,9 +67,9 @@ the saved handle and pass caller-specific values at session creation.
 - **Python** — Verify the distribution and import namespace separately. Keep
   client, saved handle and session on the same sync or async path. Async clients
   need the async session method.
-- **Go** — Read the module declaration before editing imports. A module ending
-  in `/v2` can target Platform because the suffix is the Go module major, not the API
-  version. If a documented pin does not resolve, report it instead of guessing another. Preserve context propagation and check errors
+- **Go** — Keep the `github.com/AgoraIO/agora-agents-go/v2` module path. The suffix is the
+  Go module major, not the API version, so do not invent a `/v3` path. A minor
+  version change under `/v2` can move calls to Platform. If a documented pin does not resolve, report it instead of guessing another. Preserve context propagation and check errors
   from both save and start before recording identifiers.
 
 ## Verify the cutover

@@ -37,7 +37,7 @@ Resolve the version first, then the ref. A sample repo can hold V2 and V3 on dif
 2. [Find a matching sample](api-versions.md#find-a-matching-sample): list branches, read the README at the candidate ref, and confirm the pinned SDK and start call.
 3. Clone that ref. For a non-default ref, use `agora quickstart create --ref` rather than `agora init`.
 
-The README at the selected ref determines commands, env names and provider options. If no V3 sample matches, report the gap. A working V2 demo cannot verify V3.
+The README at the selected ref determines commands, env names and provider options. If the default branch still targets another version, switch to the matching ref. If no V3 sample matches, report the gap. A working V2 demo cannot verify V3.
 
 Choose a compatible template by stack:
 

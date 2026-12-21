@@ -126,7 +126,7 @@ Typed clone failures:
 
 ### Clone a specific branch or tag
 
-`agora init` clones the template's default ref. To use a preview branch or pinned tag, check that `agora quickstart create --help` lists `--ref`, then:
+`agora init` clones the template's default ref. To use a specific branch or pinned tag, check that `agora quickstart create --help` lists `--ref`, then:
 
 ```bash
 agora quickstart create my-demo --template python --ref <branch-or-tag> --project <project>

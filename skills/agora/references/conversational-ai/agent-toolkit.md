@@ -25,9 +25,12 @@ Adds transcripts, agent state and messaging to a web app that already uses `agor
 
 > **The agent start flags below are V2 only.** V3 Platform requests do not accept `enable_rtm`, `data_channel`, `enable_metrics` or `enable_error_message`.
 
-For V3, do not assume every toolkit feature works. This applies to the Web, React, UI kit, iOS and Android toolkits:
+On V3 RTC sessions, transcripts and agent state arrive over RTM with no start flag. The user's
+token must include RTM, and the client must log in and subscribe. Phone sessions have no app client.
 
-1. Check the Platform docs and the README of the [matching V3 sample](api-versions.md#find-a-matching-sample) for transcripts, agent state, metrics, errors and client messages.
+Do not assume other features work on V3. This applies to the Web, React, UI kit, iOS and Android toolkits:
+
+1. Check the Platform docs and the README of the [matching V3 sample](api-versions.md#find-a-matching-sample) for metrics, errors and client messages.
 2. Use the toolkit version that sample pins.
 3. Tell the user which features you could not confirm. `sendText` and `interrupt` need particular care because they send messages to the agent.
 

@@ -11,7 +11,7 @@ description: >-
 license: MIT
 metadata:
   author: agora
-  version: '1.10.0'
+  version: '1.11.0'
 ---
 
 <!-- applies-from: v0.2.1 -->

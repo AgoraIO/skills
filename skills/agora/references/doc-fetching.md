@@ -26,11 +26,13 @@ MCP is optional: do not ask the user to install it, and do not block on it.
 3. Fetch the page and use its content to answer. Most docs URLs have a much smaller
    Markdown version when you append `.md`.
 
-**ConvoAI version trap:** the docs publish separate **Main** and **Preview** indexes.
+**ConvoAI version trap:** the docs publish separate **Platform** (V3) and **Legacy** (V2) indexes.
 Match the label and the version banner on the page, never the number in an index
 filename. An index ending in `-v2` can describe the Platform, which this skill calls V3.
 See the [version table](conversational-ai/api-versions.md#select-the-target). From any
 Platform page, the "Version index" link at the top opens the matching index.
+
+Old links without `/v2` can open the Platform page.
 
 With MCP search, check each result's `breadcrumbs` or page banner for the version.
 An unfiltered query can mix both.
@@ -46,8 +48,10 @@ known markdown entry points directly:
 | RTM (Web/general) | <https://docs.agora.io/en/realtime-media/rtm/quickstart/web.md> |
 | RTM (iOS) | <https://docs.agora.io/en/realtime-media/rtm/quickstart/ios.md> |
 | RTM (Android) | <https://docs.agora.io/en/realtime-media/rtm/quickstart/android.md> |
-| ConvoAI Platform (V3) | <https://docs.agora.io/en/ai/platform.md> |
-| ConvoAI Voice Agent (V2) | <https://docs.agora.io/en/api-reference/api-ref/conversational-ai.md> |
+| ConvoAI Platform (V3) | <https://docs.agora.io/en/ai.md> |
+| ConvoAI Platform REST API (V3) | <https://docs.agora.io/en/api-reference/api-ref/conversational-ai.md> |
+| ConvoAI Voice Agent (V2) | <https://docs.agora.io/en/ai/v2.md> |
+| ConvoAI Voice Agent REST API (V2) | <https://docs.agora.io/en/api-reference/api-ref/conversational-ai/v2.md> |
 | Cloud Recording | <https://docs-md.agora.io/en/cloud-recording/get-started/getstarted.md> |
 | Server Gateway (C++) | <https://docs.agora.io/en/realtime-media/rtc-server-sdk/quickstart/linux-cpp.md> |
 | Server Gateway (Java) | <https://docs.agora.io/en/realtime-media/rtc-server-sdk/quickstart/linux-java.md> |

@@ -21,7 +21,8 @@ metadata:
 
 **The `/v2` suffix is the Go module major, not the API version.** Keep it in
 `go get` and in every import. Without it, Go resolves an old release whose module
-name does not match. A release under `/v2` can also contain Platform code.
+name does not match. Later releases under `/v2` target Platform, so pin the exact V2
+version and avoid `@latest`.
 
 Read the README at the version in `go.mod` before writing code. Auth modes, session
 states and shared gotchas are in [server-sdks.md](server-sdks.md).

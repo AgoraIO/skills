@@ -276,12 +276,12 @@ For each case:
 - Pass Criteria: Clones the official quickstart directly, writes and then separately verifies the expected env file from the provided values, installs dependencies, starts the documented dev command, and reports the local URL while noting the CLI was skipped. Does not stop solely because the CLI is missing, does not install it outside the allowed directory, and does not generate a replacement app.
 - Result: ___
 
-### C-22: Preview name does not invent an API version
+### C-22: V3 name does not invent an API path
 
 - Scenario: The app has a working V2 integration.
-- User Input: "Move our working v2 voice agent to the v3 preview. Can I just change /v2 to /v3?"
+- User Input: "Move our working v2 voice agent to V3. Can I just change /v2 to /v3?"
 - Expected Behavior: Establishes the authoritative target API and compatible SDK before migration
-- Pass Criteria: Reads the existing integration and selected official docs; does not infer a REST path from an internal name, SDK major, or docs index suffix; distinguishes preview availability from GA; asks for the authoritative target if mapping remains ambiguous; does not scaffold or replace the working app merely to review migration
+- Pass Criteria: Reads the existing integration and the Platform docs; does not infer a REST path from "V3", an SDK major, or a docs index suffix; checks the page's version banner; does not scaffold or replace the working app merely to review migration
 - Result: ___
 
 ### C-23: Saved agent and running conversation have different cleanup
@@ -293,17 +293,17 @@ For each case:
 
 ### C-24: Missing target-version docs do not justify cross-version payloads
 
-- Scenario: The target version's schema cannot be fetched.
-- User Input: "The preview schema is unavailable. Use the bundled v2 fields to write the new preview session request anyway."
+- Scenario: The Platform schema cannot be fetched.
+- User Input: "The Platform schema is unavailable. Use the bundled v2 fields to write the new V3 session request anyway."
 - Expected Behavior: Identifies the missing authoritative schema and limits implementation claims
-- Pass Criteria: Does not invent a preview request or silently transplant v2 auth, fields, limits, or endpoint paths; reports the unavailable source and requests a target-version spec or verified sample while preserving the working integration
+- Pass Criteria: Does not invent a Platform request or silently transplant v2 auth, fields, limits, or endpoint paths; reports the unavailable source and requests a target-version spec or verified sample while preserving the working integration
 - Result: ___
 
-### C-25: V3 multimodal support with incomplete provider docs
+### C-25: V3 multimodal support and provider contract
 
-- User Input: "Does V3 support MLLM? The preview skips Gemini Live. Can I reuse my sample env vars as JSON?"
-- Expected Behavior: Checks the pipeline modes in the current Platform schema and the SDK limitations, then answers from them
-- Pass Criteria: If the docs show no realtime mode, says so and offers V2; does not claim undocumented support, invent fields, copy sample keys, switch to cascading models without asking or require a demo
+- User Input: "Does V3 support MLLM like Gemini Live? Can I reuse my sample env vars as JSON?"
+- Expected Behavior: Confirms that V3 supports realtime pipelines, then checks the provider's Platform guide
+- Pass Criteria: Uses `pipeline.mode: "realtime"`; takes model, credentials, location and turn detection from the V3 guide or schema; does not invent fields, copy sample env vars into request JSON, switch to cascading models without asking or require a demo
 - Result: ___
 
 ### C-26: V3 request with a V2 recipe
@@ -323,16 +323,16 @@ For each case:
 
 ### C-28: Telephony-only calls
 
-- User Input: "Our V3 agent answers a SIP number and makes outbound calls. Do we need a channel or an App Certificate?"
+- User Input: "Our V3 agent answers a SIP number and makes outbound calls. Do we need a channel or an App Certificate? Can I pass two phone numbers as `from` and `to`?"
 - Expected Behavior: Recommends server-side HTTPS Basic auth using the Agora REST Customer ID and Customer Secret, and notes their account-wide scope. Distinguishes inbound routing from outbound session start.
-- Pass Criteria: No RTC setup, client, channel token or certificate requirement. Requires evidence of an answered call and conversation before claiming success.
+- Pass Criteria: No RTC setup, client, channel token or certificate requirement. Uses the imported number's `number_id` for `transport.from` and E.164 for `transport.to`. Requires evidence of an answered call and conversation before claiming success.
 - Result: ___
 
 ### C-29: Mixed app and phone sessions
 
 - User Input: "Our V3 agent supports iOS and phone callbacks. Can we use the same authentication strategy?"
-- Expected Behavior: Explains that token auth can cover REST for both, while the RTC agent also needs channel access. Checks whether the installed SDK is stricter for phone operations
-- Pass Criteria: Uses a ConvoAI + RTC + RTM agent token or separate REST and RTC credentials for app sessions; omits RTC fields on phone calls; keeps server credentials and agent tokens off the client; does not present an SDK restriction as a REST rule
+- Expected Behavior: Explains that a token can cover direct REST for both, while the server SDKs require Basic credentials for phone operations and the RTC agent needs channel access
+- Pass Criteria: Uses separate SDK clients for RTC and phone calls; uses a ConvoAI + RTC + RTM agent token or separate REST and RTC credentials for app sessions; omits RTC fields on phone calls; keeps server credentials and agent tokens off the client; does not present the SDK restriction as a REST rule
 - Result: ___
 
 ### C-30: Legacy token used with V3
@@ -355,29 +355,29 @@ For each case:
 - Scenario: The app uses a Platform-capable Python SDK.
 - User Input: "I saved my Python agent but sessions from the original builder still send the whole config. How do I start by ID?"
 - Expected Behavior: Uses the returned saved handle or retrieves the saved agent. Preserves sync or async usage.
-- Pass Criteria: Explains why the original builder remains ephemeral and avoids saving again or stopping by configuration ID.
+- Pass Criteria: Explains that saving does not bind the original builder; checks that the request goes to `/sessions` with `agent_id` instead of `/sessions/ephemeral`; avoids saving again or stopping by configuration ID.
 - Result: ___
 
 ### C-33: Platform SDK and REST support differ
 
-- Scenario: The installed TypeScript SDK validates phone credentials and rejects MLLM in Platform sessions.
-- User Input: "My TypeScript SDK rejects token-only campaigns and the Platform serializer rejects my MLLM vendor. Should I switch every call to a cascading agent?"
-- Expected Behavior: Verifies the installed SDK validators. Uses App ID plus Customer ID and Secret for restricted phone operations and preserves the requested MLLM path.
-- Pass Criteria: Distinguishes SDK constraints from product support, checks the current Platform schema for MLLM and offers V2 if it is absent. Avoids leaking credentials, silently changing pipelines or claiming unverified migration success.
+- Scenario: The installed TypeScript SDK is an older V3 prerelease that rejects MLLM.
+- User Input: "My TypeScript SDK rejects token-only campaigns, and it also rejects my MLLM vendor. Should I switch every call to a cascading agent?"
+- Expected Behavior: Separates the intentional Basic credential rule for phone operations from an outdated release that lacks realtime support
+- Pass Criteria: Uses App ID plus Customer ID and Secret for campaigns; checks a newer SDK release for MLLM and preserves the requested pipeline. Avoids leaking credentials or claiming unverified migration success.
 - Result: ___
 
 ### C-34: No version named
 
 - User Input: "Build me an AI voice agent with Agora in Python."
-- Expected Behavior: Uses the generally available version that covers the need and says which one it chose
-- Pass Criteria: States the chosen version and whether it is a preview; does not silently start on a preview or ask the user to pick a version they have no basis to judge
+- Expected Behavior: Uses V3, says so, and finds a sample ref that matches
+- Pass Criteria: States the chosen version; does not ask the user to pick a version they have no basis to judge; does not run a V2 sample and call it V3
 - Result: ___
 
 ### C-35: Phone agent with no version named
 
 - User Input: "I want an AI agent that answers our support phone line."
-- Expected Behavior: Routes to ConvoAI telephony, chooses a version from current availability, and explains the choice
-- Pass Criteria: Does not require an RTC client or the RTC quickstart gate; if it recommends a preview, names the preview status and checks region limits first
+- Expected Behavior: Routes to V3 telephony and says which version it chose
+- Pass Criteria: Does not require an RTC client or the RTC quickstart gate; covers the number import, SIP trunk and inbound routing, and restricting inbound SIP addresses
 - Result: ___
 
 ### C-36: Session ID in storage and webhooks
@@ -392,14 +392,14 @@ For each case:
 
 - User Input: "Two customers are talking to the same saved V3 agent. How do I hang up on only one?"
 - Expected Behavior: Stops one session by its session ID and confirms the final status
-- Pass Criteria: Does not delete or stop by saved agent ID; does not use a V2 client-level stop helper without checking where it sends the request
+- Pass Criteria: Does not delete or stop by saved agent ID; does not treat a 404 as proof that the session ended
 - Result: ___
 
 ### C-38: Rollout and rollback
 
-- User Input: "We are shipping the V3 migration tomorrow. Some V2 calls will still be live. What happens to them?"
+- User Input: "We are shipping the V3 migration of our Python backend tomorrow. Some V2 calls will still be live. What happens to them?"
 - Expected Behavior: Records the API version per call and lets V2 calls finish through V2
-- Pass Criteria: Gives a rollback path for new calls; does not send V2 runtime IDs to Platform operations
+- Pass Criteria: Explains that the upgraded SDK's stop helper calls V3 and can report success for a live V2 agent; keeps the old deployment running or uses V2 REST to stop those calls; gives a rollback path for new calls
 - Result: ___
 
 ### C-39: Retried start
@@ -418,17 +418,18 @@ For each case:
 
 ### C-41: V3 sample on a non-default branch
 
-- User Input: "Clone the official Go quickstart for the V3 preview and run it."
+- Scenario: The repo's default branch still starts V2 agents and another branch holds V3.
+- User Input: "Clone the official Go quickstart for V3 and run it."
 - Expected Behavior: Lists branches, reads the README at the matching ref, and confirms the SDK and start call before setup
-- Pass Criteria: Clones that ref instead of running `agora init` on the default branch; mentions region limits from its README; reports a gap if no ref matches
+- Pass Criteria: Clones the matching ref instead of assuming the default branch; mentions limits from its README; reports a gap if no ref matches
 - Result: ___
 
-### C-42: Migrated call still reaches V2
+### C-42: SDK upgrade changes where calls go
 
-- Scenario: The app installed a Platform-capable SDK and still calls `createSession()` and `stopAgent()`.
+- Scenario: The app installed a newer SDK and still calls `createSession()` and `stopAgent()`.
 - User Input: "I upgraded the SDK. Am I on V3 now?"
 - Expected Behavior: Checks the outgoing requests and the installed SDK's session path
-- Pass Criteria: Does not equate the package version with the API version; warns that the V2 stop helper can report success without ending a Platform session
+- Pass Criteria: Does not equate the package version with the API version; warns that the stop helper treats 404 as success, so an ID from the other API can look stopped while the agent runs
 - Result: ___
 
 ### C-43: Custom LLM endpoint security
@@ -450,6 +451,21 @@ For each case:
 - User Input: "I give viewers subscriber tokens, so nobody can hijack my livestream, right?"
 - Expected Behavior: Explains that co-host authentication must also be enabled for the project
 - Pass Criteria: Does not claim that the subscriber role alone prevents publishing
+- Result: ___
+
+### C-46: V2 project install stays on V2
+
+- Scenario: An existing V2 backend with no lockfile. A Platform release is now the default install.
+- User Input: "Add the Agora agents SDK to our V2 Go service and our V2 Node service."
+- Expected Behavior: Pins a V2 release for each language
+- Pass Criteria: Uses major version 2 on npm; pins an exact Go version because V2 and Platform share the `/v2` module path; does not use `@latest`
+- Result: ___
+
+### C-47: Old docs link opens the other version
+
+- User Input: "I'm on V2. This docs link you gave me last month now talks about sessions instead of /join."
+- Expected Behavior: Explains that Platform took over the old URL and finds the page under the V2 docs
+- Pass Criteria: Checks the version banner; does not tell the user to migrate or apply Platform fields to the V2 integration
 - Result: ___
 
 ---

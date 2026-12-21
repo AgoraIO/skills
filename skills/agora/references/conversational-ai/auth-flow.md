@@ -40,7 +40,7 @@ agent token to a client. It can call the ConvoAI REST API.
 
 - **Build the agent token with `ConvoAITokenBuilder`.** It adds the ConvoAI service to
   RTC and RTM. `RtcTokenBuilder.buildTokenWithRtm` does not. Existing integrations may
-  still use it, but check the [V2 authentication guide](https://docs.agora.io/en/api-reference/api-ref/conversational-ai/authentication)
+  still use it, but check the [V2 authentication guide](https://docs.agora.io/en/api-reference/api-ref/conversational-ai/v2/authentication)
   for current support before using it in new code.
 - **The agent token must match the request.** Its channel equals `properties.channel` and
   its account or UID equals `properties.agent_rtc_uid`. A token minted for one identity
@@ -86,4 +86,4 @@ returns tokens and starts the agent in one call, treat the first state events as
 possibly missed. For auto-assigned UIDs, see [integration patterns](../integration-patterns.md).
 
 Client setup is in [agent-toolkit.md](agent-toolkit.md). Request fields and token
-builder examples in each language are in the [V2 authentication guide](https://docs.agora.io/en/api-reference/api-ref/conversational-ai/authentication).
+builder examples in each language are in the [V2 authentication guide](https://docs.agora.io/en/api-reference/api-ref/conversational-ai/v2/authentication).

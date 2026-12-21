@@ -6,9 +6,8 @@ does not name one. Tell the user which version you chose. Answer documentation a
 reviews directly without running a demo. For implementation, select the matching
 API and official guide or sample before applying any examples below.
 
-**Platform (V3)** uses the [session lifecycle and SDK references](api-versions.md).
-The bundled join-based backend, Studio, auth, architecture and mock examples
-describe **V2**. Use them only for matching integrations. For either version,
+**Platform (V3)** is the default for new work and uses the [session lifecycle and SDK references](api-versions.md).
+The bundled join-based backend, auth and architecture examples describe **V2**, the legacy API. Use them only for matching integrations. For either version,
 keep privileged credentials on the server and verify current provider settings,
 webhook schemas and operation details via [live lookup](../doc-fetching.md).
 
@@ -129,5 +128,5 @@ Backend implementation files target V2 and say so at the top. For V3 backends us
 For stateless backends, correlate verified webhooks with the running conversation.
 Distinguish server notifications from SDK callbacks and client RTM events.
 Check registration, verification and event schemas in the guide for your version:
-[V2 webhooks](https://docs.agora.io/en/ai/build/handle-runtime-events/webhooks) or
-[Platform webhooks](https://docs.agora.io/en/ai/platform/build/handle-runtime-events/webhooks).
+[V2 webhooks](https://docs.agora.io/en/ai/v2/build/handle-runtime-events/webhooks) or
+[Platform webhooks](https://docs.agora.io/en/ai/build/handle-runtime-events/webhooks).

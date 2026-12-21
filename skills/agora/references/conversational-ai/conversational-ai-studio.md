@@ -4,16 +4,16 @@ Use this file when the user already configured an agent in Agora Studio and want
 
 ## Identify which Studio created it
 
-The classic and Preview Studio can share a Console address. Their agents are separate.
+Agora Console opens the Platform Studio by default. The previous Studio is still reachable, and its agents are separate.
 
 | Created in | API | How to use the ID |
 |---|---|---|
-| Classic Studio | V2 | Send it as `pipeline_id` in the `/join` request |
-| Preview Studio | V3 Platform | Deploy the agent, then use its agent ID to start a [Platform session](api-versions.md#v3-lifecycle-and-migration-from-v2). See [Connect your agent](https://docs.agora.io/en/ai/platform/studio/deploy/connect-agent) |
+| Previous (legacy) Studio | V2 | Send it as `pipeline_id` in the `/join` request |
+| Current Studio | V3 Platform | Deploy the agent, then use its agent ID to start a [Platform session](api-versions.md#v3-lifecycle-and-migration-from-v2). See [Connect your agent](https://docs.agora.io/en/ai/studio/deploy/connect-agent) |
 
-If the user does not know, ask whether their Studio page shows a Preview banner, or
-check which API their app already calls. Do not assume an ID from one works in the
-other. Read the [Studio overview](https://docs.agora.io/en/ai/platform/studio) if this has changed.
+If the user does not know, ask whether the agent appears in the Studio that Console
+opens by default, or check which API their app already calls. Do not assume an ID from one works in the
+other. Read the [Studio overview](https://docs.agora.io/en/ai/studio) if this has changed.
 
 ## Three IDs that are easy to confuse
 

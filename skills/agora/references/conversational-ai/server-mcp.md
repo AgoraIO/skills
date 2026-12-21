@@ -4,7 +4,7 @@
 
 Connect the agent's LLM to an MCP server so it can call tools during a conversation.
 
-- **Configuration:** [Use MCP tools](https://docs.agora.io/en/ai/build/tools/mcp-tools)
+- **Configuration:** [Use MCP tools](https://docs.agora.io/en/ai/v2/build/tools/mcp-tools)
 - **Sample memory server (Python, Node.js, Go):** <https://github.com/AgoraIO-Conversational-AI/server-mcp>. It shows tools such as `save_memory` and `search_memory` over MCP Streamable HTTP. Read its README for the tool list, ports and build flags.
 
 This MCP server runs tools for your agent. It is unrelated to the [Agora Docs MCP server](../mcp-tools.md), which searches documentation.

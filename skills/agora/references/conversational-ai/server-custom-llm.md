@@ -4,7 +4,7 @@
 
 Put your own OpenAI-compatible endpoint between the agent and the model to add RAG, tool calling or conversation memory.
 
-- **Contract and examples:** [Connect your own LLM service](https://docs.agora.io/en/ai/build/custom-model-integration/custom-llm)
+- **Contract and examples:** [Connect your own LLM service](https://docs.agora.io/en/ai/v2/build/custom-model-integration/custom-llm)
 - **Sample servers (Python, Node.js, Go):** <https://github.com/AgoraIO-Conversational-AI/server-custom-llm>. Read its README for endpoints, ports, features and setup.
 
 ## Security rules

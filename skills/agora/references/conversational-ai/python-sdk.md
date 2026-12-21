@@ -19,8 +19,8 @@ metadata:
 **Package:** `agora-agents` on PyPI. The import name is `agora_agent`.
 **Examples and vendor options:** <https://github.com/AgoraIO/agora-agents-python>
 
-Read the README at the installed version before writing code. Keep the project on
-its current major version. Auth modes, session states and shared gotchas are in
+Read the README at the installed version before writing code. Keep a V2 project
+on `agora-agents<3`. Later majors target Platform. Auth modes, session states and shared gotchas are in
 [server-sdks.md](server-sdks.md).
 
 ## Sync vs Async

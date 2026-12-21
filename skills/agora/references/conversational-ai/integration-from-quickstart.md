@@ -89,10 +89,10 @@ app_inventory:
     - apps/api
     - apps/web
   agora_already_installed: false
-  convoai_api_version: v2 # v2 | v3 | none | unknown
+  convoai_api_version: unknown # v2 | v3 | none | unknown
   convoai_sdk_version: none # resolved lockfile version
   baseline_track: python # python | nextjs | go | agent-samples | unsupported
-  baseline_ref: main # ref that matches the target API version
+  baseline_ref: unknown # ref that matches the target API version
   detection_confidence: high # high | medium | low
 ```
 

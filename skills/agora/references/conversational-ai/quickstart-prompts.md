@@ -109,8 +109,8 @@ Use only when the user wants an existing Studio-managed agent:
 
 ```text
 Open https://console.agora.io/studio/agents and copy the Agent ID for the agent
-you want to reuse. Does the page show a Preview banner? That tells me which API
-the agent works with.
+you want to reuse. Is it listed in the Studio that opens by default, or only in the
+previous Studio? That tells me which API the agent works with.
 
 This ID identifies saved configuration. Each live conversation gets its own runtime ID.
 
@@ -130,7 +130,7 @@ approved setup scope:
 use_case: <summary>
 mode: quickstart
 official_template: <python | nextjs | go>
-api_version: <v2 | v3-preview | v3>
+api_version: <v2 | v3>
 git_ref: <branch, tag or commit>
 baseline_gate:
   quickstart_repo_cloned: false
