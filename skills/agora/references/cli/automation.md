@@ -96,7 +96,7 @@ source <(agora project env --format shell)
 
 Successful `agora init --json` responses include `sourceType` (`quickstart` or `recipe`), `sourceId`, and `projectSelectionReason` (`explicit_project`, `new_project`, `most_recent`, etc.) for deterministic agent branching. Recipe-backed results additionally include `recipe`, `recipeUrl`, `recipeRawUrl`, `primaryPrompt`, and `cloneUrl`.
 
-CLIs with an [engine version selector](quickstarts.md#engine-version-v2-or-v3) also return `engineVersion`, `ref` and `engineSelection` for Conversational AI quickstarts. Report the version to the user. `engineSelection.v2Command` creates a separate V2 app. `engineSelection.defaultCommand` changes the saved default to V2, so do not run it unless the user asks.
+CLIs with an [engine version selector](quickstarts.md#engine-version-v2-or-v3) also return `engineVersion`, `ref` and `engineSelection` for Conversational AI quickstarts. Report the version to the user. `engineSelection.v2Command` creates a separate v2 app. `engineSelection.defaultCommand` changes the saved default to V2, so do not run it unless the user asks.
 
 ## Progress and MCP
 

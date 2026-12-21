@@ -31,7 +31,7 @@ examples from the README at the version the project has installed:
 | Go | `github.com/AgoraIO/agora-agents-go/v2` | <https://github.com/AgoraIO/agora-agents-go/tree/release/v2.x>, plus [go-sdk.md](go-sdk.md) |
 
 V2 fixes ship as 2.x releases from the `release/v2.x` branch, while `main` can hold V3.
-For CN projects, use these SDKs with the [CN area](api-versions.md#global-and-cn-projects).
+Existing CN apps use these SDKs with the CN area. See [CN projects](api-versions.md#global-and-cn-projects).
 
 **Do not upgrade into Platform by accident.** Read the lockfile before installing or
 upgrading, and pin the V2 release:

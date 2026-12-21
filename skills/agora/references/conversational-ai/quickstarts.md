@@ -35,10 +35,10 @@ Resolve the version first, then the ref. A sample repo can hold V2 and V3 on dif
 
 1. Choose the target with [API versions](api-versions.md#which-version-to-use) and tell the user which one you chose.
 2. [Find a matching sample](api-versions.md#find-a-matching-sample): list branches, read the README at the candidate ref, and confirm the pinned SDK and start call.
-3. Clone that ref with the CLI's [engine version selector](../cli/quickstarts.md#engine-version-v2-or-v3), or `agora quickstart create --ref` on CLIs without it.
-4. After cloning, confirm that the pinned SDK and start call match the version you chose. For a [CN project](api-versions.md#global-and-cn-projects), also set the CN area.
+3. Select the version explicitly with the CLI, as shown in [engine version](../cli/quickstarts.md#engine-version-v2-or-v3). For a [CN project](api-versions.md#global-and-cn-projects), stop if the CLI rejects the region.
+4. After cloning, confirm that the pinned SDK and start call match the version you chose.
 
-The README at the selected ref determines commands, env names and provider options. If the default branch still targets another version, switch to the matching ref. If no V3 sample matches, report the gap. A working V2 demo cannot verify V3.
+The README at the selected ref determines commands, env names and provider options. The default branch does not indicate the version, so always select the ref. If no V3 sample matches, report the gap. A working V2 demo cannot verify V3.
 
 Choose a compatible template by stack:
 
@@ -76,7 +76,6 @@ If `quickstart_repo_cloned` is false, the following are blocked:
 
 After the official quickstart source is cloned and inspected, the agent may:
 
-- set the CN area and CN providers for a [CN project](api-versions.md#global-and-cn-projects)
 - update the cloned quickstart's agent prompt, greeting, persona, scenario details, or documented join/config fields to match the user's requested agent
 - produce a copy map for an existing app from the inspected quickstart files
 - adapt only the mapped quickstart-derived pieces into the user's app once the copy map is approved or the user has already asked you to proceed
@@ -298,7 +297,7 @@ When `AGORA_APP_ID` and `AGORA_APP_CERTIFICATE` are already available, run
 `agora quickstart env write <repo> --project <project>` after CLI readiness,
 then inspect the generated file in a separate command. If the CLI is missing and
 cannot be installed within the approved scope or environment, do not stop:
-`git clone` the official quickstart, write its expected env file from those
+`git clone --branch <branch>` the official quickstart, write its expected env file from those
 values, and verify it, each as a separate action. Report the CLI as skipped.
 
 For an authorized setup-and-run request, wait for a background dependency install to finish and inspect its result. Start the sample, verify the local page responds, and report the actual local URL before handing back the task. If blocked, report the specific blocker and last verified step; an installation-in-progress update is not completion. Neither a healthy doctor result nor a reachable page proves a working ConvoAI conversation.
@@ -331,7 +330,7 @@ If no stack preference is provided, default to:
    2.1 Complete [CLI readiness](../cli/README.md#cli-readiness-agents) — block if below Minimum CLI `0.2.1` or PATH resolves an old binary
    2.2 If login is needed, check `agora login --help` and follow the [CLI login flow](../cli/install-auth.md#login-flow). Include `--source skill` only if listed.
    2.3 Verify CLI version with `agora version` (Minimum CLI `0.2.1`)
-   2.4 Prefer `agora init <name> --template <template> --json` where `<template>` matches the selected baseline (`python`, `nextjs` or `go`) and check the [engine version](../cli/quickstarts.md#engine-version-v2-or-v3) it will clone
+   2.4 Create the quickstart with the [engine version](../cli/quickstarts.md#engine-version-v2-or-v3) selected explicitly, where `<template>` matches the selected baseline (`python`, `nextjs` or `go`)
    2.5 For an existing official quickstart, use `agora quickstart env write <repo> --project <project>` — not `project env write`
    2.6 If decomposing the flow, prefer the current selected project only if it is directly usable for first-success
    2.7 Otherwise select another directly usable project, or ask before creating a new dedicated token-ready project
@@ -398,7 +397,6 @@ Allowed quickstart edits:
 - greeting or first message
 - persona, role, language, tone, and scenario details
 - documented agent name, channel naming, or join/config fields already present in the sample
-- the client area and providers, when the project is a [CN project](api-versions.md#global-and-cn-projects)
 
 Do not rewrite the join lifecycle, token generation, env loading, or provider schema by hand. If the requested change touches vendor-specific model/config fields not already clear in the sample, fetch the current official docs before editing those fields.
 

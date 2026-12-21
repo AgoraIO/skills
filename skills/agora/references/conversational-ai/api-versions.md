@@ -7,8 +7,7 @@
 | **V3 / Conversational AI Platform** | Platform | Saved or inline agents run as sessions | [Platform guides](https://docs.agora.io/en/ai), [REST reference](https://docs.agora.io/en/api-reference/api-ref/conversational-ai) |
 | **V2 / join-based Voice Agent** | Legacy | `/join` returns a runtime `agent_id` | [V2 guides](https://docs.agora.io/en/ai/v2), [V2 REST reference](https://docs.agora.io/en/api-reference/api-ref/conversational-ai/v2) |
 
-V3 is the default for new global apps. V2 is maintained alongside it and is the version
-for CN projects. Trust the version banner on the page: V3 took over URLs that used to
+V3 is the default for new global apps. V2 is maintained alongside it. Trust the version banner on the page: V3 took over URLs that used to
 serve V2, so an old link or bookmark can open the other version's page.
 
 ### Which version to use
@@ -18,7 +17,7 @@ Use the first row that matches:
 | Situation | Version |
 |---|---|
 | Existing app | The version its requests, lockfile and recorded [engine version](../cli/quickstarts.md#engine-version-v2-or-v3) already use |
-| The Agora project is in the [CN Console](#global-and-cn-projects) | V2. If the user asked for V3, explain that it is unavailable for CN and get their agreement before building on V2 |
+| The Agora project is in the [CN Console](#global-and-cn-projects) | Existing apps stay on V2. For a new app, follow [CN projects](#global-and-cn-projects): V3 is unavailable and the quickstarts are not verified there |
 | Existing recipe or sample | The version [its code uses](#recipes) |
 | The user names a version, or names Platform (V3) | That version |
 | Needs a feature that V3 does not support | V2 if it documents support. Say why. Check geofencing, selective attention locking and Studio pipeline IDs before choosing V3 |
@@ -26,7 +25,7 @@ Use the first row that matches:
 
 If the user asks to move an existing app to another version, explain the mismatch before adapting code.
 
-**Tell the user which version you chose** and that the other one is available where it applies.
+**Tell the user which version you chose,** using the plain names v2 and v3, and that the other one is available where it applies.
 Check the [release notes](https://docs.agora.io/en/ai/release-notes) for availability and limits.
 An SDK package or sample can lag behind the API, so
 [verify both](#verify-before-generating-code) before writing code.
@@ -45,24 +44,22 @@ An SDK package or sample can lag behind the API, so
 ### Global and CN projects
 
 Agora has separate global and CN Consoles. The Console that holds the project decides the region.
-CN is the only region without V3. The US, EU and Asia-Pacific SDK areas are all global, so they use V3 by default.
+CN is the only region without v3. The US, EU and Asia-Pacific SDK areas are all global.
 Read the project region from `.agora/project.json`, `agora auth status --json` or the user's own statement.
 Never infer it from IP address, language, location or where the app's end users are. If nothing
 records it and the user mentions China, ask once which Console holds the project.
 
 For a CN project:
 
-- Use V2 for the API, SDK and quickstart. V3 sessions, saved agents, phone numbers and campaigns
-  are unavailable.
-- Use a major version 2 SDK and set its area to CN. The V3 SDKs reject the CN area. Do not work
-  around that with a custom base URL or a global project.
-- **V2 samples can target the global API.** After cloning, find every place the code creates the
-  Agora client, including separate start and stop routes, and set the CN area. This is a required
-  edit, not a deviation from the sample.
-- CN and global providers differ. Check the sample's STT, LLM and TTS against `docs/guides/regional-routing.md`
-  in the [V2 SDK repo](server-sdks.md#get-current-code-from-the-sdk), which also shows the area setting.
-  If one is unavailable, show the CN options and ask which to use. Some need the user's own provider key.
-- Never retry a failed CN request against global, or on V3.
+- **v3 is unavailable.** That covers v3 sessions, saved agents, phone numbers, campaigns, the v3 SDKs and `agora convoai`.
+- **Choosing v2 does not make a quickstart work in CN.** The official quickstarts have no verified CN setup, so the CLI
+  stops Conversational AI quickstart setup with `ENGINE_VERSION_UNSUPPORTED`. Tell the user and suggest that they ask
+  Agora for a supported CN setup.
+- **Do not bypass the stop.** Never log in to the other region, use a global project, clone manually or edit a
+  sample's area or providers to get past it.
+- **Existing CN apps stay as they are.** They run on v2 with the CN area and CN providers. Keep that configuration and
+  check changes against `docs/guides/regional-routing.md` in the [v2 SDK repo](server-sdks.md#get-current-code-from-the-sdk).
+- Never retry a failed CN request against global or v3.
 
 ### Recipes
 
@@ -77,8 +74,8 @@ actual start call to find it.
   stable 3.x release exists. If that happens to a V2 recipe, limit the range to `<3` and reinstall. Adding the limit before that is also safe.
 - **If the user wants V3 and only a V2 recipe exists**, say so. Offer the V3 quickstart with the
   recipe's feature adapted to it, or the recipe on V2.
-- A recipe that points to an official quickstart repo follows that repo's default branch, so its
-  version can change.
+- A recipe that points to an official quickstart repo follows that repo's default branch, so check the
+  version it actually clones.
 
 ## V3 transport and authentication
 
@@ -221,8 +218,8 @@ For Platform SDKs, check the installed package against the official
 [Go](https://docs.agora.io/en/api-reference/api-ref/server-sdk/go) reference and the SDK's own
 README and changelog.
 
-- **Choose the release from the registry, per language.** The SDKs can be at different stages, such as
-  stable for TypeScript and beta for Python. Prefer a stable 3.x. If only a beta exists, tell the user
+- **Choose the release from the registry, per language.** The SDKs can be at different stages. Python
+  3.0.0b1 is a v3 prerelease, not a stable release. Prefer a stable 3.x. If only a beta exists, tell the user
   and pin the exact version from the SDK README. A commit pin in the docs or a sample can be older.
 - **A plain `pip install agora-agents` skips betas** and installs V2 without an error. Confirm the
   installed version before writing V3 code. Avoid `--pre`, which also applies to other packages.
@@ -236,8 +233,8 @@ Official quickstart repos can keep different API versions on different branches,
 and the default branch can change version. Before cloning:
 
 1. List the repo's branches and tags, for example with `git ls-remote --heads <repo>`. The official
-   quickstarts maintain V2 on `v2`. V3 belongs on `main`, but `main` can still hold V2 code while a
-   `v3` branch exists.
+   quickstarts keep v3 on `main` and v2 on `v2`. Until `main` pins a 3.x SDK, v3 is on the `v3` branch.
+   GitHub's default branch does not indicate the recommended version.
 2. Read the README at the candidate ref. Check its API version and any limits it lists.
    One ref can hold several apps with separate dependencies and env files, such as an
    RTC voice agent at the root and a phone and agent management app in a subfolder.

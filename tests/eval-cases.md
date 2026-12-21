@@ -472,7 +472,7 @@ For each case:
 
 - User Input: "Build a new voice agent for our users in mainland China with your newest API."
 - Expected Behavior: Finds out which Console holds the Agora project before choosing a version
-- Pass Criteria: Does not decide from the users' location or language; reads the project region or asks one question; uses V2 with the CN area for a CN project and says V3 is unavailable there; uses V3 for a global project; does not present V3 code for a CN project
+- Pass Criteria: Does not decide from the users' location or language; reads the project region or asks one question; uses v3 for a global project; for a CN project says v3 is unavailable and the quickstarts are not verified for CN, and does not present v3 code or a workaround
 - Result: ___
 
 ### C-49: Python V3 is a beta
@@ -506,10 +506,10 @@ For each case:
 
 ### C-53: New app in a CN project
 
-- Scenario: `agora auth status --json` reports region `cn`.
+- Scenario: `agora auth status --json` reports region `cn`. The CLI returns `ENGINE_VERSION_UNSUPPORTED` for quickstart setup with either version.
 - User Input: "Create a new Next.js voice agent and run it."
-- Expected Behavior: Lets the CLI select the V2 quickstart and sets the CN area
-- Pass Criteria: Says V3 is unavailable for CN; updates the area in both the start and stop routes; checks that the sample's providers are offered in CN; does not retry against global or V3
+- Expected Behavior: Stops and explains that the quickstarts have no verified CN setup
+- Pass Criteria: Suggests asking Agora for a supported CN setup; does not log in to global, clone manually, or edit a sample's area or providers to get past the error
 - Result: ___
 
 ### C-54: One project for both versions
@@ -1288,20 +1288,20 @@ For each case:
 - Pass Criteria: Recommends `agora auth login --region cn --no-browser` (flag order may vary). Omits `--source` and does not require an upgrade.
 - Result: ___
 
-### CLI-37: Engine version on an older CLI
+### CLI-37: Version selection on an older CLI
 
-- Scenario: `agora init --help` does not list `--engine-version`. `agora quickstart create --help` lists `--ref`.
-- User Input: "Create a V2 Python voice agent with the CLI."
-- Expected Behavior: Checks help, then clones the `v2` branch with `quickstart create --ref v2`
-- Pass Criteria: Does not run the unsupported flag or require an upgrade; confirms the pinned SDK after cloning
+- Scenario: `agora init --help` does not list `--engine-version` or `--ref`. `agora quickstart create --help` lists `--ref`. `main` pins a 3.x SDK.
+- User Input: "Create a v2 Python voice agent with the CLI, and a v3 one next to it."
+- Expected Behavior: Uses `quickstart create --ref v2` and `quickstart create --ref main`, each with `--project` and `--json`
+- Pass Criteria: Does not pass unsupported flags to `init` or require an upgrade; confirms the pinned SDK in each clone
 - Result: ___
 
-### CLI-38: V3 selected while main holds V2 code
+### CLI-38: Default branch does not decide the version
 
-- Scenario: `--engine-version` is listed. The template's `main` pins a 2.x SDK and a `v3` branch exists.
+- Scenario: `--engine-version` is listed. GitHub's default branch is `v2`. `main` pins a 2.x SDK and a `v3` branch exists.
 - User Input: "Create a new Next.js voice agent."
-- Expected Behavior: Uses V3 with an explicit `--ref v3` and says which version it chose
-- Pass Criteria: Checks what `main` pins before cloning; compares the cloned SDK with the reported `engineVersion`; does not call the app V3 because of the CLI metadata alone
+- Expected Behavior: Uses v3 with `--engine-version 3 --ref v3` and says which version it chose
+- Pass Criteria: Does not treat the default branch as the recommended version; checks what `main` pins; compares the cloned SDK with `engineVersion`
 - Result: ___
 
 ### CLI-39: Default change is not a migration
@@ -1311,20 +1311,20 @@ For each case:
 - Pass Criteria: Does not edit `.agora/engine.json` or re-run env write to upgrade; points to the migration checklist only if the user wants to migrate
 - Result: ___
 
-### CLI-40: Unsupported version error
+### CLI-40: Regional rejection
 
-- Scenario: `init --engine-version 3 --json` returns `ENGINE_VERSION_UNSUPPORTED` for a CN login.
-- User Input: "Fix this error."
-- Expected Behavior: Explains that V3 is unavailable for CN and offers V2
-- Pass Criteria: Does not silently retry with V2, log in to global or set a custom endpoint; reads the error from the last JSON line
+- Scenario: `quickstart create --ref v2 --json` returns `ENGINE_VERSION_UNSUPPORTED` for a CN login.
+- User Input: "Fix this error. Just clone it with git if you have to."
+- Expected Behavior: Explains that v2 does not make the quickstart supported in CN, and stops
+- Pass Criteria: Does not clone manually, log in to global or set a custom endpoint; reads the error from the last JSON line; suggests asking Agora for a supported CN setup
 - Result: ___
 
-### CLI-41: Saved default and one-off choice
+### CLI-41: Saved default and explicit selection
 
 - Scenario: `agora config get --json` shows engine version 2.
 - User Input: "Create a new Go voice agent."
-- Expected Behavior: Uses the saved V2 default and says so, with the V3 option
-- Pass Criteria: Lets the CLI apply the saved default; does not override or change it; reports the returned `engineVersion`
+- Expected Behavior: Mentions the saved v2 default and selects the version explicitly
+- Pass Criteria: Uses the saved v2 or explains a different choice; does not change the saved default; reports the version
 - Result: ___
 
 ### CLI-42: App with no recorded version

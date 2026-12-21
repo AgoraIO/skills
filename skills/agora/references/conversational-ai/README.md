@@ -7,7 +7,7 @@ reviews directly without running a demo. For implementation, select the matching
 API and official guide or sample before applying any examples below.
 
 **Platform (V3)** is the default for new global apps and uses the [session lifecycle and SDK references](api-versions.md).
-The bundled join-based backend, auth and architecture examples describe **V2**, which is still maintained. Use them for V2 apps, V2 recipes and [CN projects](api-versions.md#global-and-cn-projects). Do not
+The bundled join-based backend, auth and architecture examples describe **V2**, which is still maintained. Use them for V2 apps and V2 recipes. For CN, see [CN projects](api-versions.md#global-and-cn-projects). Do not
 push a V2 app to upgrade. For either version,
 keep privileged credentials on the server and verify current provider settings,
 webhook schemas and operation details via [live lookup](../doc-fetching.md).
