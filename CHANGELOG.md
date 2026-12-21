@@ -10,11 +10,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - Conversational AI Platform (V3) general availability guidance for sessions, telephony, MLLM and migration, including a V2 server SDK migration checklist, version checks for samples and SDKs, and separate V2 maintenance guidance.
 - ConvoAI version selection rules for requests that name no version, V3 gotchas, a V3 task index, and steps for finding a sample on a non-default branch.
-- V3 assertions in the ConvoAI testing guidance, and eval cases C-34 to C-55.
+- V3 assertions in the ConvoAI testing guidance, and eval cases C-34 to C-56.
 - Guidance for running V2 and V3 side by side: how the Console region, existing apps, recipes and saved CLI defaults decide the version.
 - V3 function tool naming, description and HTTPS rules.
-- CN project guidance: v3 is unavailable, and agents stop when the CLI rejects the region instead of working around it.
-- Explicit v2/v3 quickstart selection with `--engine-version` or `quickstart create --ref`, branch-named manual clones, `.agora/engine.json`, JSON fields and `ENGINE_VERSION_*` errors, gated on the installed CLI and branch contents, with eval cases CLI-37 to CLI-42.
+- CN project guidance: v3 is unavailable, agents stop when the CLI rejects the region instead of working around it, and existing CN apps are not reconfigured.
+- Explicit v2/v3 quickstart selection that always names the branch (`v3` until Agora announces `main` is ready, `v2` for v2), branch-named manual clones, `.agora/engine.json`, JSON fields and `ENGINE_VERSION_*` errors, gated on the installed CLI, with eval cases CLI-37 to CLI-42.
 - Validator checks for broken anchors, unlinked files and missing ConvoAI version labels, plus a warning for terms that go out of date.
 
 ### Changed

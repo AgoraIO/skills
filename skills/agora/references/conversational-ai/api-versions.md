@@ -57,9 +57,8 @@ For a CN project:
   Agora for a supported CN setup.
 - **Do not bypass the stop.** Never log in to the other region, use a global project, clone manually or edit a
   sample's area or providers to get past it.
-- **Leave existing CN apps untouched.** Do not change their files, dependencies or region settings. The CLI does not
-  validate or support reconfiguring them. If the user asks for a change, use `docs/guides/regional-routing.md` in the
-  [v2 SDK repo](server-sdks.md#get-current-code-from-the-sdk), and say that the change is unverified.
+- **Leave existing CN apps untouched.** Do not change their files, dependencies or region settings, even if the
+  user asks. Reconfiguring them is not supported yet. Say so, and do not offer a workaround from other guides.
 - Never retry a failed CN request against global or v3.
 
 ### Recipes
@@ -234,12 +233,14 @@ Official quickstart repos can keep different API versions on different branches,
 and the default branch can change version. Before cloning:
 
 1. List the repo's branches and tags, for example with `git ls-remote --heads <repo>`. The official
-   quickstarts keep v3 on `main` and v2 on `v2`. Until `main` pins a 3.x SDK and its README describes the v3 setup, v3 is on the `v3` branch.
-   GitHub's default branch does not indicate the recommended version.
+   quickstarts keep v2 on `v2`. During the transition v3 is on `v3`. `main` holds v3 only after Agora announces
+   that the repo is ready, so use `v3` until this skill is updated, even if `main` looks ready.
+   GitHub's default branch does not indicate the recommended version, so always name the branch.
 2. Read the README at the candidate ref. Check its API version and any limits it lists.
    One ref can hold several apps with separate dependencies and env files, such as an
    RTC voice agent at the root and a phone and agent management app in a subfolder.
-3. Confirm the pinned SDK revision and the actual start call. Two builds can report
+3. Confirm the pinned SDK revision and the actual start call. This is a consistency check: if it doesn't match the
+   chosen version, report it instead of switching branches. Two builds can report
    the same version number and expose different APIs, so check the resolved commit and exports.
 4. Clone that ref with the CLI's [version selector or `--ref`](../cli/quickstarts.md#engine-version-v2-or-v3),
    whichever its `--help` lists.

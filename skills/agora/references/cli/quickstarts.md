@@ -132,29 +132,30 @@ Typed clone failures:
 
 ### Engine version (V2 or V3)
 
-Each official quickstart repo holds both versions: v3 on `main` and maintained v2 on `v2`.
-**Do not infer the version from GitHub's default branch.** It can point at `v2` for a while so that
-older CLIs keep their behavior. Choose the version with [the version rules](../conversational-ai/api-versions.md#which-version-to-use)
-and always select it explicitly.
+Each official quickstart repo keeps maintained v2 on the `v2` branch. During the transition, v3 is on the `v3` branch,
+and `main` becomes the v3 branch only after Agora announces that the repo is ready. Until this skill is updated with
+that notice, use `v3` even if `main` looks ready. **Do not infer the version from GitHub's default branch.** It points
+at `v2` during the transition so that older CLIs keep their behavior. Choose the version with
+[the version rules](../conversational-ai/api-versions.md#which-version-to-use) and always name the branch.
 
-**Check the branch contents first.** Before scaffolding a new app, read `main`'s pinned SDK, README and layout. Until
-it pins a 3.x SDK and its README describes the v3 setup, v3 is still on the `v3` branch, so use `v3` wherever these
-commands say `main`. A version bump alone does not make a branch ready. This check chooses a new scaffold only.
-Never use it to infer or change the version of an existing app.
+**Check the branch contents for consistency.** Before scaffolding a new app, read the chosen branch's pinned SDK and
+README. `v3` should pin a 3.x SDK and `v2` a 2.x SDK. If they don't match, report it instead of switching branches.
+This check never decides which branch to use, and never infers or changes the version of an existing app.
 
-**Check the installed CLI.** Run `agora init --help` and `agora quickstart create --help`, then use the first form that is listed.
+**Check the installed CLI.** Run `agora init --help` and `agora quickstart create --help`, then use the first form
+that is listed. Always pass `--ref`, also with `--engine-version`.
 
 With `--engine-version` on `init` (AgoraIO/cli#101 and later):
 
 ```bash
-agora init my-agent --template nextjs --engine-version 3 --project <project> --json
-agora init legacy-agent --template nextjs --engine-version 2 --project <project> --json
+agora init my-agent --template nextjs --engine-version 3 --ref v3 --project <project> --json
+agora init legacy-agent --template nextjs --engine-version 2 --ref v2 --project <project> --json
 ```
 
 Without it, select the branch with `quickstart create`. Older `init` commands do not accept `--ref`.
 
 ```bash
-agora quickstart create my-agent --template nextjs --ref main --project <project> --json
+agora quickstart create my-agent --template nextjs --ref v3 --project <project> --json
 agora quickstart create legacy-agent --template nextjs --ref v2 --project <project> --json
 ```
 
@@ -206,7 +207,7 @@ Never retry one of these errors with another version or region, or with a manual
 Clone with `git` only when the CLI is unavailable, the workflow is unsupported, or the user asks. Always name the branch:
 
 ```bash
-git clone --branch main https://github.com/AgoraIO-Conversational-AI/agent-quickstart-nextjs.git my-agent
+git clone --branch v3 https://github.com/AgoraIO-Conversational-AI/agent-quickstart-nextjs.git my-agent
 git clone --branch v2 https://github.com/AgoraIO-Conversational-AI/agent-quickstart-nextjs.git legacy-agent
 ```
 
@@ -214,7 +215,7 @@ Never clone manually to get past a CLI error, including a regional one.
 
 ### Clone a specific branch or tag
 
-Without a version selector or `--ref`, the CLI clones the template's default branch, which does not tell you the version. For another branch or a pinned tag, check that `agora quickstart create --help` lists `--ref` (newer builds also accept it on `agora init`), then:
+Without `--ref`, the CLI clones the template's default branch, which does not tell you the version, so never omit it. For another branch or a pinned tag, check that `agora quickstart create --help` lists `--ref` (newer builds also accept it on `agora init`), then:
 
 ```bash
 agora quickstart create my-demo --template python --ref <branch-or-tag> --project <project>
