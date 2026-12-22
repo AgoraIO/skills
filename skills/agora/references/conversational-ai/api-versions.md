@@ -84,6 +84,9 @@ and [session reference](https://docs.agora.io/en/api-reference/api-ref/conversat
 before writing code. Keep REST credentials, App Certificates and agent tokens
 on the server. Never log authorization headers or send them to an app client.
 
+**The V3 server SDKs require Basic credentials (Customer ID and Customer Secret) for phone numbers, outbound
+calls and campaigns.** Say "required", not just "supported". App (RTC) sessions default to token auth.
+
 ### Telephony only
 
 Prefer HTTPS Basic authentication for inbound calls, outbound calls and campaigns.
@@ -206,7 +209,9 @@ Check current values in the linked reference. The behaviors are what break integ
 
 ## V3 code requests
 
-- **New app** — Start from the Agora CLI and the official [V3 quickstart](quickstarts.md) by default.
+- **New app** — Start from the Agora CLI and the official [V3 quickstart](quickstarts.md) by default, with
+  `--ref main`. Code or a payload for the user's own new app or project counts as new-app work, even when the
+  request says "write the code". Do not propose a custom backend from memory instead.
 - **Documentation question or reference example**, such as a session start body — Answer from verified
   references. Do not require the quickstart first. You may mention it as an option.
 - **Existing app on V2 or V3** — Inspect its dependencies and implementation, then give the V3 code from the

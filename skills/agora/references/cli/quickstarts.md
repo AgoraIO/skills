@@ -174,7 +174,9 @@ How the CLI behaves:
 - **Order** — `--engine-version`, then `AGORA_ENGINE_VERSION`, then a `--ref` of `v2`, `v3` or `main`, then the
   saved default, then v3. A flag and a ref that disagree return `ENGINE_VERSION_CONFLICT`.
 - **Unsupported regions stop.** In a CN Console context, Conversational AI quickstart setup and `agora convoai` fail
-  with `ENGINE_VERSION_UNSUPPORTED` for both versions. Selecting v2 does not fix regional routing. See
+  with `ENGINE_VERSION_UNSUPPORTED` for both versions. Selecting v2 does not fix regional routing. Stop. Do not log
+  in to the other region, use or create a global project, clone manually, or edit a sample's area, endpoints or
+  providers. Suggest asking Agora for a supported CN setup. See
   [CN projects](../conversational-ai/api-versions.md#global-and-cn-projects).
 - **First-use prompt and saved default** — Only an `init` for a global `voice-agent` or `platform` quickstart with no
   `--engine-version`, no `AGORA_ENGINE_VERSION`, no `--ref` and no saved default is eligible. An interactive

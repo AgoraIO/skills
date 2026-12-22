@@ -20,6 +20,9 @@ This flow is the default when the user builds or runs a **new** ConvoAI app or d
 app that has none. Start it with the Agora CLI and the official quickstart. The gates and blocked actions below
 apply only inside this flow.
 
+Code or a payload for the user's **own new app or project** is new-app work, even when phrased as "write the
+code" or "give me the payload": follow this flow. Only examples the user wants as reference skip it.
+
 Do not make the quickstart a prerequisite for:
 
 - documentation questions

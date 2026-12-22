@@ -12,7 +12,7 @@ push a V2 app to upgrade. For either version,
 keep privileged credentials on the server and verify current provider settings,
 webhook schemas and operation details via [live lookup](../doc-fetching.md).
 
-For **telephony**, [choose the version](api-versions.md#which-version-to-use) first. On V3, follow [transport and authentication](api-versions.md#v3-transport-and-authentication) for phone setup and call verification. In mixed apps apply the RTC baseline below only to the RTC path.
+For **telephony**, [choose the version](api-versions.md#which-version-to-use) first. On V3, the server SDKs require Basic credentials for phone calls. On V3, follow [transport and authentication](api-versions.md#v3-transport-and-authentication) for phone setup and call verification. In mixed apps apply the RTC baseline below only to the RTC path.
 
 ## Routing for RTC integrations
 
