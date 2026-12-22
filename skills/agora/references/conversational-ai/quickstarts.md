@@ -20,7 +20,7 @@ This flow is the default when the user builds or runs a **new** ConvoAI app or d
 app that has none. Start it with the Agora CLI and the official quickstart. The gates and blocked actions below
 apply only inside this flow. The quickstart is the recommended starting point, not a requirement. Recommend it first,
 and do not write a custom backend from memory as the first plan. If the user declines it or wants code anyway,
-continue from verified references for the matching version without claiming runtime success.
+continue from verified references for the matching version without claiming runtime success. **Every new-app answer names the CLI command with its version and branch before any code or payload** (`agora init <name> --template <template> --engine-version 3 --ref main`, or `--engine-version 2 --ref v2`; on CLIs without `--engine-version`, `agora quickstart create ... --ref main|v2`), **and says that any code or payload is not verified at runtime.**
 
 Code or a payload for the user's **own new app or project** is new-app work, even when phrased as "write the
 code" or "give me the payload": follow this flow. Only examples the user wants as reference skip it.
