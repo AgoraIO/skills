@@ -210,7 +210,11 @@ Check current values in the linked reference. The behaviors are what break integ
 ## V3 code requests
 
 - **New app** — Start from the Agora CLI and the official [V3 quickstart](quickstarts.md) by default, with
-  `--ref main`. Code or a payload for the user's own new app or project counts as new-app work, even when the
+  `--ref main`. Name the command, for example
+  `agora init <name> --template python --engine-version 3 --ref main --project <project>`, or
+  `agora quickstart create ... --ref main` on CLIs without `--engine-version` (see
+  [engine version](../cli/quickstarts.md#engine-version-v2-or-v3)). Inspect the quickstart source before planning
+  custom code. Code or a payload for the user's own new app or project counts as new-app work, even when the
   request says "write the code". Do not propose a custom backend from memory instead.
 - **Documentation question or reference example**, such as a session start body — Answer from verified
   references. Do not require the quickstart first. You may mention it as an option.

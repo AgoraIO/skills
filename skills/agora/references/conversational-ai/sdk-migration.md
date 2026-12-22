@@ -11,6 +11,8 @@ old lifecycle. For direct REST integrations use [API versions](api-versions.md).
 1. Inspect the manifest, lockfile, imports, client initialization and start/stop
    calls. Trace one call from the application route through the SDK to the
    outgoing request. Similar builder names can hide different REST operations.
+   If the code is not available, say so, base the plan on the versions the user
+   states, and ask them to check their manifest, lockfile and start/stop calls against it.
 2. Check the [target SDK reference](api-versions.md#verify-before-generating-code)
    against the installed release's exports, request mapping and tests. Read the
    changelog and upgrade guide in the SDK repo at that release for the full list of moved and
