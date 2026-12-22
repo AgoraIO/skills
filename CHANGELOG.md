@@ -19,7 +19,7 @@ Includes the Platform GA docs, SDK and quickstart alignment contributed by @samy
 - Guidance for running V2 and V3 side by side: how the Console region, existing apps, recipes and saved CLI defaults decide the version.
 - V3 function tool naming, description and HTTPS rules.
 - Quickstart scope: the CLI and official quickstart are the default for new apps and demos. Documentation questions, reference payload examples, changes to an existing ConvoAI app and migrations no longer require the quickstart. They are answered from verified references, with the migration checklist when moving from V2.
-- CN project guidance: v3 is unavailable, agents stop when the CLI rejects the region instead of working around it, and existing CN apps are not reconfigured.
+- Region guidance: V3 is publicly available in the US area of the global Console. For CN projects, v3 is unavailable, agents stop when the CLI rejects the region instead of working around it, and existing CN apps are not reconfigured.
 - Explicit v2/v3 quickstart selection that always names the branch (`main` for v3 and `v2` for v2, Android included), branch-named manual clones, `.agora/engine.json`, JSON fields and `ENGINE_VERSION_*` errors, gated on the installed CLI, with eval cases CLI-37 to CLI-43.
 - Validator checks for broken anchors, unlinked files and missing ConvoAI version labels, plus a warning for terms that go out of date.
 
