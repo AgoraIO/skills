@@ -55,7 +55,7 @@ The Agora Docs MCP server (`agora-docs-mcp`) and the Agora CLI solve different p
 | Default output mode | `pretty` |
 | Agent-safe output mode | `--json` |
 | Agent-safe command tree | `agora introspect --json` |
-| Preferred full onboarding command | `agora init <name> --template <template>` or `--recipe <slug>` |
+| Preferred full onboarding command | `agora init <name> --template <template>` or `--recipe <slug>`. For Conversational AI templates, name the branch as in [engine version](quickstarts.md#engine-version-v2-or-v3) |
 | Preferred project env export command | `agora project env` |
 | Preferred quickstart env command | `agora quickstart env write` |
 | Install self-test | `agora doctor --json` |
@@ -141,7 +141,7 @@ After readiness passes:
 
 | Task | Command shape |
 |------|---------------|
-| New demo in agent terminal | `agora init <name> --template python\|nextjs\|go\|android --json` or `agora init <name> --recipe <slug> --json` — pass exactly one source (`INIT_SOURCE_REQUIRED` when omitted; `INIT_SOURCE_CONFLICT` when both are present) |
+| New demo in agent terminal | For Conversational AI templates, use the **New v2 or v3 agent demo** row so the branch is named. For a recipe, `agora init <name> --recipe <slug> --json` — pass exactly one source (`INIT_SOURCE_REQUIRED` when omitted; `INIT_SOURCE_CONFLICT` when both are present) |
 | Discover official recipes | `agora recipes list --type all\|ai\|rtc --json`, then `agora recipes show <slug> --json` |
 | New v2 or v3 agent demo | `agora init <name> --template <id> --engine-version 3 --ref main --project <project> --json` when listed, otherwise `agora quickstart create <name> --template <id> --ref main --project <project> --json`. Use `2` and `v2` for v2. Always name the branch. See [engine version](quickstarts.md#engine-version-v2-or-v3) |
 | Clone-only quickstart | `agora quickstart create <name> --template <id> --ref main\|v2 --template-only --json` |

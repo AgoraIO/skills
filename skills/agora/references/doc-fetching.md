@@ -26,7 +26,7 @@ MCP is optional: do not ask the user to install it, and do not block on it.
 3. Fetch the page and use its content to answer. Most docs URLs have a much smaller
    Markdown version when you append `.md`.
 
-**ConvoAI version trap:** the docs publish separate **Platform** (V3) and **Legacy** (V2) indexes.
+**ConvoAI version trap:** the docs publish separate indexes, labeled **Platform** (V3) and **Legacy** (V2, still maintained).
 Match the label and the version banner on the page, never the number in an index
 filename. An index ending in `-v2` can describe the Platform, which this skill calls V3.
 See the [version table](conversational-ai/api-versions.md#select-the-target). From any

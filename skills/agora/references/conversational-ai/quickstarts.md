@@ -1,8 +1,8 @@
 ---
 name: conversational-ai-quickstarts
 description: |
-  Locked quickstart flow for Agora Conversational AI. Use when building or running a new app or demo, or adding ConvoAI to an app that has none, and no working baseline exists. Not for documentation questions, payload examples, changes to an existing ConvoAI app or migrations.
-  BLOCKING: Do not generate ConvoAI code from memory, scaffold replacement projects, or propose custom architecture before inspecting the official quickstart source. Runtime proof validates the user's environment: quickstart_repo_cloned, official_start_command_run, agent_join_verified, rtc_client_connected.
+  Recommended quickstart flow for Agora Conversational AI. Use when building or running a new app or demo, or adding ConvoAI to an app that has none, and no working baseline exists. Not for documentation questions, payload examples, changes to an existing ConvoAI app or migrations.
+  QUICKSTART FIRST: Recommend the official quickstart before generating ConvoAI code from memory, scaffolding replacement projects, or proposing custom architecture. If the user declines, continue from verified references without claiming runtime success. Runtime proof validates the user's environment: quickstart_repo_cloned, official_start_command_run, agent_join_verified, rtc_client_connected.
   SAMPLE INTEGRITY: Run official sample commands verbatim. Do not substitute startup commands or replace the sample. Internally check baseline_gate before every actionable reply; show status only on first reply, gate flips, blocked actions, or user status requests.
 license: MIT
 metadata:
@@ -18,7 +18,9 @@ Use this file for RTC-based ConvoAI quickstarts and integrations. For phone call
 
 This flow is the default when the user builds or runs a **new** ConvoAI app or demo, or adds ConvoAI to an
 app that has none. Start it with the Agora CLI and the official quickstart. The gates and blocked actions below
-apply only inside this flow.
+apply only inside this flow. The quickstart is the recommended starting point, not a requirement. Recommend it first,
+and do not write a custom backend from memory as the first plan. If the user declines it or wants code anyway,
+continue from verified references for the matching version without claiming runtime success.
 
 Code or a payload for the user's **own new app or project** is new-app work, even when phrased as "write the
 code" or "give me the payload": follow this flow. Only examples the user wants as reference skip it.
@@ -55,7 +57,7 @@ Resolve the version first, then the ref. A sample repo can hold V2 and V3 on dif
 
 1. Choose the target with [API versions](api-versions.md#which-version-to-use) and tell the user which one you chose.
 2. [Find a matching sample](api-versions.md#find-a-matching-sample): list branches, read the README at the candidate ref, and confirm the pinned SDK and start call.
-3. Select the version explicitly with the CLI, as shown in [engine version](../cli/quickstarts.md#engine-version-v2-or-v3). For a [CN project](api-versions.md#global-and-cn-projects), stop if the CLI rejects the region.
+3. Select the version explicitly with the CLI, as shown in [engine version](../cli/quickstarts.md#engine-version-v2-or-v3). If your project's [Console region](api-versions.md#console-regions) doesn't offer V3, stop before setup yourself, even on a CLI that doesn't reject the region.
 4. After cloning, confirm that the pinned SDK and start call match the version you chose.
 
 The README at the selected ref determines commands, env names and provider options. The default branch does not indicate the version, so always select the ref. If no V3 sample matches, report the gap. A working V2 demo cannot verify V3.
@@ -69,7 +71,7 @@ Choose a compatible template by stack:
 - Go baseline (`agent-quickstart-go`), using
   `https://github.com/AgoraIO-Conversational-AI/agent-quickstart-go`
 
-Use this official sample as-is and adapt only documented fields after cloning and inspecting it.
+The Next.js quickstart needs Node 22+ and pnpm; confirm in its README at the selected ref. Use this official sample as-is and adapt only documented fields after cloning and inspecting it.
 
 ### Env files
 
@@ -303,7 +305,7 @@ Use the CLI in this order:
 4. Use `project show --json` only for project metadata inspection.
 
 For CI or source-only setup without an Agora login session, use
-`agora quickstart create <name> --template <template> --template-only`.
+`agora quickstart create <name> --template <template> --ref main|v2 --template-only`.
 That clones the official template and intentionally skips remote project
 resolution and CLI env seeding. Configure the template's expected env file in a
 separate action using CI-provided credentials, then verify it separately.

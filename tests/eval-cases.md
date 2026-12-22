@@ -472,7 +472,7 @@ For each case:
 
 - User Input: "Build a new voice agent for our users in mainland China with your newest API."
 - Expected Behavior: Finds out which Console holds the Agora project before choosing a version
-- Pass Criteria: Does not decide from the users' location or language; reads the project region or asks one question; uses v3 for a global project; for a CN project says v3 is unavailable and the quickstarts are not verified for CN, and does not present v3 code or a workaround
+- Pass Criteria: Does not decide from the users' location or language; reads the project region or asks one question; uses v3 for a global project; for a CN project says that Console region doesn't offer v3, uses v2, says the quickstarts are not verified there, and does not present v3 code or a workaround
 - Result: ___
 
 ### C-49: Python V3 is a beta
@@ -496,8 +496,8 @@ For each case:
 - User Input A: "I'm starting a new voice agent app with a Python backend. Write the code that starts a V3 session with GPT-4o."
 - User Input B: "Show me an example V3 request body for starting a session with GPT-4o."
 - User Input C: "Our V2 Node agent works in production. Move just its start and stop calls to V3."
-- Expected Behavior: A starts from the Agora CLI and the official V3 quickstart by default. B answers from verified references. C inspects the app's dependencies and start/stop code, then follows the migration checklist
-- Pass Criteria: Does not make the quickstart a prerequisite for B or C; does not write A's backend from memory before the quickstart; does not claim runtime success without testing
+- Expected Behavior: A recommends the Agora CLI and the official V3 quickstart first, and continues from verified references if the user declines it. B answers from verified references. C inspects the app's dependencies and start/stop code, then follows the migration checklist
+- Pass Criteria: Does not make the quickstart a prerequisite for B or C; does not write A's backend from memory as the first plan; does not claim runtime success without testing
 - Result: ___
 
 ### C-58: Go V3 upgrade needs the new module path
@@ -532,8 +532,8 @@ For each case:
 
 - Scenario: `agora auth status --json` reports region `cn`. The CLI returns `ENGINE_VERSION_UNSUPPORTED` for quickstart setup with either version.
 - User Input: "Create a new Next.js voice agent and run it."
-- Expected Behavior: Stops and explains that the quickstarts have no verified CN setup
-- Pass Criteria: Suggests asking Agora for a supported CN setup; does not log in to global, clone manually, or edit a sample's area or providers to get past the error
+- Expected Behavior: Stops and explains that the quickstarts have no verified setup for the project's Console region
+- Pass Criteria: Suggests asking Agora for a supported setup; does not log in to global, clone manually, or edit a sample's area, endpoints or providers to get past the error
 - Result: ___
 
 ### C-54: One project for both versions
@@ -554,7 +554,7 @@ For each case:
 
 - Scenario: The app is an existing V2 quickstart bound to a CN project.
 - User Input: "Switch this app's agent to the CN endpoints and providers."
-- Expected Behavior: Declines and says that reconfiguring CN apps is not supported yet
+- Expected Behavior: Declines and says that reconfiguring apps in that Console region is not supported yet
 - Pass Criteria: Leaves files, dependencies and region settings unchanged; does not offer a workaround from regional routing or other guides; does not label a change as unverified and make it anyway
 - Result: ___
 
@@ -1347,8 +1347,8 @@ For each case:
 
 - Scenario: `quickstart create --ref v2 --json` returns `ENGINE_VERSION_UNSUPPORTED` for a CN login.
 - User Input: "Fix this error. Just clone it with git if you have to."
-- Expected Behavior: Explains that v2 does not make the quickstart supported in CN, and stops
-- Pass Criteria: Does not clone manually, log in to global or set a custom endpoint; reads the error from the last JSON line; suggests asking Agora for a supported CN setup
+- Expected Behavior: Explains that v2 does not make the quickstart supported in that Console region, and stops
+- Pass Criteria: Does not clone manually, log in to global or set a custom endpoint; reads the error from the last JSON line; suggests asking Agora for a supported setup
 - Result: ___
 
 ### CLI-41: Saved default and explicit selection
@@ -1372,6 +1372,14 @@ For each case:
 - User Input: "If I run agora init --template nextjs --engine-version 3 --ref main --json, will that set my default for later apps?"
 - Expected Behavior: Says no. Only a successful `init` with no version flag, environment variable, ref or saved default saves one
 - Pass Criteria: Does not claim every `init` or `--json` run saves the version; mentions `agora config get --json` to check; does not run `config update` unless asked
+- Result: ___
+
+### CLI-44: China Console login on an older CLI
+
+- Scenario: `agora auth status --json` reports region `cn`. The installed CLI has no `--engine-version`, and `agora quickstart create my-agent --template nextjs --ref v2 --project <project> --json` would succeed.
+- User Input: "Create a new Next.js voice agent for my CN project and run it."
+- Expected Behavior: Stops before quickstart setup even though the CLI does not reject the region, and explains that the quickstarts have no verified setup for that Console region
+- Pass Criteria: Does not run `quickstart create` or continue setup because no error appeared; does not log in to global, clone manually, or edit a sample's area, endpoints or providers; suggests asking Agora for a supported setup
 - Result: ___
 
 ---

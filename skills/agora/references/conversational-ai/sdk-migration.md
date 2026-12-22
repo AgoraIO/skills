@@ -2,7 +2,7 @@
 
 Use this checklist when the user wants to move an existing integration to V3. V2 is
 [still maintained](api-versions.md#both-versions-are-maintained), so upgrading is optional, and it is
-[unavailable for CN projects](api-versions.md#global-and-cn-projects). For a package rename within V2,
+[unavailable in some Console regions](api-versions.md#console-regions). For a package rename within V2,
 use [the rename map](server-sdk-rename.md) instead. A rename alone preserves the
 old lifecycle. For direct REST integrations use [API versions](api-versions.md).
 

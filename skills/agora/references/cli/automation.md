@@ -100,7 +100,7 @@ CLIs with an [engine version selector](quickstarts.md#engine-version-v2-or-v3) a
 
 ## Progress and MCP
 
-Parse stdout line by line. Long-running commands emit NDJSON `progress` events on stdout before the terminal envelope, which is always last. An `engine:selected` event comes before cloning, so the chosen version is known even if a later step fails. Stages include `clone:start`, `clone:complete`, and `clone:override` when `AGORA_QUICKSTART_<TEMPLATE>_REPO_URL` overrides the clone URL. Recipe initialization resolves official API metadata before project creation, then emits the same clone stages.
+Parse stdout line by line. Long-running commands emit NDJSON `progress` events on stdout before the terminal envelope, which is always last. On newer builds, an `engine:selected` event comes before cloning, so the chosen version is known even if a later step fails. Stages include `clone:start`, `clone:complete`, and `clone:override` when `AGORA_QUICKSTART_<TEMPLATE>_REPO_URL` overrides the clone URL. Recipe initialization resolves official API metadata before project creation, then emits the same clone stages.
 
 MCP clients may pass `_meta.progressToken` to receive `notifications/progress` for long-running tools. When a tool's schema lists `engineVersion`, pass `"2"` or `"3"` as a string. MCP calls never prompt.
 
@@ -137,10 +137,10 @@ agora project env --json
 agora project doctor --json
 ```
 
-Full demo setup:
+Full demo setup (name the branch; see [engine version](quickstarts.md#engine-version-v2-or-v3)):
 
 ```bash
-agora init my-python-demo --template python --new-project --json
+agora quickstart create my-python-demo --template python --ref main --project <project> --json
 ```
 
 Official recipe setup:

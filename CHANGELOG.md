@@ -18,9 +18,9 @@ Includes the Platform GA docs, SDK and quickstart alignment contributed by @samy
 - V3 assertions in the ConvoAI testing guidance, and eval cases C-34 to C-59.
 - Guidance for running V2 and V3 side by side: how the Console region, existing apps, recipes and saved CLI defaults decide the version.
 - V3 function tool naming, description and HTTPS rules.
-- Quickstart scope: the CLI and official quickstart are the default for new apps and demos. Documentation questions, reference payload examples, changes to an existing ConvoAI app and migrations no longer require the quickstart. They are answered from verified references, with the migration checklist when moving from V2.
-- Region guidance: global V3 uses one general, non-region-specific endpoint for users in every region. For CN projects, v3 is unavailable, agents stop when the CLI rejects the region instead of working around it, and existing CN apps are not reconfigured.
-- Explicit v2/v3 quickstart selection that always names the branch (`main` for v3 and `v2` for v2, Android included), branch-named manual clones, `.agora/engine.json`, JSON fields and `ENGINE_VERSION_*` errors, gated on the installed CLI, with eval cases CLI-37 to CLI-43.
+- Quickstart scope: the CLI and official quickstart are the recommended starting point for new apps and demos, not a block. If the user declines, the agent continues from verified references without claiming runtime success. Documentation questions, reference payload examples, changes to an existing ConvoAI app and migrations no longer require the quickstart. They are answered from verified references, with the migration checklist when moving from V2.
+- Region guidance: V3 uses one general host, `https://agents.api.agora.io`, for all regions, with no region- or country-specific hosts. If the project's Console region doesn't offer V3, agents use V2, follow the V3 SDKs' error to v2.21 instead of reconfiguring V3, stop before quickstart setup without waiting for a CLI error (older CLIs don't reject the region), and leave existing apps in that region untouched.
+- Explicit v2/v3 quickstart selection that always names the branch (`main` for v3 and `v2` for v2 in the Go, Python, Next.js and Android quickstarts) instead of relying on the default branch, with `quickstart create --ref` on current CLIs, a Node 22+ and pnpm note for the Next.js quickstart, branch-named manual clones, `.agora/engine.json`, JSON fields and `ENGINE_VERSION_*` errors, gated on the installed CLI, with eval cases CLI-37 to CLI-44.
 - Validator checks for broken anchors, unlinked files and missing ConvoAI version labels, plus a warning for terms that go out of date.
 
 ### Changed
@@ -28,12 +28,12 @@ Includes the Platform GA docs, SDK and quickstart alignment contributed by @samy
 - ConvoAI server SDK, client toolkit, UI kit, sample and Studio references now keep gotchas inline and link to versioned READMEs and docs for code and parameters. Each states its API version support.
 - Quickstart guidance reads env names, commands and runtimes from the selected clone instead of listing them.
 - New global ConvoAI apps default to V3 when the user names no version. Existing V2 apps and V2 recipes stay on V2.
-- V2 is described as maintained, with no announced end date. Migration comes up only when the user asks or needs it.
-- V2 SDK references link to the `release/v2.x` branches. V3 installs name the version explicitly: TypeScript `agora-agents@3` while npm `latest` stays on 2.x, Python `==3.0.0b1` (prerelease), and Go `/v3@v3.0.0` with new import paths. V2 projects pin `agora-agents@2`, `>=2.21.0,<3` or the Go `/v2` module.
-- ConvoAI links follow the new docs layout: Platform at `/en/ai`, legacy V2 at `/en/ai/v2`.
+- V2 is described as maintained long-term and still receiving fixes, never as deprecated or temporary. Migration comes up only when the user asks or needs it.
+- V2 SDK references link to the `release/v2.x` branches. V3 installs name the version explicitly: TypeScript `agora-agents@3` while npm `latest` stays on 2.x, Python `==3.0.0b1` (beta prerelease), and Go `/v3@v3.0.0` with new import paths. V2 projects pin `agora-agents@2`, `>=2.21.0,<3` or the Go `/v2` module.
+- ConvoAI links follow the new docs layout: Platform at `/en/ai`, V2 at `/en/ai/v2`.
 - V2 SDK guidance pins V2 releases, because a bare install can resolve to a Platform release.
 - Integration work continues after showing the copy map when the user has already asked for the change.
-- Pull request evals pin AgoraIO/agentic-evals with the ConvoAI V2/V3 version, CN, migration and quickstart-scope cases, and run them in the Codex suite.
+- Pull request evals pin AgoraIO/agentic-evals with the ConvoAI V2/V3 version, Console region, migration and quickstart-scope cases, and run them in the Codex suite.
 
 ### Removed
 

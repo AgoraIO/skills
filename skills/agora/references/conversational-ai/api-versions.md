@@ -17,7 +17,7 @@ Use the first row that matches:
 | Situation | Version |
 |---|---|
 | Existing app | The version its requests, lockfile and recorded [engine version](../cli/quickstarts.md#engine-version-v2-or-v3) already use |
-| The Agora project is in the [CN Console](#global-and-cn-projects) | Existing apps stay on V2. For a new app, follow [CN projects](#global-and-cn-projects): V3 is unavailable and the quickstarts are not verified there |
+| Your project's [Console region](#console-regions) doesn't offer V3 | V2. Existing apps stay as they are. For a new app, follow [Console regions](#console-regions): the quickstarts are not verified there |
 | Existing recipe or sample | The version [its code uses](#recipes) |
 | The user names a version, or names Platform (V3) | That version |
 | Needs a feature that V3 does not support | V2 if it documents support. Say why. Check geofencing, selective attention locking and Studio pipeline IDs before choosing V3 |
@@ -32,8 +32,8 @@ An SDK package or sample can lag behind the API, so
 
 ### Both versions are maintained
 
-- **V2 is supported.** The docs label it Legacy, but its API and SDKs still receive fixes and
-  no end date has been announced. Never invent one or call a V2 app broken or outdated.
+- **V2 is maintained long-term.** Its API and SDKs still receive fixes. "Legacy" is only the docs' label.
+  Never call V2 deprecated or temporary, invent an end date, or call a V2 app broken or outdated.
 - **Do not push upgrades.** Finish the V2 task on V2. Bring up migration only if the user asks
   or needs something V2 lacks.
 - **A new default is not a migration.** Changing a CLI default, flag or SDK version does not
@@ -41,27 +41,30 @@ An SDK package or sample can lag behind the API, so
 - **The version belongs to the app, not the Agora project.** One project can serve V2 and V3
   apps. An App ID or project name does not reveal the version.
 
-### Global and CN projects
+### Console regions
 
-Agora has separate global and CN Consoles. The Console that holds the project decides the region.
-CN is the only Console region without v3. Global V3 uses one general endpoint that serves users in every region.
-Use the SDK's default host or the server URL in the REST reference. Don't configure a country- or region-specific
-V3 URL unless the current V3 docs list it.
+Agora has separate Consoles, and the Console that holds the project decides its region. Not every Console region
+offers V3. V3 uses one general host, `https://agents.api.agora.io`, for all regions. Don't add a region- or
+country-specific host.
 Read the project region from `.agora/project.json`, `agora auth status --json` or the user's own statement.
 Never infer it from IP address, language, location or where the app's end users are. If nothing
-records it and the user mentions China, ask once which Console holds the project.
+records it and the user names a country or region, ask once which Console holds the project. The CLI reports the
+China Console as region `cn`.
 
-For a CN project:
+If your project's Console region doesn't offer V3:
 
-- **v3 is unavailable.** That covers v3 sessions, saved agents, phone numbers, campaigns, the v3 SDKs and `agora convoai`.
-- **Choosing v2 does not make a quickstart work in CN.** The official quickstarts have no verified CN setup, so the CLI
-  stops Conversational AI quickstart setup with `ENGINE_VERSION_UNSUPPORTED`. Tell the user and suggest that they ask
-  Agora for a supported CN setup.
-- **Do not bypass the stop.** Never log in to the other region, use a global project, clone manually or edit a
-  sample's area or providers to get past it.
-- **Leave existing CN apps untouched.** Do not change their files, dependencies or region settings, even if the
+- **Use V2.** V3 sessions, saved agents, phone numbers, campaigns, the V3 SDKs and `agora convoai` are unavailable there.
+- **Don't reconfigure V3 for that region.** If it is selected on V3, the V3 SDKs raise a clear error that points to
+  v2.21. Follow it to V2 instead of working around it.
+- **Choosing v2 does not make a quickstart work there.** The official quickstarts have no verified setup for that
+  region, so stop before Conversational AI quickstart setup yourself. Newer CLIs also reject it with
+  `ENGINE_VERSION_UNSUPPORTED`; older CLIs don't, so don't wait for an error. Tell the user and suggest that they
+  ask Agora for a supported setup.
+- **Do not bypass the stop.** Never log in to another region, use a global project, clone manually or edit a
+  sample's area, endpoints or providers to get past it.
+- **Leave existing apps in that region untouched.** Do not change their files, dependencies or region settings, even if the
   user asks. Reconfiguring them is not supported yet. Say so, and do not offer a workaround from other guides.
-- Never retry a failed CN request against global or v3.
+- Never retry a failed request from that region against another region or v3.
 
 ### Recipes
 
@@ -211,13 +214,15 @@ Check current values in the linked reference. The behaviors are what break integ
 
 ## V3 code requests
 
-- **New app** — Start from the Agora CLI and the official [V3 quickstart](quickstarts.md) by default, with
-  `--ref main`. Name the command, for example
+- **New app** — Recommend the Agora CLI and the official [V3 quickstart](quickstarts.md) as the starting point,
+  with `--ref main`. Name the command, for example
   `agora init <name> --template python --engine-version 3 --ref main --project <project>`, or
   `agora quickstart create ... --ref main` on CLIs without `--engine-version` (see
   [engine version](../cli/quickstarts.md#engine-version-v2-or-v3)). Inspect the quickstart source before planning
   custom code. Code or a payload for the user's own new app or project counts as new-app work, even when the
-  request says "write the code". Do not propose a custom backend from memory instead.
+  request says "write the code". Recommend the quickstart first; do not propose a custom backend from memory as
+  the first plan. If the user declines it or wants code anyway, continue from verified references without
+  claiming runtime success.
 - **Documentation question or reference example**, such as a session start body — Answer from verified
   references. Do not require the quickstart first. You may mention it as an option.
 - **Existing app on V2 or V3** — Inspect its dependencies and implementation, then give the V3 code from the
@@ -244,7 +249,7 @@ README and changelog.
 
   | Language | V3 release | Install | V2 projects |
   |---|---|---|---|
-  | TypeScript | 3.0.0, stable, on the npm dist-tag `next` | `npm install agora-agents@3`, `pnpm add agora-agents@3` or `yarn add agora-agents@3`. Use `^3.0.0` in `package.json` | `agora-agents@2` |
+  | TypeScript | 3.0.0, stable, on the npm dist-tag `next`. `latest` is still 2.x | `npm install agora-agents@3`, `pnpm add agora-agents@3` or `yarn add agora-agents@3`. Use `^3.0.0` in `package.json` | `agora-agents@2` |
   | Python | 3.0.0b1, a prerelease (tag `v3.0.0-beta.1`) | `pip install "agora-agents==3.0.0b1"` | `agora-agents>=2.21.0,<3` |
   | Go | 3.0.0, stable (tag `v3.0.0`) | `go get github.com/AgoraIO/agora-agents-go/v3@v3.0.0`, and import from `/v3` | `github.com/AgoraIO/agora-agents-go/v2` (2.21.0) |
 
@@ -264,7 +269,7 @@ README and changelog.
 - **Never run `npm dist-tag` or `npm publish`.** Promoting or publishing releases is for SDK maintainers.
 - V2 still receives patches from each SDK's `release/v2.x` branch.
 - **Check the default host.** Older V3 prereleases call a preview host. Compare the outgoing host
-  with the server URL in the REST reference. If they differ, use a newer release or set the
+  with `https://agents.api.agora.io` and the server URL in the REST reference. If they differ, use a newer release or set the
   SDK's V3 base URL option.
 
 ### Find a matching sample

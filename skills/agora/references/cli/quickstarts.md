@@ -17,6 +17,8 @@ agora init <name> --template <template>
 ```
 
 when the user wants a new runnable demo with project binding and env writing handled by the CLI.
+For Conversational AI templates, always name the branch. If `agora init --help` does not list `--ref`, use
+`agora quickstart create ... --ref main` instead. See [engine version](#engine-version-v2-or-v3).
 
 Use:
 
@@ -31,7 +33,7 @@ to discover official recipes and initialize one whose API detail includes a supp
 Use:
 
 ```bash
-agora quickstart create <name> --template <template> --project <project>
+agora quickstart create <name> --template <template> --ref main|v2 --project <project>
 agora quickstart env write <path-or-repo> --project <project>
 ```
 
@@ -75,20 +77,22 @@ two-client media proof.
 ## Commands
 
 ```bash
-agora init my-nextjs-demo --template nextjs
-agora init my-python-demo --template python
-agora init my-go-demo --template go
-agora init my-demo --template python --project my-existing-project
-agora init my-demo --template python --new-project
-agora init my-rtm-demo --template nextjs --new-project --feature rtc --feature rtm --rtm-data-center AP
-agora init my-app --template nextjs --add-agent-rules cursor
+agora quickstart create my-nextjs-demo --template nextjs --ref main --project my-existing-project
+agora quickstart create my-python-demo --template python --ref main --project my-existing-project
+agora quickstart create my-go-demo --template go --ref main --project my-existing-project
+agora init my-demo --template python --engine-version 3 --ref main --project my-existing-project
+agora init my-demo --template python --engine-version 3 --ref main --new-project
+agora init my-rtm-demo --template nextjs --engine-version 3 --ref main --new-project --feature rtc --feature rtm --rtm-data-center AP
+agora init my-app --template nextjs --engine-version 3 --ref main --add-agent-rules cursor
 agora init my-tool-agent --recipe tool-calling --project my-existing-project
 ```
+
+The `init` forms with `--engine-version` and `--ref` need a CLI that lists them in `agora init --help`.
 
 Agent-safe non-interactive example:
 
 ```bash
-agora init my-python-demo --template python --new-project --json
+agora quickstart create my-python-demo --template python --ref main --project <project> --json
 ```
 
 `agora init` creates or binds an Agora project, clones the selected quickstart, writes its env file, persists repo-local project context, and prints next steps. Newly created projects default to `rtc`, `rtm`, and `convoai`; `convoai` also implies `rtm`.
@@ -107,7 +111,7 @@ env -u AGORA_ENGINE_VERSION agora init my-tool-agent --recipe tool-calling --pro
 agora quickstart list
 agora quickstart list --details
 agora quickstart list --show-all
-agora quickstart create my-python-demo --template python --project my-project
+agora quickstart create my-python-demo --template python --ref main --project my-project
 agora quickstart env write my-python-demo --project my-project
 agora quickstart env write /abs/path/to/my-python-demo --json
 ```
@@ -115,7 +119,7 @@ agora quickstart env write /abs/path/to/my-python-demo --json
 For CI or source-only work without an Agora login session, request clone-only behavior explicitly:
 
 ```bash
-agora quickstart create my-nextjs-demo --template nextjs --template-only
+agora quickstart create my-nextjs-demo --template nextjs --ref main --template-only
 ```
 
 This clones the official template without resolving a remote project or writing credentials. Without a resolved project or `--template-only`, non-interactive runs fail before cloning with `QUICKSTART_PROJECT_REQUIRED`. Configure and verify the template's env file separately when CI credentials are available.
@@ -134,7 +138,7 @@ Typed clone failures:
 
 The official Next.js, Python, Go and Android quickstarts keep v3 on `main` and maintained v2 on the `v2` branch.
 **Do not infer the version from GitHub's default branch.** It points at `v2` for now so that older CLIs keep their
-behavior. Choose the version with
+behavior, and it can change. Choose the version with
 [the version rules](../conversational-ai/api-versions.md#which-version-to-use) and always name the branch.
 
 **Check the branch contents for consistency.** Before scaffolding a new app, read the chosen branch's pinned SDK and
@@ -164,20 +168,27 @@ agora quickstart create legacy-agent --template nextjs --ref v2 --project <proje
 
 Add `--json` and an explicit `--project` for automated, project-bound setup, then follow the returned setup guidance.
 To scaffold without a project or credentials, use `quickstart create` with `--template-only` instead of `--project`.
-Use `init` when the CLI should also select or create the project. Ask before creating one.
+Use `init` when the CLI should also select or create the project, and only if its `init` accepts `--ref`. Ask before creating one.
 
-After cloning, compare the pinned SDK with the version you chose and the returned `engineVersion`. The CLI records the
+After cloning, compare the pinned SDK with the version you chose and the returned `engineVersion`, if present. The CLI records the
 version it selected, not what the branch contains.
+
+**Unsupported regions stop.** If your project's Console region doesn't offer V3, stop before Conversational AI
+quickstart setup yourself, for v2 too, and tell the user. Selecting v2 does not fix regional routing. Newer CLIs also
+reject that setup and `agora convoai` with `ENGINE_VERSION_UNSUPPORTED`, but older CLIs don't, so don't wait for an
+error. Do not log in to another region, use or create a global project, clone manually, or edit a sample's area,
+endpoints or providers. Suggest asking Agora for a supported setup. See
+[Console regions](../conversational-ai/api-versions.md#console-regions).
+
+#### CLIs with `--engine-version`
+
+The rest of this section applies only to CLIs with `--engine-version` (AgoraIO/cli#101 and later). Older CLIs have
+no saved default, `.agora/engine.json` or `ENGINE_VERSION_*` errors; on those, `--ref` alone selects the version.
 
 How the CLI behaves:
 
-- **Order** — `--engine-version`, then `AGORA_ENGINE_VERSION`, then a `--ref` of `v2`, `v3` or `main`, then the
+- **Order** — `--engine-version`, then `AGORA_ENGINE_VERSION`, then a `--ref` of `v2` or `main`, then the
   saved default, then v3. A flag and a ref that disagree return `ENGINE_VERSION_CONFLICT`.
-- **Unsupported regions stop.** In a CN Console context, Conversational AI quickstart setup and `agora convoai` fail
-  with `ENGINE_VERSION_UNSUPPORTED` for both versions. Selecting v2 does not fix regional routing. Stop. Do not log
-  in to the other region, use or create a global project, clone manually, or edit a sample's area, endpoints or
-  providers. Suggest asking Agora for a supported CN setup. See
-  [CN projects](../conversational-ai/api-versions.md#global-and-cn-projects).
 - **First-use prompt and saved default** — Only an `init` for a global `voice-agent` or `platform` quickstart with no
   `--engine-version`, no `AGORA_ENGINE_VERSION`, no `--ref` and no saved default is eligible. An interactive
   `voice-agent` run asks for v3 (Enter accepts) or v2. `--json`, CI and other non-interactive runs, and `platform`,
@@ -205,7 +216,7 @@ and does not create the file. To find the app's version, read the start call ins
 |---|---|
 | `ENGINE_VERSION_INVALID` | Use `2` or `3`. `auto` is valid only for the saved default. If `.agora/engine.json` is damaged, restore its recorded values |
 | `ENGINE_VERSION_CONFLICT` | The flag disagrees with the ref, scenario or recorded version. Keep the app's version, or create a separate app |
-| `ENGINE_VERSION_UNSUPPORTED` | The version is unavailable for this region, scenario, recipe or command. Explain which. For a region, stop as described in [CN projects](../conversational-ai/api-versions.md#global-and-cn-projects) |
+| `ENGINE_VERSION_UNSUPPORTED` | The version is unavailable for this region, scenario, recipe or command. Explain which. For a region, stop as described in [Console regions](../conversational-ai/api-versions.md#console-regions) |
 
 Never retry one of these errors with another version or region, or with a manual clone.
 
@@ -269,7 +280,7 @@ Use [env.md](env.md) for generic `agora project env` and `agora project env writ
 ## Agent Guidance
 
 - Complete [CLI readiness](README.md#cli-readiness-agents) before `init` or env writes.
-- Prefer `agora init <name> --template <template> --json` for one-shot onboarding.
+- For Conversational AI templates, prefer `agora init <name> --template <template> --engine-version 3 --ref main --json` when `agora init --help` lists both flags. Otherwise use `agora quickstart create <name> --template <template> --ref main --project <project> --json`.
 - Pass exactly one of `--template` or `--recipe` in agent, CI, and `--json` init runs.
 - For Conversational AI templates, select the [engine version](#engine-version-v2-or-v3) explicitly and report it. Check the branch contents and installed flags first.
 - Follow the returned `engineSelection` and `nextSteps`.
