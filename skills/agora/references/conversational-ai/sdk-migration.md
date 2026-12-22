@@ -6,6 +6,9 @@ Use this checklist when the user wants to move an existing integration to V3. V2
 use [the rename map](server-sdk-rename.md) instead. A rename alone preserves the
 old lifecycle. For direct REST integrations use [API versions](api-versions.md).
 
+**Every migration answer tells the user to check their manifest and lockfile for the installed SDK major, even
+when the code is not available.**
+
 ## Identify what actually runs
 
 1. Inspect the manifest, lockfile, imports, client initialization and start/stop

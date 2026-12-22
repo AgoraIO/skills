@@ -150,8 +150,8 @@ For an existing server SDK integration, use the [SDK migration checklist](sdk-mi
 4. Verify RTC presence or phone answer and actual media exchange. A successful
    start response alone proves neither.
 5. [Stop the session](https://docs.agora.io/en/api-reference/api-ref/conversational-ai/stop-session)
-   by its runtime ID if still active after hangup or failure. Stopping is asynchronous, so
-   confirm the final status. Preserve the saved agent. During rollout,
+   by its runtime ID if still active after hangup or failure. **Stopping is asynchronous: say so,
+   then confirm the final status.** Preserve the saved agent. During rollout,
    retain the API version with each active call so V2 calls finish on V2.
 
 For an RTC client, know the user's UID before starting the session. If the RTC
