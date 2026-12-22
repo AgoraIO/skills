@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-21
+
+ConvoAI V3 (Conversational AI Platform) general availability, with V2 maintained alongside it.
+Includes the Platform GA docs, SDK and quickstart alignment contributed by @samyak-jain (#69).
+
 ### Added
 
 - Conversational AI Platform (V3) general availability guidance for sessions, telephony, MLLM and migration, including a V2 server SDK migration checklist, version checks for samples and SDKs, and separate V2 maintenance guidance.
@@ -28,6 +33,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - ConvoAI links follow the new docs layout: Platform at `/en/ai`, legacy V2 at `/en/ai/v2`.
 - V2 SDK guidance pins V2 releases, because a bare install can resolve to a Platform release.
 - Integration work continues after showing the copy map when the user has already asked for the change.
+- Pull request evals pin AgoraIO/agentic-evals with the ConvoAI V2/V3 version, CN, migration and quickstart-scope cases, and run them in the Codex suite.
 
 ### Removed
 

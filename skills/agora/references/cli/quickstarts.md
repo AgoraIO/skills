@@ -141,8 +141,8 @@ branch.** It points at `v2` for now so that older CLIs keep their behavior. Choo
 README. `v2` should pin a 2.x SDK. `main` must pin the
 [published V3 release](../conversational-ai/api-versions.md#verify-before-generating-code): Python `3.0.0b1`, Go
 `v3.0.0`, TypeScript `^3.0.0`. A commit pin on `main` is an exception that needs confirmation from the repo owner.
-Android's `v3` branch may still pin an SDK commit you can trace to the SDK's V3 work. If a branch pins the other
-major, or an untraceable commit, report it instead of switching branches. This check never decides which branch
+Android's `v3` branch must pin the published Python release too. If a branch pins the other major, or a commit,
+report it instead of switching branches. This check never decides which branch
 to use, and never infers or changes the version of an existing app.
 
 **Check the installed CLI.** Run `agora init --help` and `agora quickstart create --help`, then use the first form
