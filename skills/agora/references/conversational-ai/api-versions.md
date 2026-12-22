@@ -57,15 +57,18 @@ If your project's Console region doesn't offer V3:
   If V3 is selected, the CLI returns `ENGINE_VERSION_UNSUPPORTED`. A V3 SDK client configured for that region raises a
   configuration error pointing to v2.21 before sending. Follow them to V2, and never work around them, including by
   setting a V3 base URL.
-- **New app: set up the v2 quickstart through the CLI** with `--engine-version 2` and `--ref v2`, as shown in
-  [engine version](../cli/quickstarts.md#engine-version-v2-or-v3). Follow the CLI's returned `nextSteps` and setup
-  status. If it reports incomplete setup, tell the user what is missing and don't claim the app works.
+- **New app: set up the v2 quickstart through the CLI** with `--engine-version 2`, `--ref v2` and
+  `--project <project>`, as shown in [engine version](../cli/quickstarts.md#engine-version-v2-or-v3). **Tell the user
+  to follow the CLI's returned `nextSteps` and setup status.** If it reports incomplete setup, say what is missing
+  and don't claim the app works.
 - **Older CLIs don't apply the region's settings.** If `agora init --help` lists no `--engine-version`, ask the user
   to update the CLI before setting up a quickstart for that region. Don't clone and edit one by hand instead.
 - **Do not bypass the CLI.** Never log in to another region, use a global project, clone manually or edit a
   sample's area, endpoints or providers by hand.
-- **Keep existing apps on V2.** Refreshing credentials through the CLI is fine and keeps the recorded engine version.
-  Do not change their engine version, dependencies or region settings by hand, and do not move them to V3.
+- **Keep existing apps on V2, with the settings they have.** Do not change their engine version, dependencies, area,
+  endpoints, providers or other region settings by hand, even when the user asks, and do not move them to V3. Say that
+  the CLI applies region settings, and offer a credential refresh through the CLI, which keeps the recorded engine
+  version.
 - Never retry a failed request from that region against another region or v3.
 
 ### Recipes

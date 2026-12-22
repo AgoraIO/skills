@@ -31,7 +31,7 @@ examples from the README at the version the project has installed:
 | Go | `github.com/AgoraIO/agora-agents-go/v2` | <https://github.com/AgoraIO/agora-agents-go/tree/release/v2.x>, plus [go-sdk.md](go-sdk.md) |
 
 V2 fixes ship as 2.x releases from the `release/v2.x` branch, while `main` can hold V3.
-Existing apps in a Console region without V3 use these SDKs with that region's area. Keep them on V2 and don't change their region settings by hand. See [Console regions](api-versions.md#console-regions).
+Existing apps in a Console region without V3 stay on these SDKs with the settings they already have. Keep them on V2 and don't change their area, endpoints, providers or other region settings by hand, even on request. See [Console regions](api-versions.md#console-regions).
 
 V2 patches come from each SDK's `release/v2.x` branch. Find a project's version in its pinned dependency, never from npm `latest` or PyPI's default.
 
