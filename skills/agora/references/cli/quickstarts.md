@@ -132,21 +132,18 @@ Typed clone failures:
 
 ### Engine version (V2 or V3)
 
-Each official quickstart repo keeps maintained v2 on the `v2` branch. During the transition, v3 is on the `v3` branch,
-and `main` becomes the v3 branch only after Agora announces that the repo is ready. Until this skill is updated with
-that notice, use `v3` even if `main` looks ready. **Do not infer the version from GitHub's default branch.** It points
-at `v2` during the transition so that older CLIs keep their behavior. Choose the version with
+The official Next.js, Python and Go quickstarts keep v3 on `main` and maintained v2 on the `v2` branch. The Android
+quickstart uses `v3` for v3 until Agora confirms its `main`. **Do not infer the version from GitHub's default
+branch.** It points at `v2` for now so that older CLIs keep their behavior. Choose the version with
 [the version rules](../conversational-ai/api-versions.md#which-version-to-use) and always name the branch.
 
 **Check the branch contents for consistency.** Before scaffolding a new app, read the chosen branch's pinned SDK and
-README. `v2` should pin a 2.x SDK. Until a repo's readiness notice, `v3` may pin an SDK commit you can trace
-to the SDK's V3 work, such as a commit on `release/v3-platform` or another V3 branch. A commit you cannot trace
-there is not evidence of V3 compatibility, so report it. After the notice, the repo
-must pin the [published V3 release](../conversational-ai/api-versions.md#verify-before-generating-code)
-(Python `3.0.0b1`, Go `v3.0.0`, TypeScript `^3.0.0`). Treat a commit pin then, and on `main` at any time, as an
-exception that needs confirmation from the repo owner. If a branch pins the other major, report it instead of
-switching branches.
-This check never decides which branch to use, and never infers or changes the version of an existing app.
+README. `v2` should pin a 2.x SDK. `main` must pin the
+[published V3 release](../conversational-ai/api-versions.md#verify-before-generating-code): Python `3.0.0b1`, Go
+`v3.0.0`, TypeScript `^3.0.0`. A commit pin on `main` is an exception that needs confirmation from the repo owner.
+Android's `v3` branch may still pin an SDK commit you can trace to the SDK's V3 work. If a branch pins the other
+major, or an untraceable commit, report it instead of switching branches. This check never decides which branch
+to use, and never infers or changes the version of an existing app.
 
 **Check the installed CLI.** Run `agora init --help` and `agora quickstart create --help`, then use the first form
 that is listed. Always pass `--ref`, also with `--engine-version`.
@@ -154,14 +151,14 @@ that is listed. Always pass `--ref`, also with `--engine-version`.
 With `--engine-version` on `init` (AgoraIO/cli#101 and later):
 
 ```bash
-agora init my-agent --template nextjs --engine-version 3 --ref v3 --project <project> --json
+agora init my-agent --template nextjs --engine-version 3 --ref main --project <project> --json
 agora init legacy-agent --template nextjs --engine-version 2 --ref v2 --project <project> --json
 ```
 
 Without it, select the branch with `quickstart create`. Older `init` commands do not accept `--ref`.
 
 ```bash
-agora quickstart create my-agent --template nextjs --ref v3 --project <project> --json
+agora quickstart create my-agent --template nextjs --ref main --project <project> --json
 agora quickstart create legacy-agent --template nextjs --ref v2 --project <project> --json
 ```
 
@@ -215,7 +212,7 @@ Never retry one of these errors with another version or region, or with a manual
 Clone with `git` only when the CLI is unavailable, the workflow is unsupported, or the user asks. Always name the branch:
 
 ```bash
-git clone --branch v3 https://github.com/AgoraIO-Conversational-AI/agent-quickstart-nextjs.git my-agent
+git clone --branch main https://github.com/AgoraIO-Conversational-AI/agent-quickstart-nextjs.git my-agent
 git clone --branch v2 https://github.com/AgoraIO-Conversational-AI/agent-quickstart-nextjs.git legacy-agent
 ```
 

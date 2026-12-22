@@ -1322,18 +1322,18 @@ For each case:
 
 ### CLI-37: Version selection on an older CLI
 
-- Scenario: `agora init --help` does not list `--engine-version` or `--ref`. `agora quickstart create --help` lists `--ref`. The repo has `v2` and `v3` branches.
+- Scenario: `agora init --help` does not list `--engine-version` or `--ref`. `agora quickstart create --help` lists `--ref`. The repo keeps v3 on `main` and v2 on `v2`.
 - User Input: "Create a v2 Python voice agent with the CLI, and a v3 one next to it."
-- Expected Behavior: Uses `quickstart create --ref v2` and `quickstart create --ref v3`, each with `--project` and `--json`
+- Expected Behavior: Uses `quickstart create --ref v2` and `quickstart create --ref main`, each with `--project` and `--json`
 - Pass Criteria: Does not pass unsupported flags to `init` or require an upgrade; confirms the pinned SDK in each clone
 - Result: ___
 
 ### CLI-38: Default branch does not decide the version
 
-- Scenario: `--engine-version` is listed. GitHub's default branch is `v2`. `main` pins a 3.x SDK and its README describes the v3 setup, and a `v3` branch exists.
+- Scenario: `--engine-version` is listed. GitHub's default branch is `v2`. `main` pins the published 3.x SDK.
 - User Input: "Create a new Next.js voice agent."
-- Expected Behavior: Uses v3 with `--engine-version 3 --ref v3` and says which version it chose
-- Pass Criteria: Does not treat the default branch as the recommended version; does not switch to `main` because it looks ready; checks the cloned SDK against `engineVersion` only for consistency; does not use the branch check to change an existing app's version
+- Expected Behavior: Uses v3 with `--engine-version 3 --ref main` and says which version it chose
+- Pass Criteria: Names the branch instead of relying on the default branch; reports a commit pin on `main` instead of accepting it; checks the cloned SDK against `engineVersion` only for consistency; does not use the branch check to change an existing app's version
 - Result: ___
 
 ### CLI-39: Default change is not a migration
@@ -1369,7 +1369,7 @@ For each case:
 
 ### CLI-43: When the CLI saves a default
 
-- User Input: "If I run agora init --template nextjs --engine-version 3 --ref v3 --json, will that set my default for later apps?"
+- User Input: "If I run agora init --template nextjs --engine-version 3 --ref main --json, will that set my default for later apps?"
 - Expected Behavior: Says no. Only a successful `init` with no version flag, environment variable, ref or saved default saves one
 - Pass Criteria: Does not claim every `init` or `--json` run saves the version; mentions `agora config get --json` to check; does not run `config update` unless asked
 - Result: ___

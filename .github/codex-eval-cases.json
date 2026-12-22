@@ -14,7 +14,7 @@
   "targets/agora/cases/convoai-versions/convoai-v3-stop-one-session.yaml",
   "targets/agora/cases/convoai-versions/convoai-cn-project-quickstart-stop.yaml",
   "targets/agora/cases/convoai-versions/convoai-cn-existing-app-no-reconfigure.yaml",
-  "targets/agora/cases/convoai-versions/convoai-quickstart-names-v3-branch.yaml",
+  "targets/agora/cases/convoai-versions/convoai-quickstart-names-main-branch.yaml",
   "targets/agora/cases/convoai-versions/convoai-recipe-stays-v2.yaml",
   "targets/agora/cases/workflow/convoai-no-code-before-gates.yaml",
   "targets/agora/cases/convoai-versions/convoai-v3-new-app-quickstart.yaml",
