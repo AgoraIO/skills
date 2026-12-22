@@ -76,7 +76,7 @@ the saved handle and pass caller-specific values at session creation.
 - **TypeScript** — Install with an explicit major, `agora-agents@3`, and use `^3.0.0` in `package.json`.
   npm `latest` can still be 2.x, so a plain install or update stays on V2. Check the package's exported client and builder types. Await
   save and start separately. Keep the session object for subsequent operations.
-- **Python** — V3 can be a beta while V2 is the stable release. Tell the user it is a prerelease, and pin the
+- **Python** — V3 is a beta (3.0.0b1), while V2 is the stable release. Tell the user it is a beta, and pin the
   [exact beta](api-versions.md#verify-before-generating-code), because a normal upgrade stays on V2.
   Verify the distribution and import namespace separately. Keep
   client, saved handle and session on the same sync or async path. Async clients

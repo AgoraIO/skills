@@ -42,8 +42,8 @@ upgrading, and pin the V2 release:
   `agora-agents>=2.21.0,<3` for Python. A bare install, or an open range such as `>=2.3.0`, moves to V3 once
   3.x becomes the registry default: when npm `latest` is promoted, or when a stable Python 3.x ships.
 - **Go** — Stay on the `/v2` module path with a tagged release, such as v2.21.0. V3 releases use `/v3`. Do not copy a `/v2`
-  pseudo-version from V3 docs or samples, because early V3 prereleases used that path. An official
-  `v2` quickstart may pin one on purpose, so leave its pin alone.
+  pseudo-version from V3 docs or samples, because early V3 prereleases used that path. Official
+  v2 quickstarts pin v2.21.0.
 
 Every language follows the same shape:
 

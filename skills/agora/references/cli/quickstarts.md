@@ -137,14 +137,13 @@ Typed clone failures:
 ### Engine version (V2 or V3)
 
 The official Next.js, Python, Go and Android quickstarts keep v3 on `main` and maintained v2 on the `v2` branch.
-**Do not infer the version from GitHub's default branch.** It points at `v2` for now so that older CLIs keep their
-behavior, and it can change. Choose the version with
+**Do not infer the version from GitHub's default branch.** It can point at either branch and can change. Choose the version with
 [the version rules](../conversational-ai/api-versions.md#which-version-to-use) and always name the branch.
 
 **Check the branch contents for consistency.** Before scaffolding a new app, read the chosen branch's pinned SDK and
 README. `v2` should pin a 2.x SDK. `main` must pin the
-[published V3 release](../conversational-ai/api-versions.md#verify-before-generating-code): Python `3.0.0b1`, Go
-`v3.0.0`, TypeScript `^3.0.0`. Android's backend is a Python server, so its `main` pins Python `3.0.0b1` too. A
+[published V3 release](../conversational-ai/api-versions.md#verify-before-generating-code): Python `3.0.0b1` (beta), Go
+`v3.0.0`, TypeScript `^3.0.0`. Android's backend is a Python server, so its `main` pins the Python beta `3.0.0b1` too. A
 commit pin on `main` is an exception that needs confirmation from the repo owner. If a branch pins the other major,
 or a commit, report it instead of switching branches. This check never decides which branch to use,
 and never infers or changes the version of an existing app.
@@ -152,7 +151,7 @@ and never infers or changes the version of an existing app.
 **Check the installed CLI.** Run `agora init --help` and `agora quickstart create --help`, then use the first form
 that is listed. Always pass `--ref`, also with `--engine-version`.
 
-With `--engine-version` on `init` (AgoraIO/cli#101 and later):
+With `--engine-version` on `init`:
 
 ```bash
 agora init my-agent --template nextjs --engine-version 3 --ref main --project <project> --json
@@ -184,7 +183,7 @@ clone manually, or edit a sample's area, endpoints or providers. See
 
 #### CLIs with `--engine-version`
 
-The rest of this section applies only to CLIs with `--engine-version` (AgoraIO/cli#101 and later). Older CLIs have
+The rest of this section applies only to CLIs whose `init` lists `--engine-version`. Older CLIs have
 no saved default, `.agora/engine.json` or `ENGINE_VERSION_*` errors; on those, `--ref` alone selects the version.
 
 How the CLI behaves:

@@ -109,7 +109,7 @@ Check the session with `agora whoami` or `agora auth status`. Sign out with `ago
 
 Resolve the region independently of source support. Login without `--region` defaults to `global` and discards the previous project context.
 
-1. If the user says their project is in the China Console, use `--region cn`. The user's location or language is not enough.
+1. If the user's project is in the `cn` Console region, use `--region cn`. The user's location or language is not enough.
 2. If `.agora/project.json` records a non-empty `region`, append `--region <region>` to the selected command. Valid values are `global` and `cn`. Never pass `--region ""`.
 3. Otherwise, preserve a prior session's `data.region` from `agora auth status --json` with the same flag.
 4. If none of these provides a region, omit `--region`.

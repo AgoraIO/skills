@@ -20,7 +20,7 @@ Use the first row that matches:
 | Your project's [Console region](#console-regions) doesn't offer V3 | V2. Existing apps stay on V2. Set up a new app with the v2 quickstart through the CLI, as described in [Console regions](#console-regions) |
 | Existing recipe or sample | The version [its code uses](#recipes) |
 | The user names a version, or names Platform (V3) | That version |
-| Needs a feature that V3 does not support | V2 if it documents support. Say why. Check geofencing, selective attention locking and Studio pipeline IDs before choosing V3 |
+| Needs a feature that V3 does not support | V2 if it documents support. Say why. Check the [release notes](https://docs.agora.io/en/ai/release-notes) for V3 gaps before choosing V3 |
 | New global app, no version named, including phone agents | V3, unless the CLI has a [saved default](../cli/quickstarts.md#engine-version-v2-or-v3) of V2 |
 
 If the user asks to move an existing app to another version, explain the mismatch before adapting code.
@@ -48,14 +48,15 @@ offers V3. V3 uses one general host, `https://agents.api.agora.io`, for all regi
 country-specific host.
 Read the project region from `.agora/project.json`, `agora auth status --json` or the user's own statement.
 Never infer it from IP address, language, location or where the app's end users are. If nothing
-records it and the user names a country or region, ask once which Console holds the project. The CLI reports the
-China Console as region `cn`.
+records it and the user names a country or region, ask once which Console holds the project.
+`agora auth status --json` reports the project's region code. For region `cn`, V3 isn't available: use V2.
 
 If your project's Console region doesn't offer V3:
 
 - **Use V2.** V3 sessions, saved agents, phone numbers, campaigns, the V3 SDKs and `agora convoai` are unavailable there.
-  If V3 is selected, the CLI returns `ENGINE_VERSION_UNSUPPORTED` and the V3 SDKs raise an error that points to v2.21.
-  Follow them to V2. Never work around them.
+  If V3 is selected, the CLI returns `ENGINE_VERSION_UNSUPPORTED`. A V3 SDK client configured for that region raises a
+  configuration error pointing to v2.21 before sending. Follow them to V2, and never work around them, including by
+  setting a V3 base URL.
 - **New app: set up the v2 quickstart through the CLI** with `--engine-version 2` and `--ref v2`, as shown in
   [engine version](../cli/quickstarts.md#engine-version-v2-or-v3). Follow the CLI's returned `nextSteps` and setup
   status. If it reports incomplete setup, tell the user what is missing and don't claim the app works.
@@ -252,18 +253,18 @@ README and changelog.
   | Language | V3 release | Install | V2 projects |
   |---|---|---|---|
   | TypeScript | 3.0.0, stable, on the npm dist-tag `next`. `latest` is still 2.x | `npm install agora-agents@3`, `pnpm add agora-agents@3` or `yarn add agora-agents@3`. Use `^3.0.0` in `package.json` | `agora-agents@2` |
-  | Python | 3.0.0b1, a prerelease (tag `v3.0.0-beta.1`) | `pip install "agora-agents==3.0.0b1"` | `agora-agents>=2.21.0,<3` |
+  | Python | 3.0.0b1, a beta (tag `v3.0.0-beta.1`) | `pip install "agora-agents==3.0.0b1"` | `agora-agents>=2.21.0,<3` |
   | Go | 3.0.0, stable (tag `v3.0.0`) | `go get github.com/AgoraIO/agora-agents-go/v3@v3.0.0`, and import from `/v3` | `github.com/AgoraIO/agora-agents-go/v2` (2.21.0) |
 
-  There is no Android server SDK. The Android quickstart's backend is a Python server, so its 3.0.0b1 is the
-  Python prerelease: follow the Python row and the [Python SDK reference](https://docs.agora.io/en/api-reference/api-ref/server-sdk/python), and tell the user it is a prerelease.
+  There is no Android server SDK. The Android quickstart's backend is the Python server, so its 3.0.0b1 is the
+  Python beta: follow the Python row and the [Python SDK reference](https://docs.agora.io/en/api-reference/api-ref/server-sdk/python), and tell the user it is a beta.
 
 - **A plain install gives V2.** npm `latest` stays on 2.x until a maintainer promotes 3.x, so
   `npm install agora-agents` installs V2. Keep `@3` in every V3 install command until this skill says
   `latest` has moved. The compat package `agora-agent-server-sdk` follows the same rule. pip skips
   prereleases, so `pip install agora-agents` also installs V2. Never assume either gives V3. Avoid
   `--pre`, which also applies to other packages.
-- **Tell the user that Python V3 is a prerelease** whenever you recommend or install it. Keep it brief.
+- **Tell the user that Python V3 is a beta** whenever you recommend or install it. Keep it brief.
 - **Upgrading Go needs new import paths.** Changing the version alone does not move an app to V3.
 - **Read the project's pinned dependency** to find its SDK version. Never infer it from npm `latest`
   or PyPI's default, and confirm the installed version before writing V3 code. A commit pin in the
@@ -272,7 +273,7 @@ README and changelog.
 - V2 still receives patches from each SDK's `release/v2.x` branch.
 - **Check the default host.** Older V3 prereleases call a preview host. Compare the outgoing host
   with `https://agents.api.agora.io` and the server URL in the REST reference. If they differ, use a newer release or set the
-  SDK's V3 base URL option.
+  SDK's V3 base URL option. Never set a base URL to get past a Console region error.
 
 ### Find a matching sample
 
@@ -281,7 +282,8 @@ and the default branch can change version. Before cloning:
 
 1. List the repo's branches and tags, for example with `git ls-remote --heads <repo>`. The official
    Next.js, Python, Go and Android quickstarts keep v3 on `main` and v2 on `v2`. GitHub's default branch
-   does not indicate the recommended version, so always name the branch.
+   does not indicate the recommended version, so always name the branch. Use only `main` or `v2`. Other branches
+   are not release branches.
 2. Read the README at the candidate ref. Check its API version and any limits it lists.
    One ref can hold several apps with separate dependencies and env files, such as an
    RTC voice agent at the root and a phone and agent management app in a subfolder.
