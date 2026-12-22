@@ -143,7 +143,7 @@ After readiness passes:
 |------|---------------|
 | New demo in agent terminal | `agora init <name> --template python\|nextjs\|go\|android --json` or `agora init <name> --recipe <slug> --json` — pass exactly one source (`INIT_SOURCE_REQUIRED` when omitted; `INIT_SOURCE_CONFLICT` when both are present) |
 | Discover official recipes | `agora recipes list --type all\|ai\|rtc --json`, then `agora recipes show <slug> --json` |
-| New v2 or v3 agent demo | `agora init <name> --template <id> --engine-version 3 --ref main --project <project> --json` when listed, otherwise `agora quickstart create <name> --template <id> --ref main --project <project> --json`. Use `2` and `v2` for v2, and `v3` instead of `main` for Android until its `main` is confirmed. Always name the branch. See [engine version](quickstarts.md#engine-version-v2-or-v3) |
+| New v2 or v3 agent demo | `agora init <name> --template <id> --engine-version 3 --ref main --project <project> --json` when listed, otherwise `agora quickstart create <name> --template <id> --ref main --project <project> --json`. Use `2` and `v2` for v2. Always name the branch. See [engine version](quickstarts.md#engine-version-v2-or-v3) |
 | Clone-only quickstart | `agora quickstart create <name> --template <id> --ref main\|v2 --template-only --json` |
 | Official quickstart env | `agora quickstart env write <repo> --json` — Python and Go use `AGORA_APP_ID` / `AGORA_APP_CERTIFICATE`; Next.js uses its `NEXT_*` keys |
 | Generic project dotenv | `agora project env write` — only when the repo is **not** an official quickstart expecting template keys |

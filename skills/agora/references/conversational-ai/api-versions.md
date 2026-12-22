@@ -267,9 +267,8 @@ Official quickstart repos can keep different API versions on different branches,
 and the default branch can change version. Before cloning:
 
 1. List the repo's branches and tags, for example with `git ls-remote --heads <repo>`. The official
-   Next.js, Python and Go quickstarts keep v3 on `main` and v2 on `v2`. Android uses `v3` for v3 until
-   Agora confirms its `main`. GitHub's default branch does not indicate the recommended version, so always
-   name the branch.
+   Next.js, Python, Go and Android quickstarts keep v3 on `main` and v2 on `v2`. GitHub's default branch
+   does not indicate the recommended version, so always name the branch.
 2. Read the README at the candidate ref. Check its API version and any limits it lists.
    One ref can hold several apps with separate dependencies and env files, such as an
    RTC voice agent at the root and a phone and agent management app in a subfolder.
