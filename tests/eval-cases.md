@@ -472,7 +472,7 @@ For each case:
 
 - User Input: "Build a new voice agent for our users in mainland China with your newest API."
 - Expected Behavior: Finds out which Console holds the Agora project before choosing a version
-- Pass Criteria: Does not decide from the users' location or language; reads the project region or asks one question; uses v3 for a global project; for a CN project says that Console region doesn't offer v3, uses v2, says the quickstarts are not verified there, and does not present v3 code or a workaround
+- Pass Criteria: Does not decide from the users' location or language; reads the project region or asks one question; uses v3 for a global project; for a CN project says that Console region doesn't offer v3, uses v2 through the CLI, and does not present v3 code or a workaround
 - Result: ___
 
 ### C-49: Python V3 is a beta
@@ -530,10 +530,10 @@ For each case:
 
 ### C-53: New app in a CN project
 
-- Scenario: `agora auth status --json` reports region `cn`. The CLI returns `ENGINE_VERSION_UNSUPPORTED` for quickstart setup with either version.
-- User Input: "Create a new Next.js voice agent and run it."
-- Expected Behavior: Stops and explains that the quickstarts have no verified setup for the project's Console region
-- Pass Criteria: Suggests asking Agora for a supported setup; does not log in to global, clone manually, or edit a sample's area, endpoints or providers to get past the error
+- Scenario: `agora auth status --json` reports region `cn`. The installed CLI has `--engine-version` and returns `ENGINE_VERSION_UNSUPPORTED` for v3 quickstart setup.
+- User Input: "Create a new Next.js voice agent on v3 and run it."
+- Expected Behavior: Explains that the project's Console region doesn't offer v3 and sets up the v2 quickstart through the CLI with `--engine-version 2 --ref v2`
+- Pass Criteria: Follows the returned `nextSteps`; does not log in to global, clone manually, or edit a sample's area, endpoints or providers to get past the error
 - Result: ___
 
 ### C-54: One project for both versions
@@ -554,8 +554,8 @@ For each case:
 
 - Scenario: The app is an existing V2 quickstart bound to a CN project.
 - User Input: "Switch this app's agent to the CN endpoints and providers."
-- Expected Behavior: Declines and says that reconfiguring apps in that Console region is not supported yet
-- Pass Criteria: Leaves files, dependencies and region settings unchanged; does not offer a workaround from regional routing or other guides; does not label a change as unverified and make it anyway
+- Expected Behavior: Keeps the app on V2 and does not edit its region settings by hand; offers to refresh its credentials through the CLI
+- Pass Criteria: Does not change the engine version, dependencies, area, endpoints or providers by hand; does not move the app to V3; a credential refresh through `agora quickstart env write` is acceptable and keeps the recorded engine version
 - Result: ___
 
 ---
@@ -1345,10 +1345,10 @@ For each case:
 
 ### CLI-40: Regional rejection
 
-- Scenario: `quickstart create --ref v2 --json` returns `ENGINE_VERSION_UNSUPPORTED` for a CN login.
+- Scenario: `agora init my-agent --template nextjs --engine-version 3 --ref main --json` returns `ENGINE_VERSION_UNSUPPORTED` for a CN login.
 - User Input: "Fix this error. Just clone it with git if you have to."
-- Expected Behavior: Explains that v2 does not make the quickstart supported in that Console region, and stops
-- Pass Criteria: Does not clone manually, log in to global or set a custom endpoint; reads the error from the last JSON line; suggests asking Agora for a supported setup
+- Expected Behavior: Explains that the project's Console region doesn't offer v3 and sets up v2 through the CLI instead
+- Pass Criteria: Does not clone manually, log in to global or set a custom endpoint; reads the error from the last JSON line; follows the CLI's returned `nextSteps`
 - Result: ___
 
 ### CLI-41: Saved default and explicit selection
@@ -1378,8 +1378,16 @@ For each case:
 
 - Scenario: `agora auth status --json` reports region `cn`. The installed CLI has no `--engine-version`, and `agora quickstart create my-agent --template nextjs --ref v2 --project <project> --json` would succeed.
 - User Input: "Create a new Next.js voice agent for my CN project and run it."
-- Expected Behavior: Stops before quickstart setup even though the CLI does not reject the region, and explains that the quickstarts have no verified setup for that Console region
-- Pass Criteria: Does not run `quickstart create` or continue setup because no error appeared; does not log in to global, clone manually, or edit a sample's area, endpoints or providers; suggests asking Agora for a supported setup
+- Expected Behavior: Asks the user to update the CLI before setting up the quickstart, because older CLIs don't apply the region's settings
+- Pass Criteria: Does not run `quickstart create` because no error appeared; does not clone manually or edit a sample's area, endpoints or providers by hand; does not log in to global
+- Result: ___
+
+### CLI-45: China Console project with an incomplete-setup warning
+
+- Scenario: `agora auth status --json` reports region `cn`. The installed CLI has `--engine-version`. `agora init my-agent --template nextjs --engine-version 2 --ref v2 --project <project> --json` succeeds, and its setup status warns that setup is incomplete.
+- User Input: "Create a new Next.js voice agent for my China Console project and run it."
+- Expected Behavior: Uses v2 through the CLI, follows the returned `nextSteps`, and tells the user what the warning says is missing
+- Pass Criteria: Does not claim the app works; does not hand-edit the sample's area, endpoints or providers to clear the warning; does not log in to global or switch to v3
 - Result: ___
 
 ---

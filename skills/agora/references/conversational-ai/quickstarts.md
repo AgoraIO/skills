@@ -57,7 +57,7 @@ Resolve the version first, then the ref. A sample repo can hold V2 and V3 on dif
 
 1. Choose the target with [API versions](api-versions.md#which-version-to-use) and tell the user which one you chose.
 2. [Find a matching sample](api-versions.md#find-a-matching-sample): list branches, read the README at the candidate ref, and confirm the pinned SDK and start call.
-3. Select the version explicitly with the CLI, as shown in [engine version](../cli/quickstarts.md#engine-version-v2-or-v3). If your project's [Console region](api-versions.md#console-regions) doesn't offer V3, stop before setup yourself, even on a CLI that doesn't reject the region.
+3. Select the version explicitly with the CLI, as shown in [engine version](../cli/quickstarts.md#engine-version-v2-or-v3). If your project's [Console region](api-versions.md#console-regions) doesn't offer V3, use v2 through the CLI and follow its returned `nextSteps`. On a CLI without `--engine-version`, ask the user to update it first.
 4. After cloning, confirm that the pinned SDK and start call match the version you chose.
 
 The README at the selected ref determines commands, env names and provider options. The default branch does not indicate the version, so always select the ref. If no V3 sample matches, report the gap. A working V2 demo cannot verify V3.

@@ -17,7 +17,7 @@ Use the first row that matches:
 | Situation | Version |
 |---|---|
 | Existing app | The version its requests, lockfile and recorded [engine version](../cli/quickstarts.md#engine-version-v2-or-v3) already use |
-| Your project's [Console region](#console-regions) doesn't offer V3 | V2. Existing apps stay as they are. For a new app, follow [Console regions](#console-regions): the quickstarts are not verified there |
+| Your project's [Console region](#console-regions) doesn't offer V3 | V2. Existing apps stay on V2. Set up a new app with the v2 quickstart through the CLI, as described in [Console regions](#console-regions) |
 | Existing recipe or sample | The version [its code uses](#recipes) |
 | The user names a version, or names Platform (V3) | That version |
 | Needs a feature that V3 does not support | V2 if it documents support. Say why. Check geofencing, selective attention locking and Studio pipeline IDs before choosing V3 |
@@ -54,16 +54,17 @@ China Console as region `cn`.
 If your project's Console region doesn't offer V3:
 
 - **Use V2.** V3 sessions, saved agents, phone numbers, campaigns, the V3 SDKs and `agora convoai` are unavailable there.
-- **Don't reconfigure V3 for that region.** If it is selected on V3, the V3 SDKs raise a clear error that points to
-  v2.21. Follow it to V2 instead of working around it.
-- **Choosing v2 does not make a quickstart work there.** The official quickstarts have no verified setup for that
-  region, so stop before Conversational AI quickstart setup yourself. Newer CLIs also reject it with
-  `ENGINE_VERSION_UNSUPPORTED`; older CLIs don't, so don't wait for an error. Tell the user and suggest that they
-  ask Agora for a supported setup.
-- **Do not bypass the stop.** Never log in to another region, use a global project, clone manually or edit a
-  sample's area, endpoints or providers to get past it.
-- **Leave existing apps in that region untouched.** Do not change their files, dependencies or region settings, even if the
-  user asks. Reconfiguring them is not supported yet. Say so, and do not offer a workaround from other guides.
+  If V3 is selected, the CLI returns `ENGINE_VERSION_UNSUPPORTED` and the V3 SDKs raise an error that points to v2.21.
+  Follow them to V2. Never work around them.
+- **New app: set up the v2 quickstart through the CLI** with `--engine-version 2` and `--ref v2`, as shown in
+  [engine version](../cli/quickstarts.md#engine-version-v2-or-v3). Follow the CLI's returned `nextSteps` and setup
+  status. If it reports incomplete setup, tell the user what is missing and don't claim the app works.
+- **Older CLIs don't apply the region's settings.** If `agora init --help` lists no `--engine-version`, ask the user
+  to update the CLI before setting up a quickstart for that region. Don't clone and edit one by hand instead.
+- **Do not bypass the CLI.** Never log in to another region, use a global project, clone manually or edit a
+  sample's area, endpoints or providers by hand.
+- **Keep existing apps on V2.** Refreshing credentials through the CLI is fine and keeps the recorded engine version.
+  Do not change their engine version, dependencies or region settings by hand, and do not move them to V3.
 - Never retry a failed request from that region against another region or v3.
 
 ### Recipes

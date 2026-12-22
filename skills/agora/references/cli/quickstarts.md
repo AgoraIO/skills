@@ -173,11 +173,13 @@ Use `init` when the CLI should also select or create the project, and only if it
 After cloning, compare the pinned SDK with the version you chose and the returned `engineVersion`, if present. The CLI records the
 version it selected, not what the branch contains.
 
-**Unsupported regions stop.** If your project's Console region doesn't offer V3, stop before Conversational AI
-quickstart setup yourself, for v2 too, and tell the user. Selecting v2 does not fix regional routing. Newer CLIs also
-reject that setup and `agora convoai` with `ENGINE_VERSION_UNSUPPORTED`, but older CLIs don't, so don't wait for an
-error. Do not log in to another region, use or create a global project, clone manually, or edit a sample's area,
-endpoints or providers. Suggest asking Agora for a supported setup. See
+**Regions without V3.** If your project's Console region doesn't offer V3, use v2. On CLIs with
+`--engine-version`, new quickstarts for that region default to v2, and a recipe with a declared v2 variant is
+allowed. v3, Platform templates and `agora convoai` fail with `ENGINE_VERSION_UNSUPPORTED`: switch to v2, and don't
+bypass it. Follow the returned `nextSteps` and setup status, and report any incomplete-setup warning to the user
+instead of claiming the app works. Older CLIs don't apply the region's settings, so ask the user to update the CLI
+before setting up a quickstart for that region. Do not log in to another region, use or create a global project,
+clone manually, or edit a sample's area, endpoints or providers. See
 [Console regions](../conversational-ai/api-versions.md#console-regions).
 
 #### CLIs with `--engine-version`
@@ -192,7 +194,8 @@ How the CLI behaves:
 - **First-use prompt and saved default** — Only an `init` for a global `voice-agent` or `platform` quickstart with no
   `--engine-version`, no `AGORA_ENGINE_VERSION`, no `--ref` and no saved default is eligible. An interactive
   `voice-agent` run asks for v3 (Enter accepts) or v2. `--json`, CI and other non-interactive runs, and `platform`,
-  never prompt and use v3. After the first eligible `init` succeeds, the CLI saves the version it used as the default.
+  never prompt and use v3. New quickstarts for a project whose Console region doesn't offer V3 default to v2 instead.
+  After the first eligible `init` succeeds, the CLI saves the version it used as the default.
   The explicit commands in this file always pass `--ref`, so they never prompt and never change the saved default.
   Read it with `agora config get --json`.
 - **Scenario** — `--scenario` is separate from the version. v3 supports `voice-agent` and `platform`. Platform needs v3.
@@ -216,9 +219,9 @@ and does not create the file. To find the app's version, read the start call ins
 |---|---|
 | `ENGINE_VERSION_INVALID` | Use `2` or `3`. `auto` is valid only for the saved default. If `.agora/engine.json` is damaged, restore its recorded values |
 | `ENGINE_VERSION_CONFLICT` | The flag disagrees with the ref, scenario or recorded version. Keep the app's version, or create a separate app |
-| `ENGINE_VERSION_UNSUPPORTED` | The version is unavailable for this region, scenario, recipe or command. Explain which. For a region, stop as described in [Console regions](../conversational-ai/api-versions.md#console-regions) |
+| `ENGINE_VERSION_UNSUPPORTED` | The version is unavailable for this region, scenario, recipe or command. Explain which. For a region, use v2 as described in [Console regions](../conversational-ai/api-versions.md#console-regions) |
 
-Never retry one of these errors with another version or region, or with a manual clone.
+Never retry one of these errors with another region or a manual clone. Change the version only as its row says.
 
 ### Manual clone
 
