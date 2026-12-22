@@ -44,8 +44,9 @@ An SDK package or sample can lag behind the API, so
 ### Global and CN projects
 
 Agora has separate global and CN Consoles. The Console that holds the project decides the region.
-CN is the only Console region without v3. Within the global Console, V3 is publicly available in the US area.
-Use the US area for V3 apps, and don't suggest or configure another area for V3 unless the current V3 docs list it.
+CN is the only Console region without v3. Global V3 uses one general endpoint that serves users in every region.
+Use the SDK's default host or the server URL in the REST reference. Don't configure a country- or region-specific
+V3 URL unless the current V3 docs list it.
 Read the project region from `.agora/project.json`, `agora auth status --json` or the user's own statement.
 Never infer it from IP address, language, location or where the app's end users are. If nothing
 records it and the user mentions China, ask once which Console holds the project.
