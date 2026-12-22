@@ -189,8 +189,9 @@ no saved default, `.agora/engine.json` or `ENGINE_VERSION_*` errors; on those, `
 
 How the CLI behaves:
 
-- **Order** — `--engine-version`, then `AGORA_ENGINE_VERSION`, then a `--ref` of `v2` or `main`, then the
-  saved default, then v3. A flag and a ref that disagree return `ENGINE_VERSION_CONFLICT`.
+- **Order** — `--engine-version`, then `AGORA_ENGINE_VERSION`, then a `--ref` of `v2` or `main`, then v2 for a
+  project whose Console region doesn't offer V3, then the saved default (ignored by `platform`), then v3. A flag or
+  `AGORA_ENGINE_VERSION` that disagrees with the ref returns `ENGINE_VERSION_CONFLICT`.
 - **First-use prompt and saved default** — Only an `init` for a global `voice-agent` or `platform` quickstart with no
   `--engine-version`, no `AGORA_ENGINE_VERSION`, no `--ref` and no saved default is eligible. An interactive
   `voice-agent` run asks for v3 (Enter accepts) or v2. `--json`, CI and other non-interactive runs, and `platform`,
@@ -199,7 +200,8 @@ How the CLI behaves:
   The explicit commands in this file always pass `--ref`, so they never prompt and never change the saved default.
   Read it with `agora config get --json`.
 - **Scenario** — `--scenario` is separate from the version. v3 supports `voice-agent` and `platform`. Platform needs v3.
-- **Limits** — Version selection does not apply to recipes or the `video-call` scenario. Direct `agora convoai`
+- **Limits** — Version selection applies to a recipe only when its catalog entry declares engine versions, and never
+  to the `video-call` scenario. Direct `agora convoai`
   management commands, where available, are v3 only. v2 keeps its login, project, env and quickstart commands.
 
 Change the default for future quickstarts only if the user asks. Use one of these:
@@ -209,6 +211,8 @@ agora config update --engine-version 2
 agora config update --engine-version 3
 agora config update --engine-version auto
 ```
+
+`auto` clears the saved default. The next eligible `init` prompts again, or uses v3, and saves its result.
 
 **Existing apps keep their version.** The CLI records it in the app's `.agora/engine.json`, not in the
 Agora project, and reuses it for env writes. Updating the CLI, flags and defaults never migrates code, and neither does editing that file.

@@ -74,8 +74,9 @@ actual start call to find it.
 
 - **Keep a recipe on its version.** A V2 recipe is a valid choice for a new app. Say that it uses V2,
   then follow it as written. Do not port it to V3 unless the user asks.
-- **Omit the CLI version selector.** `agora init --recipe` rejects `--engine-version` and
-  `AGORA_ENGINE_VERSION`. Unset the variable for that command.
+- **Omit the CLI version selector.** `agora init --recipe` rejects `--engine-version`,
+  `AGORA_ENGINE_VERSION` and `--ref` unless the recipe's catalog entry declares engine versions. Omit them and
+  unset the variable for that command.
 - **Check what was installed.** An open range such as `agora-agents>=2.3.0` can resolve to V3 once a
   stable 3.x release becomes the default for that registry. If that happens to a V2 recipe, limit the range to `<3` and reinstall. Adding the limit before that is also safe.
 - **If the user wants V3 and only a V2 recipe exists**, say so. Offer the V3 quickstart with the
