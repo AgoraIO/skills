@@ -87,7 +87,7 @@ agora init my-app --template nextjs --engine-version 3 --ref main --add-agent-ru
 agora init my-tool-agent --recipe tool-calling --project my-existing-project
 ```
 
-The `init` forms with `--engine-version` and `--ref` need a CLI that lists them in `agora init --help`.
+The `init` forms with `--engine-version` and `--ref` need a CLI whose `agora init --help` lists `--engine-version` under Global Flags and `--ref` under its own flags.
 
 Agent-safe non-interactive example:
 
@@ -149,7 +149,8 @@ or a commit, report it instead of switching branches. This check never decides w
 and never infers or changes the version of an existing app.
 
 **Check the installed CLI.** Run `agora init --help` and `agora quickstart create --help`, then use the first form
-that is listed. Always pass `--ref`, also with `--engine-version`.
+that is listed. `--engine-version` is a global flag, so look under **Global Flags**; `--ref` is under the command's own
+flags. Always pass `--ref`, also with `--engine-version`.
 
 With `--engine-version` on `init`:
 
@@ -183,12 +184,12 @@ clone manually, or edit a sample's area, endpoints or providers. See
 
 #### CLIs with `--engine-version`
 
-The rest of this section applies only to CLIs whose `init` lists `--engine-version`. Older CLIs have
+The rest of this section applies only to CLIs whose `agora init --help` lists `--engine-version` under Global Flags. Older CLIs have
 no saved default, `.agora/engine.json` or `ENGINE_VERSION_*` errors; on those, `--ref` alone selects the version.
 
 How the CLI behaves:
 
-- **Order** — `--engine-version`, then `AGORA_ENGINE_VERSION`, then a `--ref` of `v2` or `main`, then v2 for a
+- **Order** — `--engine-version`, then `AGORA_ENGINE_VERSION`, then a `--ref` of `v2` or `main` (the CLI also accepts `v3` as an alias for `main`; always write `main`), then v2 for a
   project whose Console region doesn't offer V3, then the saved default (ignored by `platform`), then v3. A flag or
   `AGORA_ENGINE_VERSION` that disagrees with the ref returns `ENGINE_VERSION_CONFLICT`.
 - **First-use prompt and saved default** — Only an `init` for a global `voice-agent` or `platform` quickstart with no
@@ -286,7 +287,7 @@ Use [env.md](env.md) for generic `agora project env` and `agora project env writ
 ## Agent Guidance
 
 - Complete [CLI readiness](README.md#cli-readiness-agents) before `init` or env writes.
-- For Conversational AI templates, prefer `agora init <name> --template <template> --engine-version 3 --ref main --json` when `agora init --help` lists both flags. Otherwise use `agora quickstart create <name> --template <template> --ref main --project <project> --json`.
+- For Conversational AI templates, prefer `agora init <name> --template <template> --engine-version 3 --ref main --json` when `agora init --help` lists both flags (`--engine-version` under Global Flags). Otherwise use `agora quickstart create <name> --template <template> --ref main --project <project> --json`.
 - Pass exactly one of `--template` or `--recipe` in agent, CI, and `--json` init runs.
 - For Conversational AI templates, select the [engine version](#engine-version-v2-or-v3) explicitly and report it. Check the branch contents and installed flags first.
 - Follow the returned `engineSelection` and `nextSteps`.

@@ -61,7 +61,7 @@ If your project's Console region doesn't offer V3:
   `--project <project>`, as shown in [engine version](../cli/quickstarts.md#engine-version-v2-or-v3). Include this
   sentence in the answer: "Follow the `nextSteps` and setup status the CLI returns, and supply anything an
   incomplete-setup warning lists before expecting the app to work." Don't claim the app works.
-- **Older CLIs don't apply the region's settings.** If `agora init --help` lists no `--engine-version`, ask the user
+- **Older CLIs don't apply the region's settings.** If `agora init --help` lists no `--engine-version` under Global Flags, ask the user
   to update the CLI before setting up a quickstart for that region. Don't clone and edit one by hand instead.
 - **Do not bypass the CLI.** Never log in to another region, use a global project, clone manually or edit a
   sample's area, endpoints or providers by hand.
