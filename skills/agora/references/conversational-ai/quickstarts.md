@@ -177,7 +177,7 @@ Follow this exact user-visible order:
 - **Auto-skip `vendor_defaults`**: if the user has not mentioned BYOK, vendor API keys, MLLM, a specific provider, or a Studio Agent ID, skip the vendor gate entirely and use the defaults. Do not ask about providers when the user just wants the fastest path.
 - Infer obvious context from the user's stack or repository description.
 - Mirror the user's language.
-- Inside this flow, while quickstart source is unresolved, do **not** generate session start or join payloads, SDK code, custom file structures, or repo adaptation plans from memory. Cloning the official quickstart is the way to resolve it. A reference example requested outside the flow is covered by [Scope](#scope).
+- Inside this flow, while quickstart source is unresolved, do **not** generate session start or join payloads, SDK code, custom file structures, or repo adaptation plans from memory. Cloning the official quickstart is the way to resolve it. After cloning, the answer still starts with the CLI command, for example `agora init <name> --template <template> --engine-version 2 --ref v2` (or `--engine-version 3 --ref main`), and says that any payload taken from the source is not verified at runtime. A reference example requested outside the flow is covered by [Scope](#scope).
 - While quickstart is unresolved, stay on the quickstart path, including [version checks](api-versions.md) and matching official sources.
 - If the user asks to use the CLI to speed up onboarding, keep the request inside this quickstart flow. The CLI is already the default readiness path, so continue normally.
 - Unless the user explicitly asks for BYOK (bring your own key) or a different provider stack, anchor on the defaults first — no vendor API keys needed.

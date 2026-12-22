@@ -175,8 +175,8 @@ version it selected, not what the branch contains.
 **Regions without V3.** If your project's Console region doesn't offer V3, use v2. On CLIs with
 `--engine-version`, new quickstarts for that region default to v2, and a recipe with a declared v2 variant is
 allowed. v3, Platform templates and `agora convoai` fail with `ENGINE_VERSION_UNSUPPORTED`: switch to v2, and don't
-bypass it. Follow the returned `nextSteps` and setup status, and report any incomplete-setup warning to the user
-instead of claiming the app works. Older CLIs don't apply the region's settings, so ask the user to update the CLI
+bypass it. **The answer tells the user to follow the returned `nextSteps` and setup status, and to supply anything
+an incomplete-setup warning lists before expecting the app to work.** Older CLIs don't apply the region's settings, so ask the user to update the CLI
 before setting up a quickstart for that region. Do not log in to another region, use or create a global project,
 clone manually, or edit a sample's area, endpoints or providers. See
 [Console regions](../conversational-ai/api-versions.md#console-regions).

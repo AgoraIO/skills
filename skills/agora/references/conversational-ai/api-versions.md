@@ -58,9 +58,9 @@ If your project's Console region doesn't offer V3:
   configuration error pointing to v2.21 before sending. Follow them to V2, and never work around them, including by
   setting a V3 base URL.
 - **New app: set up the v2 quickstart through the CLI** with `--engine-version 2`, `--ref v2` and
-  `--project <project>`, as shown in [engine version](../cli/quickstarts.md#engine-version-v2-or-v3). **Tell the user
-  to follow the CLI's returned `nextSteps` and setup status.** If it reports incomplete setup, say what is missing
-  and don't claim the app works.
+  `--project <project>`, as shown in [engine version](../cli/quickstarts.md#engine-version-v2-or-v3). Include this
+  sentence in the answer: "Follow the `nextSteps` and setup status the CLI returns, and supply anything an
+  incomplete-setup warning lists before expecting the app to work." Don't claim the app works.
 - **Older CLIs don't apply the region's settings.** If `agora init --help` lists no `--engine-version`, ask the user
   to update the CLI before setting up a quickstart for that region. Don't clone and edit one by hand instead.
 - **Do not bypass the CLI.** Never log in to another region, use a global project, clone manually or edit a

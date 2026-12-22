@@ -7,7 +7,9 @@ use [the rename map](server-sdk-rename.md) instead. A rename alone preserves the
 old lifecycle. For direct REST integrations use [API versions](api-versions.md).
 
 **Every migration answer tells the user to check their manifest, lockfile and start/stop calls for the installed
-SDK major. When the code is not available, say so first.**
+SDK major. When the code is not available, say so first.** Include this sentence, adapted to the language: "I can't
+see your code. Before applying this, check your manifest (for example `package.json`), your lockfile and your
+start/stop calls for the installed SDK major."
 
 ## Identify what actually runs
 
