@@ -6,7 +6,7 @@
 
 - [ ] Freeze-forever test applied to all new inline content — would it still be
   correct if never updated?
-- [ ] Routing still correct from `agora/skills/agora/SKILL.md`
+- [ ] Routing still correct from `skills/agora/SKILL.md`
 - [ ] New or changed local links are valid
 - [ ] No duplicate skill names
 - [ ] No absolute local paths (`/Users/...`)

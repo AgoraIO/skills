@@ -15,16 +15,15 @@ Server Gateway (`references/server-gateway/`), Testing Guidance (`references/tes
 
 1. Create `skills/agora/references/{product}/README.md` (Layer 3 — overview,
    critical rules, topic links, 20–100 lines)
-2. Add an entry to the **Products** section of `skills/agora/SKILL.md`
+2. Add an entry to the **Route Selection** section of `skills/agora/SKILL.md`
 3. Create topic files as needed: `skills/agora/references/{product}/{topic}.md`
    (Layer 4 — 34–500 lines)
 4. Apply the freeze-forever test to all inline content (see below)
 5. Add at least one eval case to `tests/eval-cases.md` for the new product
 6. Update `skills/agora/SKILL.md`:
-   - Add the product to the **Products** section
-   - Update the **Product Relationships** diagram if the new product changes dependencies
-   - Add relevant rows to **Common Product Combinations**
-   - Update **Routing** and **Ambiguity Rules** if the new product introduces new cues or disambiguation logic
+   - Add cues and the README link to **Route Selection**
+   - Add common combinations to **Multi-Product Cases**
+   - Update **Ambiguity Handling** if the new product needs disambiguation
 7. Bump the version authorities (see [Version Bumping](#version-bumping))
 
 ## Adding a New Platform
@@ -50,7 +49,7 @@ without any updates?**
 - **Yes** (stable API patterns, initialization sequences, token generation, RTC track
   management): put it **inline**.
 - **No** (REST API parameter lists, SDK changelogs, vendor configurations, model names,
-  ConvoAI request/response schemas): put it **behind an MCP call** or an **external link**.
+  ConvoAI request/response schemas): put it behind a **Level 2 docs lookup** or an **external link**.
   Never hardcode fast-moving content.
 
 The link-first vs inline decision table in `README.md` already encodes this

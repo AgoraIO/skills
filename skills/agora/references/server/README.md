@@ -2,7 +2,9 @@
 
 Server-side token generation for Agora authentication.
 
-## When Tokens Are Needed
+For [ConvoAI V3 authentication](../conversational-ai/api-versions.md#v3-transport-and-authentication), select telephony or RTC first. The channel requirements below apply only to RTC and RTM.
+
+## When Channel Tokens Are Needed
 
 - **Production**: Always. Tokens authenticate users before they join channels.
 - **Testing/Development**: Technically optional — token auth can be disabled in [Agora Console](https://console.agora.io), allowing `null` to be passed as the token. **Warn the user if they attempt this**: any channel can be joined by anyone without authentication. This is never acceptable for production and should be avoided even in development unless strictly necessary.

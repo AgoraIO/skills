@@ -6,6 +6,49 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-21
+
+ConvoAI V3 (Conversational AI Platform) general availability, with V2 maintained alongside it.
+Includes the Platform GA docs, SDK and quickstart alignment contributed by @samyak-jain (#69).
+
+### Added
+
+- Conversational AI Platform (V3) general availability guidance for sessions, telephony, MLLM and migration, including a V2 server SDK migration checklist, version checks for samples and SDKs, and separate V2 maintenance guidance.
+- ConvoAI version selection rules for requests that name no version, V3 gotchas, a V3 task index, and steps for finding a sample on a non-default branch.
+- V3 assertions in the ConvoAI testing guidance, and eval cases C-34 to C-59.
+- Guidance for running V2 and V3 side by side: how the Console region, existing apps, recipes and saved CLI defaults decide the version.
+- V3 function tool naming, description and HTTPS rules.
+- Quickstart scope: the CLI and official quickstart are the recommended starting point for new apps and demos, not a block. If the user declines, the agent continues from verified references without claiming runtime success. Documentation questions, reference payload examples, changes to an existing ConvoAI app and migrations no longer require the quickstart. They are answered from verified references, with the migration checklist when moving from V2.
+- Region guidance: V3 uses one general host, `https://agents.api.agora.io`, for all regions, with no region- or country-specific hosts. If the project's Console region doesn't offer V3, agents use V2 and set up the v2 quickstart through the CLI, following its returned `nextSteps` and setup status and reporting incomplete-setup warnings. On a CLI without `--engine-version`, they ask the user to update it first. V3 there is rejected with `ENGINE_VERSION_UNSUPPORTED` by the CLI, and a V3 SDK client configured for that region raises a configuration error pointing to v2.21 before sending; agents follow both to V2 and never work around them, including by setting a V3 base URL. Existing apps keep V2 and may refresh credentials through the CLI.
+- Explicit v2/v3 quickstart selection that always names the branch (`main` for v3 and `v2` for v2 in the Go, Python, Next.js and Android quickstarts) instead of relying on the default branch, with `quickstart create --ref` on current CLIs, a Node 22+ and pnpm note for the Next.js quickstart, branch-named manual clones, `.agora/engine.json`, JSON fields and `ENGINE_VERSION_*` errors, gated on the installed CLI, with eval cases CLI-37 to CLI-45.
+- Validator checks for broken anchors, unlinked files and missing ConvoAI version labels, plus a warning for terms that go out of date.
+
+### Changed
+
+- ConvoAI server SDK, client toolkit, UI kit, sample and Studio references now keep gotchas inline and link to versioned READMEs and docs for code and parameters. Each states its API version support.
+- Quickstart guidance reads env names, commands and runtimes from the selected clone instead of listing them.
+- New global ConvoAI apps default to V3 when the user names no version. Existing V2 apps and V2 recipes stay on V2.
+- V2 is described as maintained long-term and still receiving fixes, never as deprecated or temporary. Migration comes up only when the user asks or needs it.
+- V2 SDK references link to the `release/v2.x` branches. V3 installs name the version explicitly: TypeScript `agora-agents@3` while npm `latest` stays on 2.x, Python `==3.0.0b1` (beta prerelease), and Go `/v3@v3.0.0` with new import paths. V2 projects pin `agora-agents@2`, `>=2.21.0,<3` or the Go `/v2` module.
+- ConvoAI links follow the new docs layout: Platform at `/en/ai`, V2 at `/en/ai/v2`.
+- V2 SDK guidance pins V2 releases, because a bare install can resolve to a Platform release.
+- Integration work continues after showing the copy map when the user has already asked for the change.
+- Pull request evals pin AgoraIO/agentic-evals with the ConvoAI V2/V3 version, Console region, migration and quickstart-scope cases, and run them in the Codex suite.
+
+### Removed
+
+- Hardcoded Python deprecation lists, agent status codes, sample ports and toolkit event tables.
+
+### Fixed
+
+- Web toolkit examples use the top-level `rtmEngine` option, subscribe the RTM client and set `ENABLE_AUDIO_PTS`.
+- iOS, Android and UI kit references use the published package names.
+- Go SDK install path includes the `/v2` module suffix. Python async examples use the async session method.
+- V2 token guidance uses `ConvoAITokenBuilder`, matches the token to the agent UID and requires the app's session endpoint to authenticate callers.
+- Custom LLM and MCP references require authentication and no longer describe the MCP memory sample as production-ready.
+- Subscriber tokens are no longer described as blocking publishing without co-host authentication.
+- Docs lookup follows the nested `llms.txt` indexes and no longer links to missing RTM pages.
+
 ## [1.10.0] - 2026-12-15
 
 This release includes the documentation corrections originally planned for

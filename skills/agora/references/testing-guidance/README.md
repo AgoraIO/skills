@@ -47,6 +47,6 @@ At minimum, generated tests should verify the behaviors most likely to break:
 - join/login is called with the correct channel and identity
 - tokens are renewed before expiry
 - cleanup happens in the right order
-- ConvoAI payload types are correct (`agent_rtc_uid` string, `remote_rtc_uids` array)
+- ConvoAI payloads match the selected API version ([V2 and V3 assertions](convoai-rest.md))
 - auth headers are present and sourced correctly
 - failure paths do not continue with partial initialization

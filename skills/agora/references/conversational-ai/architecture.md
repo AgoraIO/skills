@@ -1,7 +1,7 @@
 ---
 name: conversational-ai-architecture
 description: |
-  System architecture and call sequence for Agora Conversational AI agents. Use when the user
+  System architecture and V2 call sequence for Agora Conversational AI agents. Use when the user
   asks how ConvoAI works, what components are involved, initialization order, token flow,
   agent lifecycle, start/stop sequence, or how server, client, RTC, RTM, and the ConvoAI
   platform fit together.
@@ -13,7 +13,7 @@ metadata:
 
 # ConvoAI Architecture and Call Sequence
 
-Read this file first when the user asks how a ConvoAI voice agent is wired end to end, what calls happen in what order, or how to manage agent lifecycle across server and client.
+> **Version: V2.** The component roles apply to both versions. The endpoints, flags and sequence below are V2 only. For V3, choose [telephony or RTC](api-versions.md#v3-transport-and-authentication), then use the [V3 lifecycle](api-versions.md#v3-lifecycle-and-migration-from-v2) and [RTC session order](../integration-patterns.md#v3-session-order).
 
 For implementation details after the architecture is clear:
 
@@ -23,7 +23,7 @@ For implementation details after the architecture is clear:
 | Server SDK session management              | [server-sdks.md](server-sdks.md)                         |
 | RTC + RTM + ConvoAI init order and cleanup | [../integration-patterns.md](../integration-patterns.md) |
 | Client transcripts, state, sendText        | [agent-toolkit.md](agent-toolkit.md)                     |
-| REST endpoint schemas                      | [README.md](README.md) + OpenAPI spec                    |
+| REST endpoint schemas                      | [V2 REST reference](api-versions.md#select-the-target)   |
 | Official quickstart source code            | [quickstarts.md](quickstarts.md)                         |
 
 ## System Components
@@ -85,7 +85,11 @@ For auto-assigned RTC UIDs, join RTC first, read the assigned UID, then log into
 
 ## Initialization Order
 
-Default client-side order when the user's RTC UID is known up front:
+Use this order when the client can be ready before the agent starts. It avoids missing
+early events. The sequence above, where one request returns tokens and starts the agent,
+is simpler but can miss them.
+
+When the user's RTC UID is known up front:
 
 1. Initialize RTC engine/client (do not join yet)
 2. Initialize RTM and log in
@@ -102,37 +106,22 @@ Auto-assigned UID variant:
 
 ## Tokens
 
-Three distinct tokens appear in most integrations:
-
-| Token                | Purpose                             | Used by                                        |
-| -------------------- | ----------------------------------- | ---------------------------------------------- |
-| RTC client token     | User joins RTC channel              | Browser/mobile RTC SDK                         |
-| RTM client token     | User logs into RTM                  | Browser/mobile RTM SDK                         |
-| ConvoAI server token | Authorize REST calls to ConvoAI API | Your server → `Authorization: agora token=...` |
-
-The agent also needs an RTC token in the join payload (`properties.token`). Your server generates it and passes it to ConvoAI when starting the agent.
-
-SDK users in App Credentials mode: pass `appId + appCertificate` to the server SDK and it generates the ConvoAI server token per request. You still mint the two client tokens yourself.
+The agent token authorizes the REST call and lets the agent join. The user needs separate
+RTC and RTM client tokens. With App Credentials, the server SDK creates the agent token
+and you mint only the client tokens.
 
 See [auth-flow.md](auth-flow.md) and [../server/tokens.md](../server/tokens.md).
 
 ## Agent Lifecycle
 
-### Platform agent status (REST)
+### Agent status (REST)
 
-| Status     | Code | Meaning                    |
-| ---------- | ---- | -------------------------- |
-| IDLE       | 0    | Ready, not active          |
-| STARTING   | 1    | Initialization in progress |
-| RUNNING    | 2    | Active, processing audio   |
-| STOPPING   | 3    | Shutdown in progress       |
-| STOPPED    | 4    | Exited channel             |
-| RECOVERING | 5    | Error recovery             |
-| FAILED     | 6    | Execution failure          |
+Query the agent for live status and look up the current values in the
+[V2 REST reference](api-versions.md#select-the-target). Handle unknown values without failing.
 
 ### Server SDK session states
 
-When using `agora-agents`, map platform lifecycle to SDK session states:
+SDK session states track the SDK's own requests, not the agent's presence in the channel:
 
 | SDK state           | Typical action                               |
 | ------------------- | -------------------------------------------- |
@@ -140,7 +129,8 @@ When using `agora-agents`, map platform lifecycle to SDK session states:
 | `starting`          | wait                                         |
 | `running`           | `stop()`, `say()`, `interrupt()`, `update()` |
 | `stopping`          | wait                                         |
-| `stopped` / `error` | may call `start()` again                     |
+| `stopped`           | may call `start()` again                     |
+| `error`             | check the agent's status before restarting   |
 
 See [server-sdks.md](server-sdks.md).
 
@@ -148,15 +138,9 @@ See [server-sdks.md](server-sdks.md).
 
 Your server owns agent lifecycle. Common operations:
 
-| Operation           | REST                          | SDK equivalent                             |
-| ------------------- | ----------------------------- | ------------------------------------------ |
-| Start agent         | `POST /join`                  | `session.start()`                          |
-| Stop agent          | `POST /agents/{id}/leave`     | `session.stop()` or `client.stopAgent(id)` |
-| Update config/token | `POST /agents/{id}/update`    | `session.update()`                         |
-| Query status        | `GET /agents/{id}`            | platform query                             |
-| List agents         | `GET /agents`                 | platform query                             |
-| Broadcast speech    | `POST /agents/{id}/speak`     | `session.say()`                            |
-| Interrupt speech    | `POST /agents/{id}/interrupt` | `session.interrupt()`                      |
+Select start, stop, update, query, speech, and interrupt operations from the
+[matching API reference and SDK](api-versions.md). Do not maintain an endpoint
+catalog here or infer a method from an operation name.
 
 Production patterns:
 
@@ -164,11 +148,7 @@ Production patterns:
 - **Stateless server**: store `agent_id` in your DB; use platform webhooks or poll `GET /agents/{id}` for state changes.
 - **Client UI**: subscribe to RTM agent events for transcripts and live state in the browser.
 
-Fetch full request/response schemas from the OpenAPI spec — do not invent fields:
-
-```text
-GET https://docs-md.agora.io/api/conversational-ai-api-v2.x.yaml
-```
+Fetch the selected version's schemas using [api-versions.md](api-versions.md); never invent fields.
 
 ## RTM Event Delivery
 
@@ -192,7 +172,7 @@ Optional flags:
 
 Reverse initialization on session end:
 
-1. Stop the agent from your server (`POST /leave` or SDK `stop()`)
+1. Stop the running conversation from your server using the selected API's documented stop operation and runtime identifier; see [api-versions.md](api-versions.md)
 2. Client leaves RTC channel
 3. Client unsubscribes from RTM channel
 4. Client logs out of RTM
@@ -215,7 +195,7 @@ When adapting into an existing app, use [integration-from-quickstart.md](integra
 
 - Generating `/join` payloads from memory instead of copying from the official quickstart source.
 - Treating `POST /join` response as proof the agent is already audible in RTC.
-- Using one RTC token for both the client and the ConvoAI `Authorization` header.
+- Sending the agent token to the client, or minting it for a UID other than `agent_rtc_uid`.
 - Mismatching RTM login identity and RTM token subject.
 - Enabling RTM in the project but omitting both RTM join flags.
-- Calling client toolkit init before the server has started an agent.
+- Starting the agent before the client has registered handlers and subscribed, which can lose early events.

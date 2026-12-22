@@ -42,7 +42,7 @@ evidence.
 3. **Track cleanup**: Always `stop()` then `close()` local tracks before setting to null. Failure to clean up causes memory leaks and device locks. (React SDK hooks handle this automatically — see `react.md`.)
 4. **HTTPS required** for Web SDK (except `localhost`).
 5. **Token management is mandatory in production**. Handle `token-privilege-will-expire` (Web) / `onTokenPrivilegeWillExpire` (native) to renew tokens. UID in token must match UID used to join.
-6. **Stream bombing prevention**: In production, generate tokens with subscriber role (`kRoleSubscriber` / `RtcRole.SUBSCRIBER`) for audience-only users to prevent unauthorized publishing.
+6. **Stream bombing prevention**: In production, generate tokens with subscriber role (`kRoleSubscriber` / `RtcRole.SUBSCRIBER`) for audience-only users **and enable co-host authentication for the project**. Without it, a subscriber token does not block publishing.
 7. **Audio autoplay (non-standard flows only)**: Browser autoplay policy is not an issue in typical RTC flows because the user has already clicked to join (satisfying the gesture requirement). However, if you auto-join on page load, trigger audio from a non-user event, or run in a headless/test environment, `audioTrack.play()` may be silently blocked. Wrap the join + publish sequence in a user gesture handler in these cases.
 
 ## Channel Profiles
@@ -124,7 +124,7 @@ Read the file matching the user's platform:
 - **[cross-platform-coordination.md](cross-platform-coordination.md)** — UID strategy, codec interop, screen sharing across platforms, audio routing, common cross-platform bugs
 - **[../conversational-ai/audio-input-diagnostics.md](../conversational-ai/audio-input-diagnostics.md)** — custom or embedded-hardware audio input: verifying sample rate, channel count, cadence, and echo when a ConvoAI agent mishears or misses interruptions
 
-For additional platforms and advanced features: <https://docs.agora.io/en/realtime-media/rtc/get-started-sdk> — voice-only: <https://docs.agora.io/en/realtime-media/voice>
+For additional platforms and advanced features: <https://docs.agora.io/en/realtime-media/rtc/get-started-sdk>
 
 For test setup and mocking patterns, see [references/testing-guidance/README.md](../testing-guidance/README.md).
 

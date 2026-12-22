@@ -1,40 +1,27 @@
-# MCP Memory Server
+# MCP Servers and Agent Memory
 
-Multi-user MCP server with persistent memory and full-text search for Agora Conversational AI agents.
+> **Version: V2 wiring.** The security rules apply to both versions. For V3, check [API versions](api-versions.md#webhooks-tools-and-custom-llm) because the field names differ.
 
-**Repo:** <https://github.com/AgoraIO-Conversational-AI/server-mcp>
+Connect the agent's LLM to an MCP server so it can call tools during a conversation.
 
-## Implementations
+- **Configuration:** [Use MCP tools](https://docs.agora.io/en/ai/v2/build/tools/mcp-tools)
+- **Sample memory server (Python, Node.js, Go):** <https://github.com/AgoraIO-Conversational-AI/server-mcp>. It shows tools such as `save_memory` and `search_memory` over MCP Streamable HTTP. Read its README for the tool list, ports and build flags.
 
-All 3 implementations are production-ready with feature parity. Test suite: `test/run_all.sh` (comprehensive happy + failure path tests).
+This MCP server runs tools for your agent. It is unrelated to the [Agora Docs MCP server](../mcp-tools.md), which searches documentation.
 
-| Language | Framework | Port | Notes |
-|----------|-----------|------|-------|
-| Python | Starlette | 8090 | |
-| Node.js | Express | 8091 | |
-| Go | Gin | 8092 | Requires `CGO_ENABLED=1` build flag (SQLite) |
+## Security rules
 
-## MCP Tools
+Treat the memory sample as a development reference. It takes the user ID from the URL, so anyone who can reach it can read or change another user's memory by guessing an ID. Before deploying one:
 
-- `save_memory` — store a memory with category and tags
-- `search_memory` — BM25 full-text search
-- `list_memories` — list by category
-- `delete_memory` — delete by ID
-- `compact_memories` — merge related memories
-- `log_message` — append to conversation log
+- Authenticate every request and reject missing credentials.
+- Derive the user from a verified credential, not from the URL or a tool argument.
+- Use HTTPS, bind to a private interface behind a proxy and restrict CORS.
+- Give users a way to delete their data. Set retention limits.
+- Validate tool arguments. The model chooses them, and speech can influence the model.
 
-> **[README — Tools](https://github.com/AgoraIO-Conversational-AI/server-mcp#tools)**
+## Gotchas
 
-## Integration with ConvoAI
-
-Configure `MCP_SERVERS` JSON array in agent-samples `.env`. Uses `build_mcp_servers` function.
-
-> **[README — Integration](https://github.com/AgoraIO-Conversational-AI/server-mcp#how-it-works)**
-
-## Architecture
-
-- SQLite with FTS5 full-text search
-- Per-user memory isolation via URL path (`/mcp/{user_id}`)
-- MCP Streamable HTTP protocol
-
-> **[README — Architecture](https://github.com/AgoraIO-Conversational-AI/server-mcp#how-it-works)**
+- **Enable tools on the agent.** V2 needs `advanced_features.enable_tools: true` in addition to the MCP server entry. Without it the model never calls them.
+- **Use a stable user ID for memory.** A channel name or session ID changes between calls, so memory appears to be lost.
+- **The server must be reachable from Agora's cloud.** A localhost URL will not work without a tunnel.
+- **Keep tools fast.** The user waits in silence while one runs.

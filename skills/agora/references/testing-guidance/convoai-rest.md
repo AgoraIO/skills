@@ -3,7 +3,24 @@
 Mock at the HTTP client layer. ConvoAI integration generates REST calls — mock the
 HTTP client, not the Agora SDK.
 
-## Python
+**Find the [API version](../conversational-ai/api-versions.md) first.** The two versions need different assertions.
+
+## V3 Platform
+
+Mock the selected session operations and take field names from the live schema. Cover these behaviors:
+
+- Start two sessions for one saved agent. Stop one by its session ID. Assert that the other stays active and no agent is deleted.
+- No request reaches the V2 `/join` or stop endpoints.
+- The session ID, not the saved agent ID, is stored and returned to callers.
+- An RTC start subscribes to exactly one user UID, and the agent UID differs from it.
+- A phone start sends no RTC fields.
+- A retried start reuses its idempotency key. After a key conflict or timeout, the code finds the existing session instead of starting another.
+- Each credential mode sends the expected `Authorization` scheme. No client response contains server credentials or the agent token.
+- Duration values use the units in the schema.
+
+The rest of this page covers V2.
+
+## Python (V2)
 
 Use `unittest.mock.patch`:
 
@@ -26,7 +43,7 @@ def test_create_agent(mock_post):
     assert "Authorization" in call_kwargs.kwargs.get("headers", {})
 ```
 
-## JavaScript / TypeScript
+## JavaScript / TypeScript (V2)
 
 Use `jest.spyOn` on `global.fetch`:
 
@@ -51,9 +68,9 @@ test('createAgent sends correct request', async () => {
 
 If using `axios`, use `axios-mock-adapter` or `jest.spyOn(axios, 'post')`.
 
-## Required Assertions
+## Required Assertions (V2)
 
-Every ConvoAI REST integration test should verify:
+Every V2 ConvoAI REST integration test should verify:
 
 - `Authorization` header is present
 - the request body uses `agent_rtc_uid` as a string, not an integer
@@ -79,5 +96,5 @@ expect(fetch).toHaveBeenCalledWith(
 Failure-path tests to include:
 
 - non-200 response surfaces `detail` / `reason`
-- 409 agent-name collision retries with a new name
+- 409 agent-name collision retries with a new name (V2 only; on V3 this can start a second call)
 - request failure does not continue with partial local state

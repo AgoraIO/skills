@@ -68,7 +68,7 @@ agora project show [project]
 agora project show --json
 ```
 
-This is the quickest way to inspect App ID, App Certificate, region, sign key, and token-enabled status for the current project.
+This is the quickest way to inspect App ID, App Certificate, region, and other metadata for the current project. JSON field names can change between releases, so check the installed version's output before scripting against them.
 
 Use `project show --json` for project metadata inspection.
 

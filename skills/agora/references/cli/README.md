@@ -34,6 +34,7 @@ The Agora Docs MCP server (`agora-docs-mcp`) and the Agora CLI solve different p
 | User's request | Read this file next |
 |---|---|
 | Install, login, config directory, `whoami`, `auth status`, login source and manual browser options | [install-auth.md](install-auth.md) |
+| V2 or V3 selection, `--engine-version`, `.agora/engine.json`, `ENGINE_VERSION_*` errors | [quickstarts.md](quickstarts.md#engine-version-v2-or-v3) |
 | `agora init`, `recipes list/show`, `quickstart create`, `quickstart env write`, `.agora/project.json`, repo binding | [quickstarts.md](quickstarts.md) |
 | `project env`, `project env write`, `.env`, `.env.local`, shell exports, `--with-secrets` | [env.md](env.md) |
 | `project create`, `project list`, `project use`, `project show`, `project feature ...` | [projects.md](projects.md) |
@@ -54,7 +55,7 @@ The Agora Docs MCP server (`agora-docs-mcp`) and the Agora CLI solve different p
 | Default output mode | `pretty` |
 | Agent-safe output mode | `--json` |
 | Agent-safe command tree | `agora introspect --json` |
-| Preferred full onboarding command | `agora init <name> --template <template>` or `--recipe <slug>` |
+| Preferred full onboarding command | `agora init <name> --template <template>` or `--recipe <slug>`. For Conversational AI templates, name the branch as in [engine version](quickstarts.md#engine-version-v2-or-v3) |
 | Preferred project env export command | `agora project env` |
 | Preferred quickstart env command | `agora quickstart env write` |
 | Install self-test | `agora doctor --json` |
@@ -140,9 +141,10 @@ After readiness passes:
 
 | Task | Command shape |
 |------|---------------|
-| New demo in agent terminal | `agora init <name> --template python\|nextjs\|go\|android --json` or `agora init <name> --recipe <slug> --json` — pass exactly one source (`INIT_SOURCE_REQUIRED` when omitted; `INIT_SOURCE_CONFLICT` when both are present) |
+| New demo in agent terminal | For Conversational AI templates, use the **New v2 or v3 agent demo** row so the branch is named. For a recipe, `agora init <name> --recipe <slug> --json` — pass exactly one source (`INIT_SOURCE_REQUIRED` when omitted; `INIT_SOURCE_CONFLICT` when both are present) |
 | Discover official recipes | `agora recipes list --type all\|ai\|rtc --json`, then `agora recipes show <slug> --json` |
-| Clone-only quickstart | `agora quickstart create <name> --template <id> --template-only --json` |
+| New v2 or v3 agent demo | `agora init <name> --template <id> --engine-version 3 --ref main --project <project> --json` when listed, otherwise `agora quickstart create <name> --template <id> --ref main --project <project> --json`. Use `2` and `v2` for v2. Always name the branch. See [engine version](quickstarts.md#engine-version-v2-or-v3) |
+| Clone-only quickstart | `agora quickstart create <name> --template <id> --ref main\|v2 --template-only --json` |
 | Official quickstart env | `agora quickstart env write <repo> --json` — Python and Go use `AGORA_APP_ID` / `AGORA_APP_CERTIFICATE`; Next.js uses its `NEXT_*` keys |
 | Generic project dotenv | `agora project env write` — only when the repo is **not** an official quickstart expecting template keys |
 | CI upgrade check | `agora upgrade --check --json` — do not mutate the binary in CI unless `AGORA_ALLOW_UPGRADE_IN_CI=1` |
@@ -170,4 +172,4 @@ Topic files link here instead of duplicating this playbook: [install-auth.md](in
 - Do not present `agora-cli-preview` as current.
 - Do not call undocumented commands such as `agora convoai init`.
 - Do not present npm `agoraio-cli` as an install or upgrade channel; it is stale below Minimum CLI and publishing is disabled upstream.
-- Do not ask the user to choose a region; resolve it from `.agora/project.json`, then session state, then default to `global`. See [install-auth.md](install-auth.md).
+- Do not ask the user to choose a login region; resolve it from `.agora/project.json`, then session state, then default to `global`. See [install-auth.md](install-auth.md).

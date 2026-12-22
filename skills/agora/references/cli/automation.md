@@ -96,25 +96,17 @@ source <(agora project env --format shell)
 
 Successful `agora init --json` responses include `sourceType` (`quickstart` or `recipe`), `sourceId`, and `projectSelectionReason` (`explicit_project`, `new_project`, `most_recent`, etc.) for deterministic agent branching. Recipe-backed results additionally include `recipe`, `recipeUrl`, `recipeRawUrl`, `primaryPrompt`, and `cloneUrl`.
 
+CLIs with an [engine version selector](quickstarts.md#engine-version-v2-or-v3) also return `engineVersion`, `ref` and `engineSelection` for Conversational AI quickstarts. Report the version to the user. `engineSelection.v2Command` creates a separate v2 app; add `--ref v2` and `--project <project>` before running it. `engineSelection.defaultCommand` changes the saved default to V2, so do not run it unless the user asks. Check both `status` and `envStatus`. If either is not ready, such as `setup-required`, `credentials-required` or `region-unsupported`, the app is not ready yet. Follow `nextSteps` and tell the user what is missing.
+
 ## Progress and MCP
 
-Long-running commands emit NDJSON `progress` events on stdout before the terminal envelope. Stages include `clone:start`, `clone:complete`, and `clone:override` when `AGORA_QUICKSTART_<TEMPLATE>_REPO_URL` overrides the clone URL. Recipe initialization resolves official API metadata before project creation, then emits the same clone stages.
+Parse stdout line by line. Long-running commands emit NDJSON `progress` events on stdout before the terminal envelope, which is always last. On newer builds, an `engine:selected` event comes before cloning, so the chosen version is known even if a later step fails. Stages include `clone:start`, `clone:complete`, and `clone:override` when `AGORA_QUICKSTART_<TEMPLATE>_REPO_URL` overrides the clone URL. Recipe initialization resolves official API metadata before project creation, then emits the same clone stages.
 
-MCP clients may pass `_meta.progressToken` to receive `notifications/progress` for long-running tools.
+MCP clients may pass `_meta.progressToken` to receive `notifications/progress` for long-running tools. When a tool's schema lists `engineVersion`, pass `"2"` or `"3"` as a string. MCP calls never prompt.
 
 ## Persisted Defaults
 
-The example config for `0.2.1` includes these persisted defaults:
-
-- `output`
-- `apiBaseUrl`
-- `oauthBaseUrl`
-- `oauthClientId`
-- `oauthScope`
-- `telemetryEnabled`
-- `browserAutoOpen`
-- `logLevel`
-- `debug`
+Use `agora config --help` and `agora introspect --json` for the current keys. Since `0.2.8`, API and OAuth endpoints are no longer stored in the config. They come from the login region or environment overrides.
 
 ## Local Isolation
 
@@ -126,7 +118,7 @@ AGORA_HOME=/custom/path
 
 Use an isolated `AGORA_HOME` for CI, test runs, and multi-agent worktrees so one agent does not mutate another agent's selected project or auth/session files.
 
-Other verified environment overrides are discoverable through `agora env-help --json`, including `AGORA_NO_INPUT`, `AGORA_DEBUG`, `AGORA_PROJECT_CACHE_TTL_SECONDS`, `AGORA_DISABLE_CACHE`, `AGORA_QUICKSTART_<TEMPLATE>_REPO_URL`, and the `agora open` URL overrides.
+Other verified environment overrides are discoverable through `agora env-help --json`, including `AGORA_ENGINE_VERSION` on newer builds, `AGORA_NO_INPUT`, `AGORA_DEBUG`, `AGORA_PROJECT_CACHE_TTL_SECONDS`, `AGORA_DISABLE_CACHE`, `AGORA_QUICKSTART_<TEMPLATE>_REPO_URL`, and the `agora open` URL overrides.
 
 ## Suggested Agent Pattern
 
@@ -145,10 +137,10 @@ agora project env --json
 agora project doctor --json
 ```
 
-Full demo setup:
+Full demo setup (name the branch; see [engine version](quickstarts.md#engine-version-v2-or-v3)):
 
 ```bash
-agora init my-python-demo --template python --new-project --json
+agora quickstart create my-python-demo --template python --ref main --project <project> --json
 ```
 
 Official recipe setup:
@@ -204,6 +196,8 @@ agora telemetry disable
 agora telemetry enable
 DO_NOT_TRACK=1 agora <command>
 ```
+
+Official builds since `0.2.11` can send usage telemetry by default, depending on region. Tell the user before relying on the default in a restricted environment, and check `agora telemetry status`. See the CLI's `docs/telemetry.md` for what is collected.
 
 ## Things Not to Promise
 

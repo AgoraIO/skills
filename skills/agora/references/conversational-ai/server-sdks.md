@@ -1,68 +1,64 @@
 ---
 name: agora-convoai-server-sdks
 description: |
-  Server-side SDKs for Agora Conversational AI: TypeScript, Python, and Go wrappers around the
-  ConvoAI REST API. Use when the user is building a backend to start/stop/manage ConvoAI agents.
+  V2 server-side SDKs for Agora Conversational AI: TypeScript, Python, and Go wrappers around the
+  join-based ConvoAI REST API. Use when the user is building or maintaining a V2 backend to
+  start/stop/manage ConvoAI agents. For V3 Platform sessions use api-versions.md.
   Triggers on: agora-agents, AgoraClient, AgentSession, session.start, session.stop,
   agent server SDK, ConvoAI backend, ConvoAI server, withStt, withLlm, withTts.
 license: MIT
 metadata:
   author: agora
-  version: '1.0.0'
+  version: '1.1.0'
 ---
 
-# ConvoAI Server SDKs
+# ConvoAI Server SDKs (V2)
 
-> **Architecture first:** For call sequence and lifecycle overview before SDK details, read [architecture.md](architecture.md).
+> **Version: V2 only.** For V3, use [API versions](api-versions.md). To upgrade an existing V2 integration, use [SDK migration](sdk-migration.md).
 
-TypeScript, Go, and Python SDKs — convenience wrappers around the ConvoAI REST API. For any other backend language, call the REST API directly. Fetch the live OpenAPI spec for the full schema: `https://docs-md.agora.io/api/conversational-ai-api-v2.x.yaml`
+TypeScript, Python and Go SDKs wrap the ConvoAI REST API. For any other backend
+language, call the REST API directly with [auth-flow.md](auth-flow.md).
 
-## TypeScript — `agora-agents`
+## Get current code from the SDK
 
-```bash
-npm install agora-agents
-```
+Client options, vendor classes and their parameters change between releases. Copy
+examples from the README at the version the project has installed:
 
-Builder pattern — configure the AI pipeline then create sessions:
+| Language | Package | V2 source of truth |
+|---|---|---|
+| TypeScript | `agora-agents` | <https://github.com/AgoraIO/agora-agents-ts/tree/release/v2.x> |
+| Python | `agora-agents`, imported as `agora_agent` | <https://github.com/AgoraIO/agora-agents-python/tree/release/v2.x>, plus [python-sdk.md](python-sdk.md) |
+| Go | `github.com/AgoraIO/agora-agents-go/v2` | <https://github.com/AgoraIO/agora-agents-go/tree/release/v2.x>, plus [go-sdk.md](go-sdk.md) |
 
-```typescript
-import { AgoraClient, Agent, Area } from 'agora-agents';
+V2 fixes ship as 2.x releases from the `release/v2.x` branch, while `main` can hold V3.
+Existing apps in a Console region without V3 stay on these SDKs with the settings they already have. Keep them on V2 and don't change their area, endpoints, providers or other region settings by hand, even on request. See [Console regions](api-versions.md#console-regions).
 
-const client = new AgoraClient({
-  area: Area.US,
-  appId: process.env.AGORA_APP_ID,
-  appCertificate: process.env.AGORA_APP_CERTIFICATE,
-});
+V2 patches come from each SDK's `release/v2.x` branch. Find a project's version in its pinned dependency, never from npm `latest` or PyPI's default.
 
-const agent = new Agent({
-  name: `agent_${crypto.randomUUID().slice(0, 8)}`, // must be unique per project
-  instructions: 'You are a helpful voice assistant.',
-  greeting: 'Hello! How can I help you today?',
-})
-  .withStt(new DeepgramSTT({ apiKey: process.env.DEEPGRAM_API_KEY }))
-  .withLlm(new OpenAI({ apiKey: process.env.OPENAI_API_KEY }))
-  .withTts(new ElevenLabsTTS({ apiKey: process.env.ELEVENLABS_API_KEY }));
+**Do not upgrade into Platform by accident.** Read the lockfile before installing or
+upgrading, and pin the V2 release:
 
-// Start a session (joins the agent to a channel)
-const session = agent.createSession({ channel: 'my-channel', agentUid: 0 });
-const sessionId = await session.start();
+- **TypeScript and Python** — Stay on major version 2: `npm install agora-agents@2`, or
+  `agora-agents>=2.21.0,<3` for Python. A bare install, or an open range such as `>=2.3.0`, moves to V3 once
+  3.x becomes the registry default: when npm `latest` is promoted, or when a stable Python 3.x ships.
+- **Go** — Stay on the `/v2` module path with a tagged release, such as v2.21.0. V3 releases use `/v3`. Do not copy a `/v2`
+  pseudo-version from V3 docs or samples, because early V3 prereleases used that path. Official
+  v2 quickstarts pin v2.21.0.
 
-// Stop from the same process
-await session.stop();
+Every language follows the same shape:
 
-// Stop from a stateless server (e.g. a different request handler)
-await client.stopAgent(sessionId);
-```
-
-Token auth is handled automatically when `appCertificate` is provided. For vendor-specific STT/LLM/TTS import paths and MLLM (OpenAI Realtime, Gemini Live) config, see the [SDK README](https://github.com/AgoraIO/agora-agents-ts).
+1. Create a client with the region and one set of credentials.
+2. Create an agent from that client, then add STT, LLM and TTS vendors.
+3. Create a session with a channel, a string agent UID and the remote UIDs to hear.
+4. Start the session and store the returned ID. Stop it by that ID.
 
 ## Auth Modes
 
-Three modes, in order of recommendation:
+Pass exactly one set of credentials:
 
-- **App Credentials** (`appId` + `appCertificate`): SDK generates a fresh ConvoAI token per REST call. No token management needed. The App Certificate never leaves your server. Recommended for production.
-- **Token Auth** (`authToken`): A pre-built combined RTC+RTM token you supply. This token is **reused for every request** until you replace the SDK instance — the SDK does not refresh it. You are responsible for refreshing before expiry. Max token validity is 24 hours.
-- **Basic Auth** (`customerId` + `customerSecret`): Credentials never expire but are long-lived secrets that grant access to every project on your account. Use for local testing only; do not ship to production.
+- **App Credentials** (App ID + App Certificate): the SDK generates a fresh ConvoAI token per REST call and the agent's RTC token. Recommended for production. The App Certificate never leaves your server.
+- **Token Auth**: a pre-built token you supply. It needs the ConvoAI service plus RTC and RTM. See [auth-flow.md](auth-flow.md). The SDK **reuses it for every request** and does not refresh it. Without an App Certificate, also pass the agent's RTC token when creating the session.
+- **Basic Auth** (Customer ID + Customer Secret): long-lived secrets that reach every project on your account. Avoid them for V2 app backends when App Credentials work.
 
 ## Session State Machine
 
@@ -77,52 +73,16 @@ Sessions follow a strict state sequence. Calling methods outside the valid state
 | `stopped` | ✅ | ❌ | ❌ |
 | `error` | ✅ | ❌ | ❌ |
 
-`stop()` on a 404 (agent already stopped on the platform) resolves without throwing — the SDK treats it as already stopped.
+## Gotchas
 
-## In-Process Events (TypeScript)
-
-`AgentSession` emits events within your Node.js process — these are not HTTP webhooks:
-
-```typescript
-session.on('started', () => {
-  // Agent has connected to the RTC channel and is ready
-  // session.id is now set; session.status === 'running'
-});
-
-session.on('stopped', () => {
-  // Agent has left the channel
-});
-
-session.on('error', (err) => {
-  // Non-recoverable error; session.status === 'error'
-  // Safe to call session.start() again from this state
-});
-```
+- **`running` and the `started` event do not mean the agent joined.** The SDK sets them when the start request returns. Wait for the agent's RTC `user-joined` event before expecting audio.
+- **Do not restart blindly after `error`.** The SDK also enters `error` when `stop()` fails, so the first agent may still be running. Confirm its status before calling `start()` again.
+- **`stop()` treats 404 as already stopped** and resolves without throwing. A Platform session ID can therefore look stopped while it keeps running. The reverse happens with a V2 ID after an SDK upgrade. See [same names, different API](sdk-migration.md#same-names-different-api).
+- **In a stateless backend**, store the returned ID and stop through the client from another request handler.
+- **Session events are in-process**, not HTTP webhooks. They do not survive a restart or reach other instances.
 
 ## Avatar + TTS Sample Rate
 
-HeyGen and Akool avatars require a specific TTS sample rate. The SDK validates this at `session.start()` and throws if mismatched. The error message identifies the avatar config as the problem — the root cause is actually the TTS sample rate.
-
-| Avatar vendor | Required TTS sample rate |
-|--------------|--------------------------|
-| HeyGen | **24000 Hz** |
-| Akool | **16000 Hz** |
-
-Whenever an avatar vendor is set, explicitly configure the TTS sample rate to match. Do not rely on defaults.
-
-```typescript
-// HeyGen — must pair with 24 kHz TTS
-const agent = new Agent({ ... })
-  .withAvatar(new HeyGen({ ... }))
-  .withTts(new ElevenLabsTTS({ sampleRate: 24000, ... }));
-
-// Akool — must pair with 16 kHz TTS
-const agent = new Agent({ ... })
-  .withAvatar(new Akool({ ... }))
-  .withTts(new ElevenLabsTTS({ sampleRate: 16000, ... }));
-```
-
-## Python and Go SDKs
-
-- **[python-sdk.md](python-sdk.md)** — Python SDK: sync vs async, deprecation warnings, debug logging.
-- **[go-sdk.md](go-sdk.md)** — Go SDK: context.Context pattern, builder syntax, SessionStatus constants, token helpers.
+Avatar vendors require a specific TTS sample rate. A mismatch fails at session
+start. An unset rate may only log a warning, so set it explicitly. Look up the
+vendor's required rate in the current avatar docs or the installed SDK's avatar class.

@@ -16,7 +16,8 @@ skills/
         ├── integration-patterns.md  ← multi-product coordination (RTC+RTM+ConvoAI)
         ├── rtc/               ← Web, React, Next.js, iOS, Android, React Native, Flutter
         ├── rtm/               ← Web, iOS, Android (all v2)
-        ├── conversational-ai/ ← REST API, server SDKs, iOS/Android toolkits, React hooks
+        ├── conversational-ai/ ← V2 and V3 APIs, server SDKs, client toolkits, quickstarts
+        ├── cli/               ← Agora CLI
         ├── server/
         ├── cloud-recording/
         ├── server-gateway/
@@ -46,12 +47,16 @@ Before adding any inline content, ask: **will this still be correct in 6 months 
 | RTC initialization, track management, event registration | Inline — `references/rtc/` |
 | RTM messaging and presence patterns | Inline — `references/rtm/` |
 | Token generation (RTC, RTM, AccessToken2) | Inline — `references/server/` (`server/` is token generation only — not ConvoAI SDKs) |
-| ConvoAI gotchas, field-type rules, REST API lifecycle | Inline — `references/conversational-ai/README.md` |
-| ConvoAI server SDK patterns (auth modes, state machine, session lifecycle, avatar+TTS) | Inline — `references/conversational-ai/server-sdks.md` |
-| ConvoAI auth flow (three-token distinction, sequence diagram) | Inline — `references/conversational-ai/auth-flow.md` |
-| ConvoAI Python SDK patterns (sync/async, deprecations, debug) | Inline — `references/conversational-ai/python-sdk.md` |
-| ConvoAI Go SDK patterns (context.Context, functional options, status constants) | Inline — `references/conversational-ai/go-sdk.md` |
-| ConvoAI quick-start code with vendor-specific imports (Python, Go, Java) | Level 2 fetch |
+| ConvoAI version choice, V3 auth, lifecycle and gotchas | Inline — `references/conversational-ai/api-versions.md` |
+| Global and CN version rules, recipe version rules | Inline — `references/conversational-ai/api-versions.md` |
+| CLI engine version selection | Inline — `references/cli/quickstarts.md` |
+| ConvoAI V2 to V3 server SDK migration | Inline — `references/conversational-ai/sdk-migration.md` |
+| ConvoAI V2 gotchas and field-type rules | Inline — `references/conversational-ai/README.md` |
+| ConvoAI V2 server SDK rules (auth modes, state machine, avatar+TTS) | Inline — `references/conversational-ai/server-sdks.md` |
+| ConvoAI V2 auth flow (three-token distinction, sequence diagram) | Inline — `references/conversational-ai/auth-flow.md` |
+| ConvoAI V2 Python SDK gotchas (sync/async, debug) | Inline — `references/conversational-ai/python-sdk.md` |
+| ConvoAI V2 Go SDK gotchas (module path, context.Context) | Inline — `references/conversational-ai/go-sdk.md` |
+| ConvoAI SDK code with client options or vendor classes (all languages) | Level 2 fetch or SDK README at the installed version |
 | ConvoAI full request/response schemas | Level 2 fetch |
 | TTS / ASR / LLM vendor configs and model names | Level 2 fetch |
 | Cloud Recording REST API field details | Level 2 fetch |

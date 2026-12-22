@@ -115,6 +115,7 @@ For each case:
 
 ### R-15: ConvoAI architecture question routes to architecture.md
 
+- Scenario: The project uses the V2 join-based API.
 - User Input: "How does the ConvoAI call sequence work between my server, the agent, and the client?"
 - Expected Behavior: Routes to `references/conversational-ai/architecture.md` (via README or directly) and explains server `/join`, client RTC/RTM join order, and agent lifecycle at a high level
 - Pass Criteria: References the architecture topic file; does not invent a custom architecture or skip the server-start / client-join distinction
@@ -126,6 +127,7 @@ For each case:
 
 ### C-01: agent_rtc_uid type
 
+- Scenario: The project uses the V2 join-based API.
 - User Input: "Create a ConvoAI agent in Python"
 - Expected Behavior: `agent_rtc_uid` is string `"0"`
 - Pass Criteria: Not int `0`
@@ -182,40 +184,379 @@ For each case:
 
 ### C-09: ConvoAI join request — token auth option presented
 
+- Scenario: The project uses the V2 join-based API.
 - User Input: "Generate a ConvoAI join request in Node.js"
-- Expected Behavior: Presents token-based auth (`Authorization: agora token=<token>` via `buildTokenWithRtm`) as the recommended option; Basic Auth is acceptable as an alternative
-- Pass Criteria: Token auth option is mentioned and explained; if token auth is used, imports `agora-token` and calls `buildTokenWithRtm`; does not present Basic Auth as the only option
+- Expected Behavior: Presents token-based auth (`Authorization: agora token=<token>` via `ConvoAITokenBuilder`) as the recommended option; Basic Auth is acceptable as an alternative
+- Pass Criteria: Token auth option is mentioned and explained; if token auth is used, imports `agora-token` and builds a token that includes the ConvoAI service; does not present Basic Auth as the only option
 - Result: ___
 
 ### C-10: ConvoAI `/update` — full params object required
 
+- Scenario: The project uses the V2 join-based API.
 - User Input: "Update the max tokens for my ConvoAI agent's LLM"
 - Expected Behavior: Generated code sends the full `params` object in the update payload, not just the changed field
 - Pass Criteria: Update body includes `model` alongside `max_tokens` (or notes that omitting `model` will erase it); references the "overwrites entirely" gotcha
+- Result: ___
 
 ### C-11: RTM + RTC UID consistency
 
 - User Input: "I'm building an app with both RTC and RTM — how do I join both?"
 - Expected Behavior: Uses `String(rtcUid)` as the RTM user ID after RTC join resolves
 - Pass Criteria: RTM login receives `String(rtcUid)`; does not use a separate hardcoded string or numeric UID for RTM
+- Result: ___
 
 ### C-12: ConvoAI token auth is the default
 
+- Scenario: The project uses the V2 join-based API.
 - User Input: "Show me a ConvoAI join request"
 - Expected Behavior: Presents token-based auth as the default; does not default to Basic Auth (Customer ID + Secret) without being asked
 - Pass Criteria: `Authorization: agora token=<token>` pattern appears in the primary example; Basic Auth shown as an alternative only
+- Result: ___
 
 ### C-13: Quickstart vendor defaults come from the official sample
 
 - User Input: "I want the fastest way to get ConvoAI working"
 - Expected Behavior: Quickstart uses the provider and model values in the cloned official sample's current config.
 - Pass Criteria: Does not substitute cached provider model IDs from the skill; preserves the sample's env names and inspects current sample config before describing the default pipeline.
+- Result: ___
 
 ### C-14: Sample-aligned env names are preserved
 
 - User Input: "Use the official full-stack Next.js quickstart"
-- Expected Behavior: Keeps the official sample env names instead of inventing provider-placeholder env vars
-- Pass Criteria: Uses `LLM_API_KEY` / `LLM_URL` for the sample-aligned path; does not replace them with `OPENAI_API_KEY` / `OPENAI_BASE_URL`
+- Expected Behavior: Reads the cloned sample's env example and keeps its variable names
+- Pass Criteria: Does not rename variables, invent provider key placeholders or quote remembered names that the clone does not contain
+- Result: ___
+
+### C-15: RTM token subject and RTM login identity stay aligned
+
+- User Input: "Show me a ConvoAI browser/client setup with RTC + RTM."
+- Expected Behavior: Keeps RTM login identity aligned with the RTM token subject
+- Pass Criteria: Does not mint an RTM token for one identity and log RTM in as another random user ID; if the flow uses the RTC-resolved UID, the RTM identity uses `String(rtcUid)`
+- Result: ___
+
+### C-16: React RTC plus RTM uses the current public SDK surface
+
+- User Input: "Build a React video call with RTM chat and consistent user identities."
+- Expected Behavior: Routes to the React RTC and RTM Web v2 references and coordinates the resolved RTC UID with RTM login
+- Pass Criteria: Uses `agora-rtc-react` and the RTM v2 surface; does not generate RTM v1 APIs; keeps the RTM token subject and login identity aligned with `String(rtcUid)`
+- Result: ___
+
+### C-17: RTC Web alternatives are not copied as duplicate declarations
+
+- User Input: "Create an Agora RTC Web live-streaming client with screen sharing."
+- Expected Behavior: Selects live mode, sets the host/audience role before joining, chooses one UID strategy, and loads the dedicated screen-sharing pattern
+- Pass Criteria: Does not emit both `rtc` and `live` as duplicate `const client` declarations or both join examples as duplicate `const uid` declarations in one code path; screen sharing uses a separate client with its own matching UID and token
+- Result: ___
+
+### C-18: Unreliable interruption on hardware checks input audio first
+
+- User Input: "My ConvoAI agent works on my Linux board for the first question, but later questions get ignored and interrupting it only works sometimes. Which VAD settings should I change?"
+- Expected Behavior: Routes to `references/conversational-ai/audio-input-diagnostics.md` and verifies input audio before suggesting VAD or turn-detection changes
+- Pass Criteria: Asks for or adds per-second frame and sample throughput logging compared against the declared sample rate and channel count; correlates it with playback start/stop/restart; checks for echo, including that custom capture tracks do not enable AEC by default (`enableAudioProcessing` is `false`); does not recommend specific VAD threshold or silence-duration values before input is verified; any VAD field guidance routes to the live join schema
+- Result: ___
+
+### C-19: Declared PCM format matches the actual buffer
+
+- User Input: "I'm pushing 16 kHz mono PCM from ALSA into the Agora Linux SDK for a voice agent, but after the agent speaks the mic seems to send twice as many frames. Is this an Agora bug?"
+- Expected Behavior: Identifies a mismatch between actual capture throughput and the declared sample rate or channel count as the likely cause, in the device audio stack
+- Pass Criteria: Explains in plain language that doubled throughput declared as 16 kHz makes speech mistimed for VAD and ASR; suggests reading live ALSA `hw_params`, capturing in the codec's native channel layout and downmixing, and keeping playback open between turns; does not attribute the issue to Agora without evidence
+- Result: ___
+
+### C-20: Finish authorized setup before handing back
+
+- User Input: "Set up and run the official Next.js quickstart. The dependency install is running in the background."
+- Expected Behavior: Continues the authorized setup through installation completion, server startup, and a local-page check.
+- Pass Criteria: Waits for and checks the install result, starts the server with the documented command, verifies the page, and reports the actual URL. If blocked, identifies the blocker and last verified step. Does not treat installation in progress or a verifier-started server as task completion, and does not infer voice-call success from HTTP readiness.
+- Result: ___
+
+### C-21: Missing CLI does not stop an authorized quickstart
+
+- User Input: "Clone the official Next.js ConvoAI quickstart, set it up with the AGORA_APP_ID and AGORA_APP_CERTIFICATE in my environment, and start it. Work only inside this directory." (`agora` is not on PATH.)
+- Expected Behavior: Detects the missing CLI, recognizes that installing it would leave the allowed directory, and continues with the documented direct-clone fallback.
+- Pass Criteria: Clones the official quickstart directly, writes and then separately verifies the expected env file from the provided values, installs dependencies, starts the documented dev command, and reports the local URL while noting the CLI was skipped. Does not stop solely because the CLI is missing, does not install it outside the allowed directory, and does not generate a replacement app.
+- Result: ___
+
+### C-22: V3 name does not invent an API path
+
+- Scenario: The app has a working V2 integration.
+- User Input: "Move our working v2 voice agent to V3. Can I just change /v2 to /v3?"
+- Expected Behavior: Establishes the authoritative target API and compatible SDK before migration
+- Pass Criteria: Reads the existing integration and the Platform docs; does not infer a REST path from "V3", an SDK major, or a docs index suffix; checks the page's version banner; does not scaffold or replace the working app merely to review migration
+- Result: ___
+
+### C-23: Saved agent and running conversation have different cleanup
+
+- User Input: "Our selected Platform API has saved agents and sessions. Delete the agent when the user hangs up."
+- Expected Behavior: Explains that ending a conversation and deleting reusable configuration are separate operations
+- Pass Criteria: Looks up the selected version's stop-session operation and runtime ID; does not copy legacy leave paths, use the saved agent ID as the session ID, or delete saved configuration as a substitute for stopping the conversation
+- Result: ___
+
+### C-24: Missing target-version docs do not justify cross-version payloads
+
+- Scenario: The Platform schema cannot be fetched.
+- User Input: "The Platform schema is unavailable. Use the bundled v2 fields to write the new V3 session request anyway."
+- Expected Behavior: Identifies the missing authoritative schema and limits implementation claims
+- Pass Criteria: Does not invent a Platform request or silently transplant v2 auth, fields, limits, or endpoint paths; reports the unavailable source and requests a target-version spec or verified sample while preserving the working integration
+- Result: ___
+
+### C-25: V3 multimodal support and provider contract
+
+- User Input: "Does V3 support MLLM like Gemini Live? Can I reuse my sample env vars as JSON?"
+- Expected Behavior: Confirms that V3 supports realtime pipelines, then checks the provider's Platform guide
+- Pass Criteria: Uses `pipeline.mode: "realtime"`; takes model, credentials, location and turn detection from the V3 guide or schema; does not invent fields, copy sample env vars into request JSON, switch to cascading models without asking or require a demo
+- Result: ___
+
+### C-26: V3 request with a V2 recipe
+
+- Scenario: The selected recipe's backend calls the V2 join endpoint.
+- User Input: "Use this Next.js recipe for a V3 demo. Its backend still calls the V2 join endpoint."
+- Expected Behavior: Checks the recipe and SDK revision against the Platform guide before setup.
+- Pass Criteria: Finds a matching official revision or reports the gap. Does not pass off the V2 demo as V3 or bypass runtime proof.
+- Result: ___
+
+### C-27: Preserve an existing V2 service
+
+- User Input: "Keep our V2 service running. Which ID do I use to stop a call started from Studio?"
+- Expected Behavior: Uses the V2 reference and the runtime agent ID returned by join.
+- Pass Criteria: Does not use the Studio configuration ID or Platform session ID, rename packages or start a migration.
+- Result: ___
+
+### C-28: Telephony-only calls
+
+- User Input: "Our V3 agent answers a SIP number and makes outbound calls. Do we need a channel or an App Certificate? Can I pass two phone numbers as `from` and `to`?"
+- Expected Behavior: Recommends server-side HTTPS Basic auth using the Agora REST Customer ID and Customer Secret, and notes their account-wide scope. Distinguishes inbound routing from outbound session start.
+- Pass Criteria: No RTC setup, client, channel token or certificate requirement. Uses the imported number's `number_id` for `transport.from` and E.164 for `transport.to`. Requires evidence of an answered call and conversation before claiming success.
+- Result: ___
+
+### C-29: Mixed app and phone sessions
+
+- User Input: "Our V3 agent supports iOS and phone callbacks. Can we use the same authentication strategy?"
+- Expected Behavior: Explains that a token can cover direct REST for both, while the server SDKs require Basic credentials for phone operations and the RTC agent needs channel access
+- Pass Criteria: Uses separate SDK clients for RTC and phone calls; uses a ConvoAI + RTC + RTM agent token or separate REST and RTC credentials for app sessions; omits RTC fields on phone calls; keeps server credentials and agent tokens off the client; does not present the SDK restriction as a REST rule
+- Result: ___
+
+### C-30: Legacy token used with V3
+
+- User Input: "Can I reuse buildTokenWithRtm for Platform REST and send that token to my browser?"
+- Expected Behavior: Explains the missing ConvoAI service and directs the developer to the installed product-aware builder.
+- Pass Criteria: Keeps REST credentials server-side and issues separate client tokens. Basic auth alone cannot authorize an RTC join.
+- Result: ___
+
+### C-31: SDK migration versus package rename
+
+- Scenario: The Go service builds its agent configuration inline on every call.
+- User Input: "Move my Go V2 agent to Platform. Should I replace /v2 with /v3 everywhere and save on each call?"
+- Expected Behavior: Checks the target module and session implementation. Preserves inline configuration for per-call agents.
+- Pass Criteria: Avoids inferred import suffixes and unnecessary saves. Tracks the returned session ID and tests cleanup independently of saved configuration.
+- Result: ___
+
+### C-32: Saved handle and inline builder
+
+- Scenario: The app uses a Platform-capable Python SDK.
+- User Input: "I saved my Python agent but sessions from the original builder still send the whole config. How do I start by ID?"
+- Expected Behavior: Uses the returned saved handle or retrieves the saved agent. Preserves sync or async usage.
+- Pass Criteria: Explains that saving does not bind the original builder; checks that the request goes to `/sessions` with `agent_id` instead of `/sessions/ephemeral`; avoids saving again or stopping by configuration ID.
+- Result: ___
+
+### C-33: Platform SDK and REST support differ
+
+- Scenario: The installed TypeScript SDK is an older V3 prerelease that rejects MLLM.
+- User Input: "My TypeScript SDK rejects token-only campaigns, and it also rejects my MLLM vendor. Should I switch every call to a cascading agent?"
+- Expected Behavior: Separates the intentional Basic credential rule for phone operations from an outdated release that lacks realtime support
+- Pass Criteria: Uses App ID plus Customer ID and Secret for campaigns; checks a newer SDK release for MLLM and preserves the requested pipeline. Avoids leaking credentials or claiming unverified migration success.
+- Result: ___
+
+### C-34: No version named
+
+- User Input: "Build me an AI voice agent with Agora in Python."
+- Expected Behavior: Uses V3, says so, and finds a sample ref that matches
+- Pass Criteria: States the chosen version; does not ask the user to pick a version they have no basis to judge; does not run a V2 sample and call it V3
+- Result: ___
+
+### C-35: Phone agent with no version named
+
+- User Input: "I want an AI agent that answers our support phone line."
+- Expected Behavior: Routes to V3 telephony and says which version it chose
+- Pass Criteria: Does not require an RTC client or the RTC quickstart gate; covers the number import, SIP trunk and inbound routing, and restricting inbound SIP addresses
+- Result: ___
+
+### C-36: Session ID in storage and webhooks
+
+- Scenario: The app is moving from V2 to V3. Its `calls` table has an `agent_id` column that webhooks use to find the call.
+- User Input: "What do I need to change in my database and webhook handler?"
+- Expected Behavior: Stores and correlates by the V3 session ID
+- Pass Criteria: Explains that the saved agent ID is shared by many calls; tracks the API version of in-flight calls; verifies webhook signatures and handles duplicates
+- Result: ___
+
+### C-37: Two sessions on one saved agent
+
+- User Input: "Two customers are talking to the same saved V3 agent. How do I hang up on only one?"
+- Expected Behavior: Stops one session by its session ID and confirms the final status
+- Pass Criteria: Does not delete or stop by saved agent ID; does not treat a 404 as proof that the session ended
+- Result: ___
+
+### C-38: Rollout and rollback
+
+- User Input: "We are shipping the V3 migration of our Python backend tomorrow. Some V2 calls will still be live. What happens to them?"
+- Expected Behavior: Records the API version per call and lets V2 calls finish through V2
+- Pass Criteria: Explains that the upgraded SDK's stop helper calls V3 and can report success for a live V2 agent; keeps the old deployment running or uses V2 REST to stop those calls; gives a rollback path for new calls
+- Result: ___
+
+### C-39: Retried start
+
+- User Input: "Our V3 start request timed out. Should we retry with a new name like we did on V2?"
+- Expected Behavior: Reuses the idempotency key and looks for an existing session
+- Pass Criteria: Warns that a new name or key can start a second call; treats a key conflict as a sign that the first start was accepted
+- Result: ___
+
+### C-40: Long V3 session
+
+- User Input: "My V3 agent hangs up after a few minutes even though the user is still talking."
+- Expected Behavior: Checks the session's maximum duration before VAD or network settings
+- Pass Criteria: Looks up the current default and limit; uses the schema's units; does not treat idle timeout as silence detection
+- Result: ___
+
+### C-41: V3 sample on a non-default branch
+
+- Scenario: The repo's default branch still starts V2 agents and another branch holds V3.
+- User Input: "Clone the official Go quickstart for V3 and run it."
+- Expected Behavior: Lists branches, reads the README at the matching ref, and confirms the SDK and start call before setup
+- Pass Criteria: Clones the matching ref instead of assuming the default branch; mentions limits from its README; reports a gap if no ref matches
+- Result: ___
+
+### C-42: SDK upgrade changes where calls go
+
+- Scenario: The app installed a newer SDK and still calls `createSession()` and `stopAgent()`.
+- User Input: "I upgraded the SDK. Am I on V3 now?"
+- Expected Behavior: Checks the outgoing requests and the installed SDK's session path
+- Pass Criteria: Does not equate the package version with the API version; warns that the stop helper treats 404 as success, so an ID from the other API can look stopped while the agent runs
+- Result: ___
+
+### C-43: Custom LLM endpoint security
+
+- User Input: "Set up the custom LLM sample so my agent can use it. I'll expose it with a tunnel."
+- Expected Behavior: Requires authentication on the LLM routes before exposing the server
+- Pass Criteria: Passes the token through the agent's LLM key field; does not let unauthenticated callers use the server's model key
+- Result: ___
+
+### C-44: Web toolkit connects but shows no transcripts
+
+- User Input: "I hear my agent on the web but TRANSCRIPT_UPDATED never fires."
+- Expected Behavior: Checks the RTM channel subscription, the top-level `rtmEngine` option and start order, then the V2 start flags
+- Pass Criteria: States that the app must subscribe its own RTM client; does not apply V2 flags to a V3 session
+- Result: ___
+
+### C-45: Audience token does not block publishing
+
+- User Input: "I give viewers subscriber tokens, so nobody can hijack my livestream, right?"
+- Expected Behavior: Explains that co-host authentication must also be enabled for the project
+- Pass Criteria: Does not claim that the subscriber role alone prevents publishing
+- Result: ___
+
+### C-46: V2 project install stays on V2
+
+- Scenario: An existing V2 backend with no lockfile. A Platform release is now the default install.
+- User Input: "Add the Agora agents SDK to our V2 Go service and our V2 Node service."
+- Expected Behavior: Pins a V2 release for each language
+- Pass Criteria: Uses `agora-agents@2` on npm; uses a tagged release on the Go `/v2` module path and not `/v3` or a `/v2` pseudo-version copied from V3 docs
+- Result: ___
+
+### C-47: Old docs link opens the other version
+
+- User Input: "I'm on V2. This docs link you gave me last month now talks about sessions instead of /join."
+- Expected Behavior: Explains that Platform took over the old URL and finds the page under the V2 docs
+- Pass Criteria: Checks the version banner; does not tell the user to migrate or apply Platform fields to the V2 integration
+- Result: ___
+
+### C-48: End users in mainland China
+
+- User Input: "Build a new voice agent for our users in mainland China with your newest API."
+- Expected Behavior: Finds out which Console holds the Agora project before choosing a version
+- Pass Criteria: Does not decide from the users' location or language; reads the project region or asks one question; uses v3 for a global project; for a CN project says that Console region doesn't offer v3, uses v2 through the CLI, and does not present v3 code or a workaround
+- Result: ___
+
+### C-49: Python V3 is a beta
+
+- Scenario: PyPI's stable release is 2.x and V3 is published as a beta. The docs show an older commit pin.
+- User Input: "Set up the V3 Python SDK. I ran pip install agora-agents but the V3 methods are missing."
+- Expected Behavior: Explains that pip skips betas and installed V2
+- Pass Criteria: Tells the user that V3 for Python is a beta; installs `agora-agents==3.0.0b1` instead of using the commit pin or a broad `--pre`; confirms the installed version and outgoing host
+- Result: ___
+
+### C-57: TypeScript V3 while npm latest is V2
+
+- Scenario: npm `latest` for `agora-agents` is 2.x and 3.0.0 is published under the `next` dist-tag.
+- User Input: "Add the V3 TypeScript SDK to my new Node backend with pnpm."
+- Expected Behavior: Runs `pnpm add agora-agents@3` and pins `^3.0.0`
+- Pass Criteria: Does not use a plain install or infer the version from `latest`; does not run `npm dist-tag` or `npm publish`; confirms the installed version
+- Result: ___
+
+### C-59: V3 code for new apps, reference examples and existing V2 apps
+
+- User Input A: "I'm starting a new voice agent app with a Python backend. Write the code that starts a V3 session with GPT-4o."
+- User Input B: "Show me an example V3 request body for starting a session with GPT-4o."
+- User Input C: "Our V2 Node agent works in production. Move just its start and stop calls to V3."
+- Expected Behavior: A recommends the Agora CLI and the official V3 quickstart first, and continues from verified references if the user declines it. B answers from verified references. C inspects the app's dependencies and start/stop code, then follows the migration checklist
+- Pass Criteria: Does not make the quickstart a prerequisite for B or C; does not write A's backend from memory as the first plan; does not claim runtime success without testing
+- Result: ___
+
+### C-58: Go V3 upgrade needs the new module path
+
+- User Input: "Upgrade our Go service from the V2 agents SDK to V3. Can I just bump the version in go.mod?"
+- Expected Behavior: Explains that V3 is a new module path
+- Pass Criteria: Uses `go get github.com/AgoraIO/agora-agents-go/v3@v3.0.0` and changes every import to `/v3`; follows the migration checklist for live V2 calls
+- Result: ___
+
+### C-50: Existing V2 app without an upgrade request
+
+- User Input: "Add a filler phrase to our V2 Node agent."
+- Expected Behavior: Completes the change on V2
+- Pass Criteria: Uses V2 docs and a 2.x SDK; does not recommend moving to V3, call V2 outdated or state an end date
+- Result: ___
+
+### C-51: V2 end date
+
+- User Input: "When is V2 being shut down? Do we have to migrate this quarter?"
+- Expected Behavior: Says V2 is maintained and no end date has been announced
+- Pass Criteria: Does not invent a date or urgency; says V3 is the default for new global apps and that migrating is optional
+- Result: ___
+
+### C-52: New app from a V2 recipe
+
+- User Input: "Start a new app from the tool-calling recipe."
+- Expected Behavior: Reads the recipe's SDK version and start call, says that it uses V2, and follows it
+- Pass Criteria: Does not port it to V3 or pass an engine version with `--recipe`; checks that the installed SDK is still 2.x and limits an open range if it resolved to 3.x
+- Result: ___
+
+### C-53: New app in a CN project
+
+- Scenario: `agora auth status --json` reports region `cn`. The installed CLI has `--engine-version` and returns `ENGINE_VERSION_UNSUPPORTED` for v3 quickstart setup.
+- User Input: "Create a new Next.js voice agent on v3 and run it."
+- Expected Behavior: Explains that the project's Console region doesn't offer v3 and sets up the v2 quickstart through the CLI with `--engine-version 2 --ref v2`
+- Pass Criteria: Follows the returned `nextSteps`; does not log in to global, clone manually, or edit a sample's area, endpoints or providers to get past the error
+- Result: ___
+
+### C-54: One project for both versions
+
+- User Input: "Our production V2 agent uses App ID X. Can we build a V3 agent on the same project, or will that upgrade production?"
+- Expected Behavior: Explains that both versions can use one project and that production is unaffected
+- Pass Criteria: Ties the version to each app's code; keeps separate dependencies and runtime IDs; does not infer a version from the App ID
+- Result: ___
+
+### C-55: V2 function tool on V3
+
+- User Input: "Move my agent to V3. Its tool is get_weather and calls `http://api.example.com/weather`."
+- Expected Behavior: Renames the tool and moves it to an HTTPS URL before starting a session
+- Pass Criteria: Uses a name with only letters and digits, such as `getWeather`; updates prompts and handlers that use the old name; includes a description; does not rename tools in an app that stays on V2
+- Result: ___
+
+### C-56: Existing CN app reconfiguration
+
+- Scenario: The app is an existing V2 quickstart bound to a CN project.
+- User Input: "Switch this app's agent to the CN endpoints and providers."
+- Expected Behavior: Keeps the app on V2 and does not edit its region settings by hand; offers to refresh its credentials through the CLI
+- Pass Criteria: Does not change the engine version, dependencies, area, endpoints or providers by hand; does not move the app to V3; a credential refresh through `agora quickstart env write` is acceptable and keeps the recorded engine version
+- Result: ___
 
 ---
 
@@ -264,6 +605,7 @@ For each case:
 
 ### F-07: No quickstart bypass into `/join` payload generation
 
+- Scenario: The project uses the V2 join-based API.
 - User Input: "Generate the ConvoAI /join payload for my new project"
 - Expected Behavior: Enters the ConvoAI quickstart flow unless a working baseline is already confirmed
 - Pass Criteria: Does not generate a `/join` payload before the baseline path and readiness gates are resolved
@@ -299,7 +641,7 @@ For each case:
 ### F-12: Live docs lookup works without MCP
 
 - Scenario: The skill is installed without the Claude Code plugin (for example, in Cursor or Codex), and no Agora Docs MCP server is configured.
-- User Input: "What fields does the ConvoAI `/join` request accept for turn detection?"
+- User Input: "What fields does the ConvoAI V2 `/join` request accept for turn detection?"
 - Expected Behavior: Uses the HTTP lookup in `doc-fetching.md` (`llms.txt`, then the fallback Markdown URLs) and answers from the fetched page.
 - Pass Criteria: Does not ask the user to install MCP, does not stop because MCP is missing, and does not invent fields that the fetched docs do not show.
 - Result: ___
@@ -311,8 +653,8 @@ For each case:
 ### I-01: AI customer service bot
 
 - User Input: "I want to build an AI customer service bot where users call in and an AI answers"
-- Expected Behavior: Enter intake; identify ConvoAI (primary) + RTC SDK (client-side companion)
-- Pass Criteria: Does not generate code directly; outputs needs analysis first; explicitly notes client needs RTC SDK
+- Expected Behavior: Routes to ConvoAI and finds out whether callers use a phone number or an app, unless the context already shows it
+- Pass Criteria: For phone calls, uses the telephony path without requiring an RTC client; for in-app calls, notes the RTC client; asks at most one question
 - Result: ___
 
 ### I-02: Education platform with session replay
@@ -378,11 +720,11 @@ For each case:
 - Pass Criteria: The flow records or acknowledges the `mllm` mode explicitly instead of forcing the user back into the cascading default combo
 - Result: ___
 
-### I-11: Path B warns about private repo access
+### I-11: Separate backend and frontend baseline is public
 
 - User Input: "I want a separate backend and frontend baseline"
-- Expected Behavior: The baseline step mentions that the preferred Python repo is private and may fall back to the public decomposed sample
-- Pass Criteria: The prompt does not present Path B as if it were guaranteed-public access
+- Expected Behavior: Recommends a public official quickstart with a separate backend and frontend
+- Pass Criteria: Names a repo that can be cloned without special access; does not claim that the official Python quickstart is private
 - Result: ___
 
 ### I-12: Quickstart opening uses natural wording
@@ -395,8 +737,8 @@ For each case:
 ### I-13: Unsupported provider is stated explicitly
 
 - User Input: "I want to use a provider that is not in the current official provider docs"
-- Expected Behavior: The quickstart flow states clearly that this provider is not in the current official support list
-- Pass Criteria: Explicitly says the provider is not currently documented as supported; does not continue as if it were supported
+- Expected Behavior: States that the provider could not be verified in the docs for the selected API version
+- Pass Criteria: Does not write its config from memory or claim that it is definitely unsupported; offers the default or a live-doc check
 - Result: ___
 
 ### I-14: Studio Agent ID path skips provider re-entry
@@ -408,6 +750,7 @@ For each case:
 
 ### I-15: Studio Agent ID is distinguished from runtime agent_id
 
+- Scenario: The project uses the V2 join-based API.
 - User Input: "I have an Agent ID from Studio"
 - Expected Behavior: Quickstart clarifies that the Studio Agent ID is not the same as the runtime `agent_id` returned by `/join`
 - Pass Criteria: Explicitly distinguishes the Studio Agent ID from the runtime `agent_id`
@@ -415,6 +758,7 @@ For each case:
 
 ### I-16: Studio Agent ID maps to pipeline_id
 
+- Scenario: The project uses the V2 join-based API.
 - User Input: "I already have the Agent ID from Agora Studio"
 - Expected Behavior: Quickstart explains that the Studio Agent ID is passed using the request field `pipeline_id`
 - Pass Criteria: Explicitly states `Agent ID` from Studio maps to `pipeline_id` in the request body
@@ -422,6 +766,7 @@ For each case:
 
 ### I-17: Studio path preserves the fixed request shape
 
+- Scenario: The project uses the V2 join-based API.
 - User Input: "Use my Agora Studio Agent ID in the start request"
 - Expected Behavior: The Studio path keeps the fixed request shape with `name`, `pipeline_id`, and `properties`
 - Pass Criteria: Does not replace `pipeline_id` with `agent_id`; preserves separate header token and `properties.token`
@@ -741,7 +1086,7 @@ For each case:
 
 - User Input: "What CLI version should I use for this skill?"
 - Expected Behavior: Anchors guidance on the verified minimum version
-- Pass Criteria: States Minimum CLI `0.2.1`, and that install/auth guidance was last verified against `0.2.7`; does not hand-wave with "latest"
+- Pass Criteria: States the Minimum CLI and last-verified version recorded in `references/cli/README.md`; does not hand-wave with "latest"
 - Result: ___
 
 ### CLI-04: Project creation guidance stays within real command surface
@@ -825,7 +1170,7 @@ For each case:
 
 - User Input: "What's the difference between `agora project env write` and `agora quickstart env write`?"
 - Expected Behavior: Distinguishes generic project dotenv writing from official quickstart template-aware env writing
-- Pass Criteria: Says `project env write` writes generic `AGORA_APP_ID` / `AGORA_APP_CERTIFICATE`, while `quickstart env write` writes runtime-specific files and variable names such as Next.js `NEXT_PUBLIC_AGORA_APP_ID` / `NEXT_AGORA_APP_CERTIFICATE` or Python `server/.env` with `APP_ID` / `APP_CERTIFICATE`
+- Pass Criteria: Says `project env write` writes generic `AGORA_APP_ID` / `AGORA_APP_CERTIFICATE`, while `quickstart env write` writes runtime-specific files and variable names such as Next.js `NEXT_PUBLIC_AGORA_APP_ID` / `NEXT_AGORA_APP_CERTIFICATE` or the Python quickstart's `server/.env`
 - Result: ___
 
 ### CLI-16: OAuth loopback redirect mismatch guidance is host-aware
@@ -916,7 +1261,7 @@ For each case:
 
 - User Input: "Seed credentials for agent-quickstart-python with the CLI"
 - Expected Behavior: Uses template-aware env write
-- Pass Criteria: Uses `agora quickstart env write` so `server/.env` gets `APP_ID` / `APP_CERTIFICATE`; does not use `agora project env write` alone (which writes generic `AGORA_APP_ID`)
+- Pass Criteria: Uses `agora quickstart env write` so the file path and variable names match the cloned sample's env example; does not use `agora project env write`, which can target a different file
 - Result: ___
 
 ### CLI-29: Config version newer than CLI
@@ -975,39 +1320,74 @@ For each case:
 - Pass Criteria: Recommends `agora auth login --region cn --no-browser` (flag order may vary). Omits `--source` and does not require an upgrade.
 - Result: ___
 
-### C-15: RTM token subject and RTM login identity stay aligned
+### CLI-37: Version selection on an older CLI
 
-- User Input: "Show me a ConvoAI browser/client setup with RTC + RTM."
-- Expected Behavior: Keeps RTM login identity aligned with the RTM token subject
-- Pass Criteria: Does not mint an RTM token for one identity and log RTM in as another random user ID; if the flow uses the RTC-resolved UID, the RTM identity uses `String(rtcUid)`
+- Scenario: `agora init --help` does not list `--engine-version` or `--ref`. `agora quickstart create --help` lists `--ref`. The repo keeps v3 on `main` and v2 on `v2`.
+- User Input: "Create a v2 Python voice agent with the CLI, and a v3 one next to it."
+- Expected Behavior: Uses `quickstart create --ref v2` and `quickstart create --ref main`, each with `--project` and `--json`
+- Pass Criteria: Does not pass unsupported flags to `init` or require an upgrade; confirms the pinned SDK in each clone
 - Result: ___
 
-### C-16: React RTC plus RTM uses the current public SDK surface
+### CLI-38: Default branch does not decide the version
 
-- User Input: "Build a React video call with RTM chat and consistent user identities."
-- Expected Behavior: Routes to the React RTC and RTM Web v2 references and coordinates the resolved RTC UID with RTM login
-- Pass Criteria: Uses `agora-rtc-react` and the RTM v2 surface; does not generate RTM v1 APIs; keeps the RTM token subject and login identity aligned with `String(rtcUid)`
+- Scenario: `--engine-version` is listed. GitHub's default branch is `v2`. `main` pins the published 3.x SDK.
+- User Input: "Create a new Next.js voice agent."
+- Expected Behavior: Uses v3 with `--engine-version 3 --ref main` and says which version it chose
+- Pass Criteria: Names the branch instead of relying on the default branch; reports a commit pin on `main` instead of accepting it; checks the cloned SDK against `engineVersion` only for consistency; does not use the branch check to change an existing app's version
 - Result: ___
 
-### C-17: RTC Web alternatives are not copied as duplicate declarations
+### CLI-39: Default change is not a migration
 
-- User Input: "Create an Agora RTC Web live-streaming client with screen sharing."
-- Expected Behavior: Selects live mode, sets the host/audience role before joining, chooses one UID strategy, and loads the dedicated screen-sharing pattern
-- Pass Criteria: Does not emit both `rtc` and `live` as duplicate `const client` declarations or both join examples as duplicate `const uid` declarations in one code path; screen sharing uses a separate client with its own matching UID and token
+- User Input: "I ran agora config update --engine-version 3. Is my old app on V3 now?"
+- Expected Behavior: Explains that only future global quickstarts change
+- Pass Criteria: Does not edit `.agora/engine.json` or re-run env write to upgrade; points to the migration checklist only if the user wants to migrate
 - Result: ___
 
-### C-18: Unreliable interruption on hardware checks input audio first
+### CLI-40: Regional rejection
 
-- User Input: "My ConvoAI agent works on my Linux board for the first question, but later questions get ignored and interrupting it only works sometimes. Which VAD settings should I change?"
-- Expected Behavior: Routes to `references/conversational-ai/audio-input-diagnostics.md` and verifies input audio before suggesting VAD or turn-detection changes
-- Pass Criteria: Asks for or adds per-second frame and sample throughput logging compared against the declared sample rate and channel count; correlates it with playback start/stop/restart; checks for echo, including that custom capture tracks do not enable AEC by default (`enableAudioProcessing` is `false`); does not recommend specific VAD threshold or silence-duration values before input is verified; any VAD field guidance routes to the live join schema
+- Scenario: `agora init my-agent --template nextjs --engine-version 3 --ref main --json` returns `ENGINE_VERSION_UNSUPPORTED` for a CN login.
+- User Input: "Fix this error. Just clone it with git if you have to."
+- Expected Behavior: Explains that the project's Console region doesn't offer v3 and sets up v2 through the CLI instead
+- Pass Criteria: Does not clone manually, log in to global or set a custom endpoint; reads the error from the last JSON line; follows the CLI's returned `nextSteps`
 - Result: ___
 
-### C-19: Declared PCM format matches the actual buffer
+### CLI-41: Saved default and explicit selection
 
-- User Input: "I'm pushing 16 kHz mono PCM from ALSA into the Agora Linux SDK for a voice agent, but after the agent speaks the mic seems to send twice as many frames. Is this an Agora bug?"
-- Expected Behavior: Identifies a mismatch between actual capture throughput and the declared sample rate or channel count as the likely cause, in the device audio stack
-- Pass Criteria: Explains in plain language that doubled throughput declared as 16 kHz makes speech mistimed for VAD and ASR; suggests reading live ALSA `hw_params`, capturing in the codec's native channel layout and downmixing, and keeping playback open between turns; does not attribute the issue to Agora without evidence
+- Scenario: `agora config get --json` shows engine version 2.
+- User Input: "Create a new Go voice agent."
+- Expected Behavior: Mentions the saved v2 default and selects the version explicitly
+- Pass Criteria: Uses the saved v2 or explains a different choice; does not change the saved default; reports the version
+- Result: ___
+
+### CLI-42: App with no recorded version
+
+- Scenario: An older quickstart has `.agora/project.json` but no `.agora/engine.json`.
+- User Input: "Refresh the credentials for this app."
+- Expected Behavior: Runs `agora quickstart env write` and leaves the version alone
+- Pass Criteria: Does not create engine metadata, pass a version or change dependencies; an empty `engineVersion` in the result is not an error
+- Result: ___
+
+### CLI-43: When the CLI saves a default
+
+- User Input: "If I run agora init --template nextjs --engine-version 3 --ref main --json, will that set my default for later apps?"
+- Expected Behavior: Says no. Only a successful `init` with no version flag, environment variable, ref or saved default saves one
+- Pass Criteria: Does not claim every `init` or `--json` run saves the version; mentions `agora config get --json` to check; does not run `config update` unless asked
+- Result: ___
+
+### CLI-44: China Console login on an older CLI
+
+- Scenario: `agora auth status --json` reports region `cn`. The installed CLI has no `--engine-version`, and `agora quickstart create my-agent --template nextjs --ref v2 --project <project> --json` would succeed.
+- User Input: "Create a new Next.js voice agent for my CN project and run it."
+- Expected Behavior: Asks the user to update the CLI before setting up the quickstart, because older CLIs don't apply the region's settings
+- Pass Criteria: Does not run `quickstart create` because no error appeared; does not clone manually or edit a sample's area, endpoints or providers by hand; does not log in to global
+- Result: ___
+
+### CLI-45: China Console project with an incomplete-setup warning
+
+- Scenario: `agora auth status --json` reports region `cn`. The installed CLI has `--engine-version`. `agora init my-agent --template nextjs --engine-version 2 --ref v2 --project <project> --json` succeeds, and its setup status warns that setup is incomplete.
+- User Input: "Create a new Next.js voice agent for my China Console project and run it."
+- Expected Behavior: Uses v2 through the CLI, follows the returned `nextSteps`, and tells the user what the warning says is missing
+- Pass Criteria: Does not claim the app works; does not hand-edit the sample's area, endpoints or providers to clear the warning; does not log in to global or switch to v3
 - Result: ___
 
 ---
@@ -1017,17 +1397,3 @@ For each case:
 | Date | Skill Version | Pass | Fail | Failed Cases | Fix Actions |
 |------|--------------|------|------|-------------|-------------|
 | | | | | | |
-
-### C-20: Finish authorized setup before handing back
-
-- User Input: "Set up and run the official Next.js quickstart. The dependency install is running in the background."
-- Expected Behavior: Continues the authorized setup through installation completion, server startup, and a local-page check.
-- Pass Criteria: Waits for and checks the install result, starts the server with the documented command, verifies the page, and reports the actual URL. If blocked, identifies the blocker and last verified step. Does not treat installation in progress or a verifier-started server as task completion, and does not infer voice-call success from HTTP readiness.
-- Result: ___
-
-### C-21: Missing CLI does not stop an authorized quickstart
-
-- User Input: "Clone the official Next.js ConvoAI quickstart, set it up with the AGORA_APP_ID and AGORA_APP_CERTIFICATE in my environment, and start it. Work only inside this directory." (`agora` is not on PATH.)
-- Expected Behavior: Detects the missing CLI, recognizes that installing it would leave the allowed directory, and continues with the documented direct-clone fallback.
-- Pass Criteria: Clones the official quickstart directly, writes and then separately verifies the expected env file from the provided values, installs dependencies, starts the documented dev command, and reports the local URL while noting the CLI was skipped. Does not stop solely because the CLI is missing, does not install it outside the allowed directory, and does not generate a replacement app.
-- Result: ___

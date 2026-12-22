@@ -7,7 +7,7 @@ LLM context windows are finite. Load the minimum needed, go deeper only when req
 | Layer | What | Size | When Loaded |
 |-------|------|------|-------------|
 | **1 — Description** | Trigger keywords in `SKILL.md` frontmatter | ~100 words | Always (skill index) |
-| **2 — SKILL.md body** | Core concepts, product index, framework notes | ~72 lines | On activation |
+| **2 — SKILL.md body** | Core concepts, product index, framework notes | ~130 lines | On activation |
 | **3 — Product README** | Overview, critical rules, topic links | 20–100 lines | Per product |
 | **4 — Topic files** | Implementation detail, code examples, API reference | 34–500 lines | Per topic |
 
@@ -23,7 +23,7 @@ Not all content belongs inline. The skill uses two strategies depending on how f
 | **RTC / RTM** | Inline code examples | Stable APIs, official docs lack good examples |
 | **Server / Tokens** | TOC + links to official docs | Well-documented at docs.agora.io |
 
-ConvoAI files are aligned 1:1 with repos in [AgoraIO-Conversational-AI](https://github.com/orgs/AgoraIO-Conversational-AI/repositories). Each file maps to one repo and links to its README and AGENT.md as sources of truth. Gotchas and quirks that LLMs consistently get wrong stay inline in the ConvoAI README.
+ConvoAI topic files link to the official docs and to repos in [AgoraIO](https://github.com/AgoraIO) and [AgoraIO-Conversational-AI](https://github.com/orgs/AgoraIO-Conversational-AI/repositories) as sources of truth. Each file states which ConvoAI API version it covers. V3 guidance lives in `api-versions.md` and `sdk-migration.md`. Gotchas and quirks that LLMs consistently get wrong stay inline in the ConvoAI README.
 
 ## File Structure
 
@@ -31,14 +31,13 @@ ConvoAI files are aligned 1:1 with repos in [AgoraIO-Conversational-AI](https://
 skills/
 └── agora/                          Skill root
     ├── SKILL.md                    Entry point, product index
-    ├── intake/
-    │   └── SKILL.md                Multi-product needs analysis router
     └── references/
         ├── doc-fetching.md         Two-tier lookup procedure (agent-facing)
         ├── mcp-tools.md            MCP tool reference and graceful degradation
         ├── integration-patterns.md RTC+RTM+ConvoAI: init order, UID strategy, codec, tokens
         ├── rtc/                    RTC (Video/Voice SDK)
         │   ├── README.md           Critical rules, encoder profiles, cross-platform notes
+        │   ├── quickstarts.md      RTC Web first-success workflow
         │   ├── web.md              agora-rtc-sdk-ng
         │   ├── react.md            agora-rtc-react
         │   ├── nextjs.md           Next.js / SSR patterns
@@ -53,20 +52,28 @@ skills/
         │   ├── ios.md              AgoraRtmClientKit (Swift)
         │   └── android.md          RtmClient (Kotlin)
         ├── conversational-ai/      Conversational AI (Voice AI Agents)
-        │   ├── README.md           Architecture, endpoints, auth, lifecycle, gotchas
+        │   ├── README.md           Routing, V2 gotchas, V3 task index
+        │   ├── api-versions.md     Version choice, V3 auth, lifecycle, gotchas
+        │   ├── sdk-migration.md    V2 to V3 server SDK checklist
+        │   ├── architecture.md     Component roles, V2 call sequence
         │   ├── quickstarts.md      Quickstart state machine and baseline paths
-        │   ├── agent-samples.md    Backend, React clients, profiles, MLLM
-        │   ├── agent-toolkit.md    @agora/conversational-ai SDK
+        │   ├── quickstart-prompts.md  User prompts and output spec
+        │   ├── integration-from-quickstart.md  Existing-app workflow
+        │   ├── conversational-ai-studio.md  Studio Agent IDs
+        │   ├── audio-input-diagnostics.md  Input audio checks before VAD tuning
+        │   ├── server-sdk-rename.md  V2 package renames
+        │   ├── agent-samples.md    V2 backend, React clients, profiles, MLLM
+        │   ├── agent-toolkit.md    agora-agent-client-toolkit (Web)
         │   ├── agent-client-toolkit-react.md   React hooks
         │   ├── agent-ui-kit.md     React UI components
         │   ├── agent-toolkit-ios.md    iOS toolkit
         │   ├── agent-toolkit-android.md  Android toolkit
         │   ├── server-custom-llm.md  Custom LLM proxy
         │   ├── server-mcp.md       MCP memory server
-        │   ├── auth-flow.md        Token flow for direct REST API
-        │   ├── python-sdk.md       Python SDK patterns
-        │   ├── go-sdk.md           Go SDK patterns
-        │   └── server-sdks.md      TypeScript/Node.js SDK patterns
+        │   ├── auth-flow.md        V2 token flow for direct REST API
+        │   ├── python-sdk.md       V2 Python SDK gotchas
+        │   ├── go-sdk.md           V2 Go SDK gotchas
+        │   └── server-sdks.md      V2 SDK auth modes and session states
         ├── cli/                    Agora CLI
         │   ├── README.md           Command surface, routing
         │   ├── install-auth.md     Install, login, config
@@ -84,7 +91,9 @@ skills/
         │   ├── README.md           Token types
         │   └── tokens.md           Token generation
         └── testing-guidance/       Testing Patterns
-            └── SKILL.md            Mocking patterns for all platforms
+            ├── README.md           Mocking patterns, routing
+            ├── convoai-rest.md     V2 and V3 ConvoAI assertions
+            └── completeness-gate.md
 ```
 
 ## Maintaining and Extending

@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       case_id:
-        description: "Single case ID, or 'all' for the standard VA + 6 RTC cases"
+        description: "Single case ID, or 'all' for every case in .github/codex-eval-cases.json"
         required: false
         default: "all"
       model:

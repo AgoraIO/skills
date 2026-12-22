@@ -10,191 +10,84 @@ description: |
 license: MIT
 metadata:
   author: agora
-  version: '1.0.0'
+  version: '1.1.0'
 ---
 
 # Agent Client Toolkit
 
-Client-side SDK for adding Agora Conversational AI features to applications already using the Agora RTC SDK. Runs in the browser — adds transcript rendering, agent state tracking, and RTM-based messaging controls on top of `agora-rtc-sdk-ng`.
+Adds transcripts, agent state and messaging to a web app that already uses `agora-rtc-sdk-ng`. It does not start agents, join channels or publish audio.
 
-**npm:** `agora-agent-client-toolkit` (core) · `agora-agent-client-toolkit-react` (React hooks)
-**Repo:** <https://github.com/AgoraIO-Conversational-AI/agent-client-toolkit-ts>
+- **npm:** `agora-agent-client-toolkit` (core) and `agora-agent-client-toolkit-react` (hooks)
+- **Examples and full API:** <https://github.com/AgoraIO-Conversational-AI/agent-client-toolkit-ts>
+- **Reference:** [Web client toolkit](https://docs.agora.io/en/api-reference/api-ref/conversational-ai/client-toolkit/web)
 
-> This toolkit is a **client add-on** — it does not start agents. Start agents via the ConvoAI REST API first. See [README.md](README.md) for the REST API.
+## API version support
 
-## Installation
+> **The agent start flags below are V2 only.** V3 Platform requests do not accept `enable_rtm`, `data_channel`, `enable_metrics` or `enable_error_message`.
 
-```bash
-npm install agora-agent-client-toolkit agora-rtc-sdk-ng agora-rtm
+On V3 RTC sessions, transcripts and agent state arrive over RTM with no start flag. The user's
+token must include RTM, and the client must log in and subscribe. Phone sessions have no app client.
 
-# React
-npm install agora-agent-client-toolkit-react agora-rtc-react agora-rtm
-```
+Do not assume other features work on V3. This applies to the Web, React, UI kit, iOS and Android toolkits:
+
+1. Check the Platform docs and the README of the [matching V3 sample](api-versions.md#find-a-matching-sample) for metrics, errors and client messages.
+2. Use the toolkit version that sample pins.
+3. Tell the user which features you could not confirm. `sendText` and `interrupt` need particular care because they send messages to the agent.
 
 ## Initialization
 
-`AgoraVoiceAI.init()` is **async** — always `await` it. Pass the RTC client you already have.
+Order matters. Register handlers and subscribe **before** the agent starts, or early events are lost.
 
 ```typescript
 import AgoraRTC from 'agora-rtc-sdk-ng';
 import AgoraRTM from 'agora-rtm';
-import { AgoraVoiceAI } from 'agora-agent-client-toolkit';
+import { AgoraVoiceAI, AgoraVoiceAIEvents } from 'agora-agent-client-toolkit';
 
-// Your existing RTC + RTM setup
 const rtcClient = AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' });
-const rtmClient = new AgoraRTM.RTM('APP_ID', 'RTM_USER_ID'); // must match the RTM token subject; often String(rtcUid)
-await rtmClient.login({ token: 'RTM_TOKEN' });
+const rtmClient = new AgoraRTM.RTM(appId, String(uid)); // must match the RTM token subject
+await rtmClient.login({ token: rtmToken });
 
-// Initialize the toolkit — pass your existing clients
 const ai = await AgoraVoiceAI.init({
   rtcEngine: rtcClient,
-  rtmConfig: { rtmEngine: rtmClient }, // optional — needed for sendText/interrupt
+  rtmEngine: rtmClient, // top-level; older releases nested this under rtmConfig
 });
 
-// Join + publish via RTC directly (toolkit does not wrap join/publish)
-await rtcClient.join('APP_ID', 'CHANNEL', 'RTC_TOKEN', null);
+// Full history every time. Replace your state, do not append.
+ai.on(AgoraVoiceAIEvents.TRANSCRIPT_UPDATED, (transcript) => renderTranscript(transcript));
+
+await rtcClient.join(appId, channel, rtcToken, uid);
 const micTrack = await AgoraRTC.createMicrophoneAudioTrack();
 await rtcClient.publish([micTrack]);
 
-// Start receiving agent messages
-ai.subscribeMessage('CHANNEL');
+await rtmClient.subscribe(channel); // the toolkit does not do this for you
+ai.subscribeMessage(channel);
+
+// Now ask your server to start the agent.
 ```
-
-## Configuration
-
-| Field                | Type                       | Required | Description                                                         |
-| -------------------- | -------------------------- | -------- | ------------------------------------------------------------------- |
-| `rtcEngine`          | `IAgoraRTCClient`          | Yes      | Your existing Agora RTC client                                      |
-| `rtmConfig`          | `{ rtmEngine: RTMClient }` | No       | Pass your RTM client for sendText/interrupt                         |
-| `renderMode`         | `TranscriptHelperMode`     | No       | `TEXT`, `WORD`, `CHUNK`, `AUTO` (default: `AUTO`) — see table below |
-| `enableLog`          | `boolean`                  | No       | Debug logging (default: `false`)                                    |
-| `enableAgoraMetrics` | `boolean`                  | No       | Load `@agora-js/report` for usage metrics                           |
-
-### Render Modes
-
-| Mode    | Update cadence               | Word timing in metadata                 | PTS required                         | When to use                                                   |
-| ------- | ---------------------------- | --------------------------------------- | ------------------------------------ | ------------------------------------------------------------- |
-| `TEXT`  | Per sentence (`final: true`) | No                                      | No                                   | Lowest overhead; subtitles                                    |
-| `WORD`  | Per word                     | Yes (`words[].start_ms`, `duration_ms`) | **Yes** (before RTC client creation) | Karaoke-style highlight                                       |
-| `CHUNK` | When all parts reassembled   | No                                      | No                                   | Fragmented transport                                          |
-| `AUTO`  | Detected from first message  | Depends on detected mode                | If WORD detected                     | Default; fine unless you need WORD and must pre-configure PTS |
-
-## Events
-
-Register handlers before calling `subscribeMessage()`. All 9 events:
-
-```typescript
-import { AgoraVoiceAIEvents } from 'agora-agent-client-toolkit';
-
-// Transcript — delivers FULL history every time, replace don't append
-ai.on(AgoraVoiceAIEvents.TRANSCRIPT_UPDATED, (transcript) => {
-  renderTranscript(transcript);
-});
-
-// Agent state — requires RTM + enable_rtm: true in agent start config
-ai.on(AgoraVoiceAIEvents.AGENT_STATE_CHANGED, (agentUserId, event) => {
-  // event.state: 'idle' | 'listening' | 'thinking' | 'speaking' | 'silent'
-  updateStatusUI(event.state);
-});
-
-// Agent interrupted (user cut off agent's response)
-ai.on(AgoraVoiceAIEvents.AGENT_INTERRUPTED, (agentUserId, event) => {
-  // event: { turnID: number, timestamp: number }
-});
-
-// Performance metrics — requires enable_metrics: true in agent start config
-ai.on(AgoraVoiceAIEvents.AGENT_METRICS, (agentUserId, metrics) => {
-  // metrics: { type: ModuleType, name: string, value: number, timestamp: number }
-  // ModuleType: 'llm' | 'mllm' | 'tts' | 'context' | 'unknown'
-});
-
-// Agent pipeline error — requires enable_error_message: true in agent start config
-ai.on(AgoraVoiceAIEvents.AGENT_ERROR, (agentUserId, error) => {
-  // error: { type: ModuleType, code: number, message: string, timestamp: number }
-  showErrorToast(error.message);
-});
-
-// Message delivery receipt — requires RTM
-ai.on(AgoraVoiceAIEvents.MESSAGE_RECEIPT_UPDATED, (agentUserId, receipt) => {});
-
-// RTM message delivery failure
-ai.on(AgoraVoiceAIEvents.MESSAGE_ERROR, (agentUserId, error) => {});
-
-// Speech Activity Level registration status — requires RTM
-ai.on(AgoraVoiceAIEvents.MESSAGE_SAL_STATUS, (agentUserId, salStatus) => {});
-
-// Internal debug log
-ai.on(AgoraVoiceAIEvents.DEBUG_LOG, (message) => {});
-```
-
-## Sending Messages & Interrupting
-
-Requires `rtmConfig` — throws `RTMRequiredError` if called without RTM.
-
-```typescript
-import {
-  ChatMessageType,
-  ChatMessagePriority,
-} from 'agora-agent-client-toolkit';
-
-// Send text to the agent
-await ai.sendText(agentUserId, {
-  messageType: ChatMessageType.TEXT,
-  text: 'What is the weather like today?',
-  priority: ChatMessagePriority.INTERRUPTED, // interrupts current agent speech
-  responseInterruptable: true,
-});
-
-// Send image to the agent
-await ai.sendImage(agentUserId, {
-  messageType: ChatMessageType.IMAGE,
-  uuid: crypto.randomUUID(), // caller-generated unique ID for receipt correlation
-  url: 'https://example.com/image.png', // or: base64: '<inline data>'
-});
-
-// Interrupt the agent's current speech
-await ai.interrupt(agentUserId);
-```
-
-### `ChatMessagePriority` values
-
-| Value         | Behavior                                                                                               |
-| ------------- | ------------------------------------------------------------------------------------------------------ |
-| `INTERRUPTED` | Sends the message and immediately interrupts any speech the agent is currently producing               |
-| `APPEND`      | Queues the message to be processed after the agent finishes its current speech turn                    |
-| `IGNORE`      | Drops the message silently if the agent is busy — use for low-priority updates only relevant when idle |
-
-`responseInterruptable: boolean` on `ChatMessageText` — when `true`, the agent's response to this message can itself be interrupted by subsequent user input.
-
-### `ChatMessageImage` fields
-
-| Field         | Required          | Description                                                                      |
-| ------------- | ----------------- | -------------------------------------------------------------------------------- |
-| `messageType` | Yes               | Must be `ChatMessageType.IMAGE`                                                  |
-| `uuid`        | Yes               | Caller-generated unique ID for receipt correlation via `MESSAGE_RECEIPT_UPDATED` |
-| `url`         | One of url/base64 | Publicly accessible image URL                                                    |
-| `base64`      | One of url/base64 | Inline image data                                                                |
 
 ## Cleanup
 
 ```typescript
-ai.unsubscribe(); // stop receiving channel messages
-ai.destroy(); // remove all event handlers, clear singleton
-
-await rtmClient.logout(); // you manage RTM lifecycle
+ai.unsubscribe();
+ai.destroy();
+await rtmClient.unsubscribe(channel); // you own the RTM and RTC lifecycle
+await rtmClient.logout();
 ```
 
 ## Critical Rules
 
-1. **`init()` is async** — always `await AgoraVoiceAI.init()`. Missing the await causes `getInstance()` to throw `NotInitializedError`.
-2. **Register events before `subscribeMessage()`** — events from messages already in the stream will be missed otherwise.
-3. **Transcript replaces, never appends** — `TRANSCRIPT_UPDATED` delivers the complete history every time. Set state to the full array, not `prev.concat(next)`.
-4. **`AgoraVoiceAI` is a singleton** — calling `init()` twice replaces the first instance. Call `destroy()` before re-initializing.
-5. **RTM is optional but required for several features** — `sendText`, `sendImage`, and `interrupt` throw `RTMRequiredError` without `rtmConfig`. `AGENT_STATE_CHANGED`, `MESSAGE_RECEIPT_UPDATED`, `MESSAGE_ERROR`, `MESSAGE_SAL_STATUS` only fire with RTM.
-6. **Agent start config flags are required for some events** — `AGENT_STATE_CHANGED` requires `advanced_features.enable_rtm: true` AND `parameters.data_channel: "rtm"`. `AGENT_METRICS` requires `parameters.enable_metrics: true`. `AGENT_ERROR` requires `parameters.enable_error_message: true`.
-7. **Toolkit does not wrap join/publish** — call `rtcClient.join()` and `rtcClient.publish()` yourself before `subscribeMessage()`.
-8. **WORD mode requires PTS metadata enabled before RTC client creation** — if `renderMode` is `TranscriptHelperMode.WORD`, call `AgoraRTC.setParameter('ENABLE_AUDIO_PTS_METADATA', true)` before calling `AgoraRTC.createClient()`. Setting it after client creation produces no error — word-level timing data simply never arrives. This also applies when using `AUTO` mode if WORD is detected; prefer explicit `WORD` mode when karaoke display is required so the pre-configuration step is obvious.
-9. **RTM identity must match the RTM token subject** — if your RTM token was minted for `String(rtcUid)`, create or log in the RTM client with that same identity. Do not mint an RTM token for one user and log in RTM with another random ID; that can show up as generic conversation-start failures instead of a clear auth error.
+1. **`init()` is async.** Without `await`, `getInstance()` throws `NotInitializedError`.
+2. **Subscribe the RTM client yourself.** On the web, `subscribeMessage()` only attaches listeners. Without `rtmClient.subscribe(channel)`, no RTM transcripts or state arrive and nothing throws.
+3. **Pass `rtmEngine` at the top level.** An unknown option such as `rtmConfig` is ignored. Messages then throw `RTMRequiredError` and state events never fire.
+4. **Transcript updates replace, never append.** Each event contains the complete history.
+5. **Do not key transcript items by turn ID alone.** The user and the agent can share a turn. Combine the turn ID with the speaker's UID.
+6. **`AgoraVoiceAI` is a singleton.** Call `destroy()` before initializing again. Do not rely on a second `init()` to create a fresh instance.
+7. **V2 events depend on start flags.** Agent state needs `advanced_features.enable_rtm: true` **and** `parameters.data_channel: "rtm"`. Metrics need `parameters.enable_metrics: true`. Errors need `parameters.enable_error_message: true`. A missing flag causes silence, not an error.
+8. **Word-level rendering needs a setting before the RTC client exists.** Call `AgoraRTC.setParameter('ENABLE_AUDIO_PTS', true)` before `createClient()`. Setting it later fails silently. Set `WORD` mode explicitly when you need word timing.
+9. **The RTM identity must match the RTM token subject.** A mismatch can look like a generic startup failure.
+10. **Match package versions.** Keep the core and React packages on the same version, and check the README for the minimum RTC SDK version.
+
+Look up events, message types and configuration fields in the README for the installed version. Check [the migration guide](https://github.com/AgoraIO-Conversational-AI/agent-client-toolkit-ts/blob/main/MIGRATION.md) before upgrading.
 
 ## React Hooks
 
