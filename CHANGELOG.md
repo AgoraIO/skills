@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
-## [1.11.0] - 2026-12-21
+## [1.11.0] - 2026-12-22
 
 ConvoAI V3 (Conversational AI Platform) general availability, with V2 maintained alongside it.
 Includes the Platform GA docs, SDK and quickstart alignment contributed by @samyak-jain (#69).
