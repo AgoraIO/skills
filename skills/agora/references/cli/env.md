@@ -91,7 +91,7 @@ The verified `0.2.1` project env export contract focuses on:
 - `AGORA_APP_ID`
 - `AGORA_APP_CERTIFICATE` only when `--with-secrets` is provided
 
-Do not invent alternate names for the CLI env contract. For project readiness, use `agora project doctor --json`. For human-readable project metadata, use `agora project show`.
+Do not invent alternate names for the CLI env contract. If an agent needs project metadata beyond credentials, use `agora project show --json`. Treat the entire JSON response as sensitive because the current CLI may include the App Certificate. Never use it as the credential setup path or include it in chat, logs, or committed files.
 
 ## Secrets Rule
 
@@ -160,7 +160,7 @@ names without copying the values into chat or logs.
 
 ## Agent Guidance
 
-- For normal env consumption, use `agora project env --json`.
+- For normal env consumption, use `agora project env --json`. Use `agora project show --json` only for structured project metadata and treat the response as sensitive.
 - Treat `agora project env --with-secrets --json` as an exceptional manual mapping flow. Require explicit user approval before running it and keep the returned values out of chat, logs, and committed files.
 - For shell sessions, prefer `agora project env --format shell`.
 - For generic repo setup, use `agora project env write`.

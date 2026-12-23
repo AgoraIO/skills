@@ -302,7 +302,7 @@ Use the CLI in this order:
 1. For a new official quickstart, prefer `agora init` when it can clone, bind the project, and write env safely.
 2. For an existing official quickstart, use `agora quickstart env write` to seed env files.
 3. Prefer `agora project env write` or `agora quickstart env write` so credentials go directly to the intended file without being copied into the response. Use `agora project env --with-secrets --json` only for a manual mapping flow that needs raw credential values, after the user explicitly requests that output and understands that it contains secrets.
-4. Use `agora project doctor --json` for project readiness checks. Keep credential values in the generated env file and out of chat, logs, and committed files.
+4. Use `agora project doctor --json` for project readiness checks. Use `agora project show --json` only when a structured project metadata field is required. Treat its JSON output as sensitive and keep credential values out of chat, logs, and committed files.
 
 For CI or source-only setup without an Agora login session, use
 `agora quickstart create <name> --template <template> --ref main|v2 --template-only`.
