@@ -244,8 +244,8 @@ If a documented command fails because of sandbox, permission, port-binding, file
 
 1. Do **not** replace the command with an equivalent variant.
 2. Do **not** add flags, env vars, host overrides, alternate entrypoints, or custom wrappers.
-3. Re-run the exact documented command with required escalation or approval if available.
-4. If escalation is unavailable or denied, stop and report that the baseline is blocked by the execution environment, not by the sample itself.
+3. Ask the user whether to retry the same documented command with the minimum additional environment access required. Retry only after explicit approval.
+4. If approval is unavailable or denied, stop and report that the baseline is blocked by the execution environment, not by the sample itself.
 5. Do **not** continue to customization until the sample has been validated with the documented command.
 
 Forbidden substitutions include:
@@ -301,8 +301,8 @@ Use the CLI in this order:
 
 1. For a new official quickstart, prefer `agora init` when it can clone, bind the project, and write env safely.
 2. For an existing official quickstart, use `agora quickstart env write` to seed env files.
-3. Use `agora project env --with-secrets --json` only for manual mapping flows that need raw credential values.
-4. Use `project show --json` only for project metadata inspection.
+3. Prefer `agora project env write` or `agora quickstart env write` so credentials go directly to the intended file without being copied into the response. Use `agora project env --with-secrets --json` only for a manual mapping flow that needs raw credential values, after the user explicitly requests that output and understands that it contains secrets.
+4. Use `agora project doctor --json` for project readiness checks. Keep credential values in the generated env file and out of chat, logs, and committed files.
 
 For CI or source-only setup without an Agora login session, use
 `agora quickstart create <name> --template <template> --ref main|v2 --template-only`.
@@ -314,13 +314,13 @@ Keep credential-file writes as a standalone setup action, followed by a separate
 verification action. Do not combine env-file creation, secret expansion, and
 dependency installation into one opaque shell command; this keeps setup
 auditable and makes failures attributable to the correct step.
-
-When `AGORA_APP_ID` and `AGORA_APP_CERTIFICATE` are already available, run
-`agora quickstart env write <repo> --project <project>` after CLI readiness,
-then inspect the generated file in a separate command. If the CLI is missing and
+After readiness, run `agora quickstart env write <repo> --project <project>`.
+The CLI resolves project credentials internally and writes the expected keys.
+Verify the file path and key names without copying values into chat or logs. If the CLI is missing and
 cannot be installed within the approved scope or environment, do not stop:
 `git clone --branch <branch>` the official quickstart, write its expected env file from those
-values, and verify it, each as a separate action. Report the CLI as skipped.
+values only when they were already supplied through an explicitly approved
+credential flow, and verify it, each as a separate action. Report the CLI as skipped.
 
 For an authorized setup-and-run request, wait for a background dependency install to finish and inspect its result. Start the sample, verify the local page responds, and report the actual local URL before handing back the task. If blocked, report the specific blocker and last verified step; an installation-in-progress update is not completion. Neither a healthy doctor result nor a reachable page proves a working ConvoAI conversation.
 
@@ -357,7 +357,7 @@ If no stack preference is provided, default to:
    2.6 If decomposing the flow, prefer the current selected project only if it is directly usable for first-success
    2.7 Otherwise select another directly usable project, or ask before creating a new dedicated token-ready project
    2.8 Ensure `rtc`, `rtm`, and `convoai` are enabled for the first-success path
-   2.9 Use `agora project env --with-secrets --json` only when direct raw credential values are explicitly needed outside `init` / `quickstart env write`
+   2.9 Use `agora project env --with-secrets --json` only when direct raw credential values are explicitly needed outside `init` / `quickstart env write`, after the user approves the sensitive output
    2.10 Check `agora project doctor`
    2.11 If RTM was just enabled, allow bounded wait/retry before concluding runtime failure
 3. Official sample baseline
@@ -442,7 +442,7 @@ The quickstart is a blocking state machine for source alignment and runtime proo
 | `intro`             | Give a short plain-language intro to what ConvoAI is                                                                                                                                                                                                                                                   | Code, repo plans, framework recommendations         | Product intro text         | Intro delivered                                                                     |
 | `intake`            | Confirm preferred stack (`python`, `node/ts` or `go`) and get scoped quickstart setup approval; in integration mode, use read-only detection before asking                                                                                                                                                   | Code generation, custom scaffolding, implementation | Intake prompt              | Stack preference + setup scope are resolved or inferred                             |
 | `environment_check` | Check the runtimes declared by the selected README and the Agora CLI version. Recommend and run installs/upgrades only after user confirmation.                                                                                                                                                                                      | Code, repo inspection, implementation               | Environment check commands | Required dependencies for selected baseline are installed and meet minimum versions |
-| `project_readiness` | Execute CLI commands directly to verify auth, project, App ID, App Certificate, feature activation, and fix missing prerequisites inside the approved setup scope. Extract credentials from CLI env output.                                                                                            | Code, repo inspection, implementation               | Readiness prompt           | Control-plane readiness confirmed and credentials captured                          |
+| `project_readiness` | Execute CLI commands directly to verify auth, project, App ID, App Certificate presence, feature activation, and fix missing prerequisites inside the approved setup scope. Seed the template-specific env file through `quickstart env write` and verify the target path and required key names without reading values into the response. | Code, repo inspection, implementation               | Readiness prompt           | Control-plane readiness confirmed and the credential file is ready |
 | `vendor_defaults`   | Ask whether to use the defaults (no vendor keys), BYOK, show the current official provider list, choose a non-default cascading / MLLM path, or reuse a Studio Agent ID. **Skip this gate entirely if the user has not mentioned BYOK, MLLM, providers, or Studio Agent ID — defaults apply automatically.** | Code, implementation                                | Vendor-defaults prompt     | User picks or gate is auto-skipped                                                  |
 | `vendor_selection`  | Collect only provider-mode and provider choices after checking the official current provider docs                                                                                                                                                                                                      | Code, implementation, secret collection             | Custom-provider prompt     | Provider mode and provider names are resolved                                       |
 | `studio_agent_id`   | Collect the Agora Studio Agent ID and confirm the user wants Studio to remain the source of truth for agent config                                                                                                                                                                                     | Code, re-asking provider setup from scratch         | Studio-Agent-ID prompt     | The Studio Agent ID path is resolved                                                |

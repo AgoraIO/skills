@@ -140,6 +140,9 @@ baseline_gate:
 project_readiness:
   app_id: <ready | missing | unknown>
   app_certificate: <ready | missing | unknown>
+  # `ready` means the target credential file contains a non-empty value for the
+  # required key, verified without printing that value. Never put the
+  # credential value in this artifact or the conversation.
   convoai_activation: <ready | missing | unknown>
 provider_config:
   mode: <sample-default | byok | studio | unknown>

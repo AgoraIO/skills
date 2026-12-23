@@ -68,9 +68,9 @@ agora project show [project]
 agora project show --json
 ```
 
-This is the quickest way to inspect App ID, App Certificate, region, and other metadata for the current project. JSON field names can change between releases, so check the installed version's output before scripting against them.
+This is the quickest way to inspect the App ID, region, and other project metadata for the current project. JSON field names can change between releases, so check the installed version's output before scripting against them. Treat JSON output as potentially sensitive and keep it out of chat, logs, and committed files.
 
-Use `project show --json` for project metadata inspection.
+Use `project show` for human-readable inspection. `project show --json` is reserved for advanced automation that requires a specific structured metadata field. Use the project env or quickstart env commands for credential setup.
 
 If the user wants exported env vars or a dotenv workflow, route to [env.md](env.md) and use:
 

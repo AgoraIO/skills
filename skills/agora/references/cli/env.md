@@ -75,7 +75,7 @@ Use cases:
 - `--shell`: `source <(agora project env --format shell)`
 - `--json` or `--format envelope`: agents, CI, or scripts using the unified JSON envelope
 - `--project <project>`: export a non-current project without changing local context
-- `--with-secrets`: include sensitive values such as the app certificate
+- `--with-secrets`: an explicit manual exception that includes sensitive values such as the app certificate. Use it only after the user requests raw credential output and understands that the result contains secrets.
 
 Option rules:
 
@@ -91,7 +91,7 @@ The verified `0.2.1` project env export contract focuses on:
 - `AGORA_APP_ID`
 - `AGORA_APP_CERTIFICATE` only when `--with-secrets` is provided
 
-Do not invent alternate names for the CLI env contract. If an agent needs project metadata beyond credentials, use `agora project show --json`.
+Do not invent alternate names for the CLI env contract. For project readiness, use `agora project doctor --json`. For human-readable project metadata, use `agora project show`.
 
 ## Secrets Rule
 
@@ -100,10 +100,18 @@ Secrets are opt-in.
 - By default, `agora project env` exports only non-sensitive development config.
 - `AGORA_APP_CERTIFICATE` is emitted only with `--with-secrets`.
 - If the target project does not have an app certificate, `--with-secrets` fails instead of silently emitting an empty value.
+- For normal setup, prefer `project env write` or `quickstart env write` so credentials are written to the intended file without being echoed in the response.
+- Do not echo, log, commit, or include raw credential values in the final response.
 
 ## Generic Project Env Writing
 
 `agora project env write [path]` writes generic `AGORA_APP_ID` and `AGORA_APP_CERTIFICATE` values to a dotenv file. If the selected project has no App Certificate, env writing cannot seed a token-ready app.
+
+The command resolves the selected project's credentials internally and writes
+them to the target file. Its JSON result reports the target path, status, and
+keys written without returning the credential values. The application reads
+the values from that file. If an agent needs the raw values in its own
+context, use the explicit `--with-secrets` flow instead.
 
 Supported flags:
 
@@ -145,9 +153,15 @@ For the path and variable names per template, see [Env Writing](quickstarts.md#e
 
 Existing env files are preserved. The CLI updates existing credential keys, appends missing values, and comments duplicate or stale Agora credential aliases for the selected runtime.
 
+`quickstart env write` resolves the selected project's credentials internally
+and writes the template-specific keys to the expected file. Its response does
+not contain the credential values. Verify the target file and required key
+names without copying the values into chat or logs.
+
 ## Agent Guidance
 
-- For raw env consumption, prefer `agora project env --json` over `agora project show --json`.
+- For normal env consumption, use `agora project env --json`.
+- Treat `agora project env --with-secrets --json` as an exceptional manual mapping flow. Require explicit user approval before running it and keep the returned values out of chat, logs, and committed files.
 - For shell sessions, prefer `agora project env --format shell`.
 - For generic repo setup, use `agora project env write`.
 - For official quickstart repos, use `agora quickstart env write` so the correct file path and variable names are used.
